@@ -269,6 +269,8 @@ Firmware then assigns the UART to whichever side in the pair actually has a live
 | Safe if both plugged in              |   7    |      10       |            8            |               9               |         4        |
 | **Weighted total**                   |        |      254      |           245           |            **296**            |        236       |
 
+> ⚠️ **REOPENED** at schematic time: the winning **CC-mux** option does **not survive cold-start**: the FUSB302's Rd (which a source must see before it applies VBUS) sits behind the mux, whose VDD isn't up at attach, so the source never sees Rd and never applies VBUS. This table scored steady-state behavior and missed the bring-up sequence. Re-selected below in [Revisit: PD/CC architecture](#revisit-pdcc-architecture-the-cc-mux-doesnt-survive-cold-start).
+
 ### Relay strategy
 
 | Criteria | Weight | Store-and-forward | Cut-through |
@@ -296,3 +298,54 @@ yeah that's the whole budget, 0 spare. but here's why i'm fine with it: not muxi
 and the safety net is that muxing is an easy "i need this for something else" lever. if future-me adds something that needs a couple SMs, collapsing the 4 submodule corners back down to 1 Tx + 1 Rx muxed frees up **6 SMs** instantly, and submodule traffic is slow/async so the queueing cost is microseconds nobody feels. so i'm not locking myself out of anything, i'm just spending the spare now because it's the simpler build and reclaiming it later is trivial.
 
 going with **Option B** (not muxed), 12/12. mux is the escape hatch if i ever need the SMs back.
+
+## Revisit: PD/CC architecture (the CC-mux doesn't survive cold start)
+
+came back to this hard at schematic time. a second review pass aimed at cold-start bring-up (see [implementation](../schematic-design/implementation.md#snags-round-2-cold-start-bring-up-a-second-review-pass-caught-these) snag 3) found the CC-mux is a non-starter. re-picking.
+
+### why the mux is dead
+the tile has no power of its own: it's a pure bus-powered sink, BS+ has nothing behind it, so at cold attach there is *literally no voltage anywhere* on it. the only way anything powers up is: a USB-C source sees **Rd** on the connector's CC pin and decides to apply VBUS. so that Rd has to be present **passively**, before a single rail comes alive.
+
+the CC-mux put the FUSB302's Rd on the far side of the TMUX1574, whose VDD is BS+ (= 0 at attach). so the mux is open, the connector CC floats, the source never sees Rd, never applies VBUS -> no BS+ -> mux never powers. chicken-and-egg, permanent, and with nothing to pre-power the tile, there's no way to sidestep it. it just bricks.
+
+### the new hard gate
+the Rd must reach **each connector passively** at cold start, before anything on the tile has power. anything active (a mux, a switch) in the CC path fails the gate -> the CC-mux is out.
+
+### the core constraint
+one FUSB302 has **2 CC pins**. two orientation-independent **receptacle** ports need **4** (both CC1/CC2 per port, for either plug orientation). so one PHY can't fully serve both ports: something gives.
+
+### options
+- A: 5V-only secondary (1 FUSB302). FUSB302 CC1/CC2 wired *straight* to port 1's two CC pins -> full PD + orientation + passive Rd on port 1. port 2 gets a passive **5.1k Rd** on each CC pin -> always-present Rd + **5V at up to 3A (15W)** by Type-C current advertising (no PD). the mux drops to 2 channels (D+/D- only). cheapest, simplest firmware (1 PD stack), smallest area, inherently safe if both plugged (port 2 can't negotiate). cost: rotate so port 2 faces you and you lose high-voltage PD in that orientation.
+- B: 2x FUSB302 (one per port). each port its own PHY, CC direct -> both ports full PD + orientation + passive Rd, symmetric in any rotation. two I$^2$C **address variants** (FUSB302B / B01 / B10 / B11) share one bus, no I$^2$C mux. matches the "any port can power the array" goal. cost: ~\$0.60-1.20 more per tile *on every tile* (any tile can be the cabled one), 2 PD state machines in firmware, more board area. "both plugged" wants firmware coordination, though the backfeed diodes make it safe regardless (higher voltage wins the OR).
+- D: drop dual ports (1 port). one USB-C, one FUSB302, direct. full PD + passive Rd, dead simple, no data mux. but it throws away the rotation cable-reach that was the whole reason for two ports, so it's really only on the table if i drop that goal.
+
+### select
+
+| Criteria                        | Weight | A: 5V-only 2nd | B: 2x FUSB302 | D: single port |
+| ------------------------------- | :----: | :------------: | :-----------: | :------------: |
+| Cold-start                      |  gate  |      pass      |     pass      |      pass      |
+| Can use in both orientations    |   9    |       10       |      10       |       0        |
+| Full PD where you plug          |   8    |       1        |      10       |       8        |
+| Cost / tile (xN tiles)          |   4    |       8        |       5       |       10       |
+| Firmware simplicity             |   2    |       5        |       2       |       5        |
+| Board area                      |   6    |       8        |       4       |       10       |
+| Safe if both plugged            |   7    |       8        |       8       |       10       |
+| Matches "any port powers array" |   9    |       1        |      10       |       3        |
+| **Weighted total**              |        |    **253**     |    **364**    |    **271**     |
+
+B 364 > D 271 > A 253 (out of 450, so 81% / 60% / 56%). B wins.
+
+why: B is the only option that scores top marks on *both* of the heavily-weighted rows: usable in both orientations (9) AND any-port-powers-the-array (9).
+- **D** eats a 0 on both-orientations (one port can't reach after a 90$^\circ$ turn), so all its cost/simplicity wins can't dig out of that hole.
+- **A** does both orientations fine but face-plants on any-port-powers-array (a 5V-only secondary can't inject PD), so it lands last.
+
+**Winner: B (2x FUSB302, one per port, CC direct)**. both ports get full PD + orientation + passive Rd, symmetric in any rotation, and any port on any tile can inject PD into the region. it costs ~\$1/tile and a second PD stack in firmware, but the two things i weighted highest both demand it, and everything else (cost, board area, firmware) i'd already decided i care less about.
+
+(D+/D- still gets a 2:1 mux either way. that didn't change. what changed is CC comes *out* of the mux entirely, and Rd sits passively right at each connector.)
+
+locked: **B** (2x FUSB302). what changes downstream:
+- [chips](../chips.md): add a **2nd FUSB302** (an address-variant so both share I$^2$C), and the **TMUX1574 drops to a 2-channel data-only mux** (D+/D-: CC comes out of it entirely).
+- each port: FUSB302 CC1/CC2 wired **direct** to that port's two CC pins, so passive Rd is right at the connector (fixes the cold-start snag).
+- firmware: two PD state machines; the backfeed diodes keep "both plugged" safe regardless (higher voltage wins the OR), coordination is a nicety not a safety.
+
+if reading by stream of consciousness go back to [index](../index.md)
