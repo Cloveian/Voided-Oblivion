@@ -8,6 +8,29 @@ calc details live in the [schematic-design pages](schematic-design/index.md), wh
 
 "done" in here keeps moving.
 
+## 2026-07-29
+
+okie, PCB day.
+
+refreshed the footprint library. (just reorganized it)
+
+turned the hall sensors and moved the 0402 caps. just moved stuf around.
+
+## 2026-07-28
+
+okie so two sessions. schematic first: `AM0` and `AM1` (both `CD74HC4067SM`), the caps and the 0Ω resistors.
+
+then made the PCB file and pulled everything onto it.
+
+just the parts dumped on the board for now, no outline or routing yet.
+
+
+## 2026-07-27
+
+keys sheet today (`keys.kicad_sch`), no PCB yet.
+
+put the LEDs on, and their caps, and the level shifter (U8, a `74AHCT125` for now).
+
 ## 2026-07-17
 
 okie so i worked through everything the reviews left.
