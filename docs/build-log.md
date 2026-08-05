@@ -8,6 +8,119 @@ calc details live in the [schematic-design pages](schematic-design/index.md), wh
 
 "done" in here keeps moving.
 
+## 2026-08-05: the sequal
+
+okie so i ran 11 independent agents, one per chip block, each one got the project's power architecture and the role its part has to play but deliberately not the schematic so their conclusions could be diffed against what i acctualy drew.
+
+results in [research](research/README.md) (10 pages). no RP2350B page on purpose, i'm doing that one myself.
+
+then filled in [power](schematic-design/power.md), [comms](schematic-design/comms.md), [keys](schematic-design/keys.md), [rgb](schematic-design/rgb.md) and [mcu](schematic-design/mcu.md) with as-built values plus the derivations.
+
+the big one is the [capacitor footprints](schematic-design/implementation.md).
+
+5 caps have values that don't exist in the 0402 footprint they're drawn in (4x 22$\mu$F, 1x 100$\mu$F) and C26/C31 are 10$\mu$F 0402 sitting on the 20V PD+ rail where only 6.3V parts exist.
+
+so the "cap derating pass" that's been open since 07-17 was the wrong framing.
+
+these parts can't be *ordered*, never mind derated. (╥﹏╥)
+
+C41, the 100$\mu$F on BS+, should just be deleted.
+
+Q1 is default-on, so BS+ bulk is presented to the connector at attach: 110$\mu$F against USB's 10$\mu$F ceiling, like 550mA of inrush against a 500mA default source.
+
+deleting it just fixes the inrush and an unbuildable part at once.
+
+C24's 10$\mu$F is all the LDO asks for.
+
+the LDO is the thermal bottleneck and that makes hall bank-gating mandatory.
+
+the XC6220 dropping 5->3.3V at 400mA is TJ ~138$^\circ$ C at 25$^\circ$ C ambient, past its own 125$^\circ$ C design point.
+
+safe ceiling is like 250mA.
+
+and the GH39F's power-on settling time isn't specified anywhere (so idk what it is), which is exactly the number gating depends on, so that's a bench measurement before fab.
+
+where the research was wrong and the board was right: the comparator agent derived a 7.36V trip (more margin from vSafe5V than my 5.73V).
+
+but it only saw the LM2903 so it couldent know BS+ gets dragged to the trip by Q1 and that BS+ feeds an LDO with a 6.5V absolute max.
+
+7.36V would kill it.
+
+good reminder that a per-chip read can't see a constraint living two parts away.
+
+where the board is tight.
+
+the falling trip is 5.68V against vSafe5V's 5.5V ceiling, so 180mV against a $\pm$157mV RSS error budget.
+
+fix is just a TLV431B ($\pm$0.5%) and 0.5% divider resistors, about a cent.
+
+smaller stuf found:
+
+- AM0:15 and AM1:15 are floating (tie to GND)
+- the USB SEL zener clamps at 5.1V but the mux VCC is 3.3V and its latch-up spec explicitly excludes the S pin (use a 3.3V zener)
+- FUSB302 INT pull-ups are 100k vs 4.7k typ
+- no OVP on the FUSB302 VBUS sense pin
+- external ESD (TPD2E2U06) still isn't placed and the mux has no IEC 61000-4-2 rating at all
+
+confirmed good:
+
+- per-port VBUS sensing is wired correctly
+- Rd comes from the FUSB302's dead-battery clamp so no external 5.1k is needed (and checklist section 6 is stale for saying otherwise)
+- D$\pm$ shorted at the receptacle per spec
+- mux VCC correctly on 3V3
+- scan budget like 116$\mu$s against 1ms, even on the pessimistic slew-limited maths
+
+SK9822 brightness has to be clamped to $\leq$10 of 32 in firmware.
+
+the datasheet calls 11-32 "not recommended" on package thermal grounds and it's like 500mA for the chain at level 10 against ~1.9A unrestricted.
+
+that's separate from the PD power budget tho.
+
+3 datasheets in the folder are mislabeled (SS54-schottky.pdf is actually a 1N5817 and two "app notes" are unrelated ADJ issues) and the agents fetched correct replacements plus 11 new datasheets.
+
+## 2026-08-05
+
+okie so i went to write up the level shifter as a "better safe than sorry" precaution and it turned out not to be one.
+
+full working in [rgb](schematic-design/rgb.md), snag writeup in [implementation](schematic-design/implementation.md).
+
+it's mandatory.
+
+the SK9822-EC20's VIH min is 3.4V and the 3V3 rail's best case is 3.366V, so direct drive is out of spec at *every* condition, not "marginal".
+
+my original "add 74AHCT if marginal" note was the wrong framing.
+
+the 74LVC1G125 is a trap.
+
+its VIH is 0.7xVCC, so 3.5V at 5V and it fails identically to direct drive.
+
+AHCT and HCT are the flat-2.0V-VIH families, LVC isn't.
+
+i would absolutely have grabbed it for being the cheapest and best-stocked buffer on LCSC (｡◔‸◔｡).
+
+the real find: the shifter is on gated-5V but the MCU is on always-on 3V3 so with the big buck off the MCU back-feeds a dead rail through the buffer's clamp diodes.
+
+same shape as all four cold-start latches.
+
+i just never ran that pass on the RGB sheet.
+
+the lesson didn't transfer between sheets.
+
+cold-start latches: the sequal.
+
+new part is the SN74LVC2T45 (C15741, VSSOP-8, 17k stock, \$0.16): dual-supply with VCCA on 3V3 and VCCB on +5VP, DIR high and Ioff partial-power-down.
+
+scored 323/370 against 186 for the 74AHCT125 on the board.
+
+fallback is 2x SN74LVC1T45 (C7843).
+
+docs updated: [rgb calcs](schematic-design/rgb.md) (math + full re-select), [chips](chips.md) (level shifter had no BOM line at all), [checklist](schematic-checklist.md) section 5 and [index](schematic-design/index.md).
+
+board is behind the docs rn.
+
+U8 74AHCT125 is still placed on +5VP and the swap is the next edit.
+
+
 ## 2026-07-29
 
 okie, PCB day.
