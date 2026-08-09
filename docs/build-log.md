@@ -8,6 +8,51 @@ calc details live in the [schematic-design pages](schematic-design/index.md), wh
 
 "done" in here keeps moving.
 
+## 2026-08-08: the sequal
+
+okie so this started as "is the MAX40203 even available" and turned into three connected decitions.
+
+full working in [power](schematic-design/power.md#ideal-diode-lm66100-u9), [submodules](design-choices/submodules.md#revision-5-pins-not-4-for-a-senseid-line) and [comms](design-choices/comms.md#revisit-the-piosm-allocation-was-built-on-a-wrong-assumption).
+
+summary so far:
+
+- the ideal diode went MAX40203 -> LM66100DCKT (C2832141). stock was the trigger, but its cheaper, lower R and in a package the fab can acctualy place.
+- CE goes to VOUT. i first said GND, and the datasheet says VOUT. getting it wrong turns the part into a plain switch with no blocking, so everything looks fine while BS+ quietly feeds PD+. worst possible failure shape, silent. (;ﾟﾛﾟﾉ)
+- added `BS+ SRC` off the LM66100's ST pin, pulled to +3V3. went in as telemetry and turned out to be the interlock for the submodule power question.
+- BS+max at 5.95V against a 6.0V abs max is structurally unfixable, so i recorded it as accepted. only a >6V part closes it.
+- the submodule connector went 4 -> 5 pins, `ID GND 5V Rx Tx`. the gap was never pin count, it was detection: the Rx-idle trick needs an MCU on the far end, so a dumb module reads as absent forever.
+- corner power is B now. i'd scored "works without PD" as one criterion out of eight and got a confident winner that fails it. a requirement is a gate. gates come before the scoring, and i kept the wrong matrix in the doc with the lesson on it.
+- swapped the group switch to AP2171WG-7 (C110466) cuz SY6288 isnt in any KiCad library and i couldent verify its pinout. 1A instead of 2A, so the published contract becomes $\leq$300mA a port and $\leq$1A total. logged the variant trap too: `SY6288A` is the same package and the same 2A with no protection at all, so the `C` suffix was the whole reason for that part.
+- U16's EN is tied to GND through a 0Ω and AP2171W is active-high, so the submodule rail can never turn on as drawn. needs 4.7kΩ and a `SM EN` GPIO.
+- moved all four inter-tile sides to PIO and two submodule corners to hardware UART. the PL011 only goes to 7.8 Mbaud where a PIO UART does like 18.75, so the slow ceiling was sitting on the inter-tile links, the ones carrying every tile downstream. still 12/12, so its a pure reallocation.
+- F11 drops out of the design entirely and the 2+2 rotation pairing dissolves with it.
+- C41 got repurposed to 1$\mu$F on `+5VA`, which fixes the attach inrush i wanted it deleted for on 08-05 and drops the cap footprint defect 5 -> 4.
+- [pin-budget](design-choices/pin-budget.md) has understated by 2 since 07-17. GPIO 44/48, ADC 6/8, 4 spare rn.
+- idk whether AP2171W's OCP latches or auto-retries, Diodes bot-blocks the datasheet. flagged for pre-fab.
+
+## 2026-08-08
+
+okie so i picked the edge connector and it unblocked the per-side FET (two decitions that turned out to be the same decision).
+
+full working in [module-connectors](design-choices/module-connectors.md#revisit-i-picked-a-real-connector-and-it-killed-the-custom-cutout-idea) and [power](schematic-design/power.md#hv-per-side-switches-picking-the-fet).
+
+summary so far:
+
+- bought a connector instead of designing one. PG-6P-2.5-5.5H-SM-RA (Shenzhen Yiwei), 2 per side, one male + one female. the pogo-in-a-routed-cutout physics was fine, the risk wasnt: an unproven footprint hand-soldered x40, and i'd misread the same pin drawing twice in one sitting (,,¬⤙¬,,). its single-source too, so buy spares.
+- the gender rule goes by rotation cuz "male on the left half" is meaningless once the edge rotates: clockwise every edge is male-then-female, which is *why* it self-mates. pinout grew 8 -> 12 contacts, `GND GND HV HV BS Tx | Rx BS HV HV GND GND`, GND outboard.
+- the unblock: 4 HV contacts x 1A = 4A hard ceiling per side, $\geq$2A continuous target. thats the number the [FET research](research/fet-switching-and-gate-drive.md) called *"the single biggest lever"*.
+- the FET went AO3401A -> AO4407A x4, 392/460 against 222 for the status quo. redoing the thermals honestly rules SOT-23 out at the connector's own rating, and its +\$0.26/tile with no new BOM lines.
+- side effect worth as much: $\pm$25V Vgs kills AO3401A's $\pm$12V problem on a 20V rail, the research's *"single sharpest edge in this whole design"*. the 4 gate clamps went mandatory -> margin -> cut.
+- no inset sequencing, all 12 contacts break together, so hot-unplug safety rests on PD voltage. default 9V, cuz 12V isnt a required PD step.
+- found while wiring it up that a MOSFET is a *unidirectional* switch: an open switch blocks outbound only, so a neighbour that enables its switch feeds current into me. the partition scheme still holds, but cooperatively. [design-choices/power](design-choices/power.md#per-side-control) said "boundary switches stay open" as though that isolated both ways, corrected there and worked through in [power](schematic-design/power.md#the-body-diode-an-open-switch-only-blocks-outbound).
+- source goes on PD+ and drain on the connector so every body diode points inward, and firmware has to turn an edge switch off on neighbour loss. the Rx pull-down detection is load-bearing now.
+- RP2350-E9 is worse than "weak pull-down", so fit 4.7kΩ, 10k just fails outright. affects A2, fixed in A3. the repo's RP2350 PDF was a truncated download. [working](schematic-design/mcu.md)
+- i was wrong about GPIO6/7. i extrapolated the RP2040 `+2 = CTS` pattern, but RP2350 adds an F11 column so it *is* a valid UART1 pair. real gotcha, but firmware's. [working](schematic-design/comms.md#which-function-number-superseded-inter-tile-is-all-pio-now)
+- killed the current sensing entirely, 383/450 for none at all. the fast fault is bounded by the PD source's own limit and the slow one is firmware-preventable for free. ADC 6/8 -> 2/8 and GPIO42-45 freed.
+- the research was wrong: the sequal. the gate-drive values are backwards, so drawn as specified the switch never turns on. corrected, tho turn-off comes out like 20x slower than turn-on.
+- also pinned the level-shift NPN and fixed the BZX84C10 quantity in [chips](chips.md).
+- submodule connector closed: 4-pin machined (Swiss) pin headers, socket on the tile. riskable warned they wear out, a real objection on the wrong axis cuz submodules mount and stay. [working](design-choices/submodules.md#picking-the-connector-body-machined-pin-headers)
+
 ## 2026-08-05: the sequal
 
 okie so i ran 11 independent agents, one per chip block, each one got the project's power architecture and the role its part has to play but deliberately not the schematic so their conclusions could be diffed against what i acctualy drew.
@@ -16,7 +61,7 @@ results in [research](research/README.md) (10 pages). no RP2350B page on purpose
 
 then filled in [power](schematic-design/power.md), [comms](schematic-design/comms.md), [keys](schematic-design/keys.md), [rgb](schematic-design/rgb.md) and [mcu](schematic-design/mcu.md) with as-built values plus the derivations.
 
-the big one is the [capacitor footprints](schematic-design/implementation.md).
+the big one is the [capacitor footprints](schematic-design/implementation.md#capacitor-footprints).
 
 5 caps have values that don't exist in the 0402 footprint they're drawn in (4x 22$\mu$F, 1x 100$\mu$F) and C26/C31 are 10$\mu$F 0402 sitting on the 20V PD+ rail where only 6.3V parts exist.
 
@@ -82,7 +127,7 @@ that's separate from the PD power budget tho.
 
 okie so i went to write up the level shifter as a "better safe than sorry" precaution and it turned out not to be one.
 
-full working in [rgb](schematic-design/rgb.md), snag writeup in [implementation](schematic-design/implementation.md).
+full working in [rgb](schematic-design/rgb.md#picking-the-level-shifter), snag writeup in [implementation](schematic-design/implementation.md#rgb-level-shifter).
 
 it's mandatory.
 
