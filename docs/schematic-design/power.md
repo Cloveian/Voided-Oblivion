@@ -534,79 +534,97 @@ Decide "VBUS is still vSafe5V" vs "VBUS has been negotiated up" entirely in hard
 - VIO 15mV max full-range (non-B). IIB 500nA max. Response 0.3-1.3$\mu$s (irrelevant here, ~1000x faster than anything this does).
 
 ### Math: divider and trip
-As-built R30 44.2kΩ / R31 12.2kΩ off VBUS:
+
+R30 35.7kΩ / R31 10kΩ off VBUS (both $\pm$0.1%), hysteresis from R22 5.1kΩ and R46 1MΩ. The divider ratio $k$ and the feedback fraction $f$:
 
 $$
-\frac{V_{\text{DIV}}}{V_{\text{BUS}}} = \frac{12.2}{56.4} = 0.21631
-$$
-
-$$
-\text{no-hysteresis trip} = \frac{1.24}{0.21631} = 5.732\,\text{V}
-$$
-
-Hysteresis is on the reference side, not the divider side: R22 10kΩ from +1V24ref to U11A's + input, R46 1MΩ feedback from U11A's output back to that node:
-
-$$
-\text{out LOW:}\quad V_+ = 1.24 \cdot \frac{1\text{M}}{1.01\text{M}} + \sim 0.1 \cdot \frac{10\text{k}}{1.01\text{M}} = 1.2288\,\text{V}
+k = \frac{R31}{R30+R31} = \frac{10}{45.7} = 0.21882
 $$
 
 $$
-\text{out HIGH:}\quad V_+ = 1.2278 + 0.00990 \cdot V_{\text{BUS}}
+f = \frac{R22}{R22+R46} = \frac{5.1\text{k}}{1.0051\text{M}} = 0.005074
+$$
+
+Hysteresis is on the reference side, not the divider side: R22 from the +1V24 ref to U11A's + input, R46 from U11A's output back to that node:
+
+$$
+\text{out LOW:}\quad V_+ = 1.24(1-f) + 0.1f = 1.23422\,\text{V}
 $$
 
 $$
-\text{rising (out currently HIGH):}\quad 0.21631 \cdot V = 1.2278 + 0.00990 \cdot V \to \text{UTP} = 5.95\,\text{V}
+\text{out HIGH:}\quad V_+ = 1.23371 + f \cdot V_{\text{BUS}}
 $$
 
 $$
-\text{falling (out currently LOW):}\quad 0.21631 \cdot V = 1.2288 \to \text{LTP} = 5.68\,\text{V}
+\text{falling (out LOW):}\quad k \cdot V = 1.23422 \to \text{LTP} = 5.640\,\text{V}
 $$
 
-The hysteresis band is 267mV.
+$$
+\text{rising (out HIGH):}\quad k \cdot V = 1.23371 + f \cdot V \to \text{UTP} = \frac{1.23371}{k-f} = 5.772\,\text{V}
+$$
+
+The band is 132mV.
 
 ### Result
-UTP ~ 5.95V, LTP ~ 5.68V, band ~ 267mV. The "5.73V" on the schematic is the no-hysteresis midpoint.
+LTP ~ 5.640V, UTP ~ 5.772V, band ~ 132mV.
 
 ### The margin question (read this one)
-Two ceilings bracket this trip, and they're tighter than they look:
+Two ceilings bracket this trip, and they aren't symmetric, which is the thing the original design got backwards:
 
-| Bound | Value | Margin from |
-| --- | --- | --- |
-| vSafe5V max (USB-C) | 5.5V | LTP 5.68V -> 180mV |
-| MAX40203 abs max (any pin to GND) | 6.0V | UTP 5.95V -> 50mV |
-| XC6220 VIN abs max | 6.5V | UTP 5.95V -> 550mV (not the binding one) |
+| Bound                              | Value | What happens if exceeded |
+| ---                                | ---   | --- |
+| vSafe5V max (USB-C)                | 5.5V  | Trips early: Q1 opens, Q2 closes, PD+ = 5.5V, the clean buck enables into dropout, and the LDO still has 2V of headroom. Degrades gracefully |
+| LM66100 abs max (any pin to GND)   | 6.0V  | BS+ peaks at UTP because Q1 holds it there until the trip. Damaged part |
 
-> The ceiling is the ideal diode, not the LDO.
->
-> Q1 holds BS+ up to the *rising* trip before it opens, so BS+ peaks at UTP = 5.95V, and U9's OUT pin sits on BS+ with a 6.0V absolute maximum.
->
-> That's 50mV of margin nominally, and negative at tolerance corners, which is an abs-max violation (a damaged part), not just a mis-sequence.
+That puts the margin on the 6.0V side. The old 44.2k/12.2k put 181mV on the graceful side and 52mV on the destructive one, so the protection was piled on the failure that doesn't matter.
 
-So BS+ is squeezed into a 500mV window between vSafe5V's 5.5V floor and the ideal diode's 6.0V ceiling, and the 267mV hysteresis band already eats over half of it. That leaves ~233mV to split between the two margins against a $\pm$157mV RSS error budget.
+| | LTP | UTP | vs 5.5V | vs 6.0V | band |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| 44.2k / 12.2k, R22 10k | 5.681 | 5.948 | 181mV | 52mV | 267mV |
+| 35.7k / 10k, R22 10k | 5.615 | 5.877 | 115mV | 123mV | 261mV |
+| 35.7k / 10k, R22 5.1k | 5.640 | 5.772 | 140mV | 228mV | 132mV |
 
-This is the tightest thing on the board, and it's tight in both directions at once.
+Two changes got there, and the second one is the bigger lever:
 
-Worst-case static error, summed linearly:
+1. Re-centre the divider. 12.2kΩ doesn't exist (it isn't an E-series value, E96 has 12.1k and 12.4k), so the old BOM line was unbuyable in any package or tolerance. 35.7k/10k is the nearest pair that both exists in $\pm$0.1% and moves the band toward the middle of the window.
+2. Narrow the hysteresis. The 267mV band was using over half the 500mV window between the two limits. This page previously only considered widening it (and correctly concluded there was no room). Narrowing it buys margin on both sides at once, and it's one resistor.
+    - Reducing R22 rather than raising R46 also halves the reference-side source impedance, which cuts the IIB term.
+
+### Error budget
+
+With TLV431B ($\pm$0.5%) fitted and $\pm$0.1% divider resistors:
 
 | Source | On the trip point |
 | --- | --- |
-| TLV431 VREF $\pm$1.5% (blank grade) | $\pm$89mV |
-| R30/R31 at 1% each | $\pm$107mV |
-| LM2903 VIO 15mV full-range / 0.2163 | $\pm$69mV |
-| IIB 500nA * (44.2k // 12.2k = 9.56k) / 0.2163 | $\pm$22mV |
-| linear worst case | $\pm$287mV |
-| RSS | $\pm$157mV |
+| LM2903 VIO 15mV / k | $\pm$68.6mV |
+| TLV431B VREF $\pm$0.5% / k | $\pm$28.3mV |
+| IIB 500nA * (35.7k // 10k = 7.81k) / k | $\pm$17.9mV |
+| IIB 500nA * (R22 // R46 = 5.07k) / k | $\pm$11.6mV |
+| R30/R31 at $\pm$0.1% | $\pm$5.6mV |
+| RSS | $\pm$77mV |
+| linear worst case | $\pm$132mV |
 
-So worst-case LTP could land at 5.39V (linear) / 5.52V (RSS) against a 5.5V vSafe5V ceiling. That is the thinnest margin in the whole design.
+| | worst case, linear | limit |
+| --- | --- | --- |
+| LTP | 5.640 - 0.132 = 5.508 V | above 5.5 |
+| UTP | 5.772 + 0.132 = 5.904 V | below 6.0 |
 
-What happens if it trips early, with the source still at 5.5V: Q1 opens, Q2 closes, PD+ = 5.5V, the clean buck enables into dropout and puts ~5.3V on +5VA, the MAX40203 passes that to BS+, and the LDO still has 2V of headroom.
+Both limits hold even at linear worst case, where the old values blew through both. The UTP miss was an abs-max violation (a damaged part), not just a mis-sequence. That was the real defect here, and it's closed.
 
-It degrades gracefully rather than bricking, which is the saving grace and why this is a "tighten it" item and not a stop-ship.
+VIO is now the dominant term: $\pm$68.6mV of the $\pm$77mV RSS. Tightening resistors further buys nothing ($\pm$0.1% contributes $\pm$5.6mV), so don't spend money on $\pm$0.05% parts. If this ever needs more margin it wants a lower-offset comparator, not better passives.
 
-Cheapest fixes, in order of value per effort:
-1. TLV431B ($\pm$0.5%) instead of the blank grade: cuts the biggest single term from $\pm$89mV to $\pm$30mV for about a cent.
-2. 0.5% resistors for R30/R31: halves the $\pm$107mV term.
-3. Widening the hysteresis (smaller R46) pushes UTP up toward the 6.5V LDO ceiling, so there isn't much room to buy margin that way. It's a squeeze between two hard limits, which is exactly why it's tight.
+### Parts
+
+| Ref | Value | LCSC | Stock | Note |
+| --- | --- | --- | --- | --- |
+| R30 | 35.7kΩ $\pm$0.1% $\pm$25ppm | `ARG02BTC3572` C2681604 | 8,000 | |
+| R31 | 10kΩ $\pm$0.1% $\pm$25ppm | `ARG02BTC1002` C2902636 | 20,585 | same family |
+| R22 | 5.1kΩ $\pm$1% | `0402WGF5101TCE` C25905 | 11.0M, Basic | was 10kΩ. E24 not E96 deliberately: R22 only sets the hysteresis fraction, so a $\pm$1% part moves UTP by 1.4mV. The E96 4.99k equivalent is Extended and would add a \$3 setup fee for nothing |
+| R46 | 1MΩ | *(unchanged)* | | |
+
+Divider current at 20V is 438$\mu$A (was 355$\mu$A) and R30 dissipates 6.8mW against a 62.5mW 0402 rating. Both are non-issues.
+
+U11B's trip moves too, from 5.732V to $1.24/k = 5.667\,\text{V}$. It has no hysteresis and only enables the clean buck, which can't regulate below ~7-9V in anyway, so it sits in dropout either side of that number. No consequence.
 
 ### Notes / gotchas
 - VCC = VBUS (pin 8). It's powered from a node its own outputs can't switch off.

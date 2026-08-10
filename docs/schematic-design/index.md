@@ -27,7 +27,8 @@ Every section uses the same skeleton: **Goal -> Datasheet refs -> Math -> Result
     - Not DNP: a DNP footprint costs the same board area as a populated one, and area is the binding constraint
     - Fast fault is bounded by the PD source, slow fault is preventable in firmware via the tile map
 - **The research's HV-switch gate values are backwards** (39k/470k forms a divider -> Vgs = -0.69V at 9V, switch never turns on). Corrected to 100k/4.7k/100nF: [power](power.md#gate-drive-values)
-- **TLV431 grade never upgraded to TLV431B ($\pm$0.5%)**, and R30/R31 still need 0.5% parts + LCSC numbers: together they're the $\pm$157mV error budget against 180mV of margin ([power](power.md#threshold-detector-lm2903-u11))
+- **Comparator divider re-derived, needs applying in KiCad:** R30 -> **35.7k** (C2681604), R31 -> **10k** (C2902636), R22 -> **5.1k** (C25905)
+    - 12.2kΩ never existed, and the old split put the margin on the graceful limit instead of the destructive one. U10 is already TLV431B ([power](power.md#the-margin-question-read-this-one))
 - **U9 swap not applied to the board yet**: schematic still has `MAX40203` / WLP-4. Symbol, footprint (SC-70-6), Value and LCSC (C2832141) must move together because the BOM pulls Value ([power](power.md#ideal-diode-lm66100-u9))
 - ~~MAX40203 6.0V ceiling vs UTP 5.95V~~ **closed: accepted deliberately.** Structurally unfixable (UTP can never be below 5.5V while LTP clears vSafe5V), inside abs max, transient ([power](power.md#accepted-risk-595v-on-a-60v-part))
 - **U16's EN is tied to GND through a 0Ω (R23)**: AP2171W is active-high, so the submodule rail can never turn on as drawn. Needs 4.7kΩ + a `SM EN` GPIO

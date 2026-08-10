@@ -8,6 +8,18 @@ calc details live in the [schematic-design pages](schematic-design/index.md), wh
 
 "done" in here keeps moving.
 
+## 2026-08-09
+
+okie so i said the schematic was done, besides little tiny things.
+
+drew the two edge-connector footprints (`PG-6P-2.5-5.5H-SM-RA`, male and female) with a pogo-pin step model. that was next up after picking the connector on 08-08.
+
+and the 5-pin machined female pin headers sunk, the submodule connector i settled on 08-08. both connectors drawn now.
+
+started `analysis/` and wrote the first review page, [schematic review 2026-08-08](review/schematic-review-2026-08-08.md), then the DRC rules file, [pcb-stackup](design-choices/pcb-stackup.md) and the [sourcing pass](sourcing-pass-2026-08-09.md).
+
+then more edits on the root sheet, power and keys. drc rules and stuff lol
+
 ## 2026-08-08: the sequal
 
 okie so this started as "is the MAX40203 even available" and turned into three connected decitions.
