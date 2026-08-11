@@ -148,7 +148,7 @@ Fine at 25$^\circ$ C ambient, tight in a closed tile at 45$^\circ$ C+. Copper po
 ### Notes / gotchas
 - EN is GPIO14 push-pull with R38 100kΩ pulling down, so it defaults off.
     - The research warned against push-pull EN, but that applies when a VIN-referenced UVLO divider is present and would be fought. There isn't one here, and a GPIO trivially overrides the 0.7$\mu$A internal pull-up, so push-pull is fine as drawn.
-- The big buck has no input UVLO at all. If firmware asserts GPIO14 while PD+ is still ~5.7V, the buck runs in dropout into the LED chain.
+- **!firmware-note!** The big buck has no input UVLO at all. If firmware asserts GPIO14 while PD+ is still ~5.7V, the buck runs in dropout into the LED chain.
     - Nothing breaks, but it's a firmware sequencing responsibility: don't enable +5VP until PD reports $\geq$9V.
 - Overcurrent is hiccup, not a trip. Cycle-by-cycle limiting first, then after tHIC_WAIT = 512 cycles (1.28ms at 400kHz) it shuts down and retries after 16384 cycles (41ms).
     - A shorted submodule port therefore draws elevated current for ~1.3ms every ~41ms indefinitely. Relevant to whatever the firmware power budget thinks is happening.
@@ -898,7 +898,7 @@ Here that's 4 more AO4407A (~\$0.40/tile) plus a gate drive referenced to a floa
 
 It does put two requirements on the rest of the design:
 
-- Firmware must turn an edge switch OFF when the neighbour disappears.
+- **!firmware-note!** Firmware must turn an edge switch OFF when the neighbour disappears.
     - If an edge is left on after a tile is yanked, plugging a new tile in there is a hard hot-insert: the new tile's PD+ bulk charges through its own body diode with no soft-start in the path, because the sender's ramp finished long ago.
     - The intended sequence (switches default OFF -> detect neighbour on the Rx line -> *then* enable with soft-start) is exactly right. This is the teardown half of it, and it's what makes the [4.7k Rx pull-down](mcu.md#rp2350-e9-and-the-neighbour-detect-pull-downs) load-bearing rather than a nicety.
 - The current sense has to be bidirectional. Current through R_sense flows outbound when this tile is sourcing and inbound through the body diode when it's receiving, so a unidirectional sense amp reads zero for half of normal operation. This is now a hard requirement on the still-unpicked amp, not a preference.

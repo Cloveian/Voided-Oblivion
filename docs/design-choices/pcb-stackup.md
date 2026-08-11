@@ -283,7 +283,7 @@ no netclass can express "four at this transition".
 
 it's a placement rule, enforced by eye and by [the trunk rule area](#rule-areas).
 
-> the cheap way out is firmware.
+> **!firmware-note!** the cheap way out is firmware.
 >
 > the 5A case only exists at 20V, the default is 9V, and firmware does the negotiating (with the same tile map it already uses to prevent slow faults).
 >

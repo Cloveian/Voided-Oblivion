@@ -65,7 +65,7 @@ two consequences:
     - so unpowered -> the source turns VBUS on, and powered -> full 1.5A/3.0A advertisement reading works. correct behaviour in both states.
 2. [checklist section 6](../schematic-checklist.md) still says "Rd pull-downs on the RP2350B side". thats left over from the CC-mux design. its just wrong now. adding external Rd in parallel with the PHY's own would put ~2.5kΩ on CC and break the advertisement thresholds. **dont add them.**
 
-> CC1/CC2 are crossed between each PHY and its connector: PD1 CC1 lands on USB1's CC2 and vice versa, consistently on both ports.
+> **!firmware-note!** CC1/CC2 are crossed between each PHY and its connector: PD1 CC1 lands on USB1's CC2 and vice versa, consistently on both ports.
 >
 > for a USB-2.0-only sink this is harmless: both pins carry Rd, D$\pm$ are position-shorted so data doesn't care, and there's no VCONN or alt-mode lane to steer.
 >
@@ -146,7 +146,7 @@ onsemi FUSB302B.
 - INT_N pull-up at 100kΩ is like 21x the datasheet typical (Table 31: 1.0kΩ min, 4.7kΩ typ).
 - it'll work tho. INT_N is an interrupt line with no bus timing on it.
 - but 100kΩ against pin and trace capacitance gives slow rising edges and more noise pickup on a line that sits right next to switching converters. so it wants **4.7kΩ-10kΩ**. cheap change, no downside.
-- VCONN tied to +3V3 contradicts [chips](../chips.md), which says "VCONN NC (sink)".
+- **!firmware-note!** VCONN tied to +3V3 contradicts [chips](../chips.md), which says "VCONN NC (sink)".
 - as-built is harmless: VCONN's recommended range is 2.7-5.5V so 3.3V is legal as a supply input. and cuz this is sink-only, firmware never enables the internal VCONN switch.
 - but the doc and the board have to agree, and a standing firmware rule falls out of it: *never enable the VCONN switch*.
 - it would drive 3.3V onto a CC pin. the 6V abs max covers that fine. its just not a valid VCONN and potentially confusing to an e-marked cable.
