@@ -4,7 +4,7 @@ dated, newest on top. a few lines per session: what got wired or decided, what t
 
 this is the pick-back-up-after-being-busy page. read the top entry and you're back in it.
 
-calc details live in the [schematic-design pages](schematic-design/index.md), what was left to wire in the [schematic checklist](schematic-checklist.md), and what was left to place and route in the layout checklist.
+calc details live in the [schematic-design pages](schematic-design/index.md), what was left to wire in the [schematic checklist](schematic-checklist.md), and what was left to place and route in the [layout checklist](layout-checklist.md).
 
 "done" in here keeps moving.
 
