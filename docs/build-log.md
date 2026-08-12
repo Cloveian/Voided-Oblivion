@@ -8,6 +8,15 @@ calc details live in the [schematic-design pages](schematic-design/index.md), wh
 
 "done" in here keeps moving.
 
+## 2026-08-12
+
+power input routing. blaaa why does placeing and routing things take so looonnggggggggg >:c
+
+(USB-c ports too)
+
+VBUS zones front and back.
+
+
 ## 2026-08-09
 
 okie so i said the schematic was done, besides little tiny things.
