@@ -8,6 +8,17 @@ calc details live in the [schematic-design pages](schematic-design/index.md), wh
 
 "done" in here keeps moving.
 
+## 2026-08-14
+
+edges and corners. the little signal lines for each, nothing big.
+
+## 2026-08-13
+
+did lots. bunch of power and the mux(s)
+
+did most of the PD+ zones while i was at it.
+
+
 ## 2026-08-12
 
 power input routing. blaaa why does placeing and routing things take so looonnggggggggg >:c
