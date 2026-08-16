@@ -8,6 +8,24 @@ calc details live in the [schematic-design pages](schematic-design/index.md), wh
 
 "done" in here keeps moving.
 
+## 2026-08-16
+
+okie so this is the big one™. routed most of the board in two goes, +3V3 was the bulk of it. pcb almooost done (╯°□°)╯︵
+
+started the LED chain proper, and deleted H1 and H10 while i was at it.
+
+moved the GND and +3V3 zones around too.
+
+## 2026-08-15
+
+okie so put the board back, then did the rails.
+
+ripped out like 80 tracks first. >:c
+
+then filled in the main power rails and started the per-side PD stuff.
+
+that's what rip-up and reroute looks like.
+
 ## 2026-08-14
 
 edges and corners. the little signal lines for each, nothing big.
