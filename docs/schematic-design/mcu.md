@@ -38,7 +38,7 @@ Per-section skeleton: **Goal -> Datasheet refs -> Math -> Result -> Notes/gotcha
 ### Notes / gotchas
 - ADC_AVDD is tied straight to +3V3 with no dedicated filter.
 - On a board whose entire premise is 12-bit analog key sensing, that's the one rail i'd expect to see an RC or ferrite on, separated from the digital 3V3. Worth deciding deliberately rather than by default.
-- The [3V3 rail's own noise story is unevidenced](power.md#3v3-ldo-xc6220b331mr-u7) and the [ratiometric assumption](keys.md#the-ratiometric-assumption) may or may not be cancelling supply noise for us.
+- The [3V3 rail's own noise story is unevidenced](power.md#3v3-ldo-tlv76733drvr-u7) and the [ratiometric assumption](keys.md#the-ratiometric-assumption) may or may not be cancelling supply noise for us.
 - R3 33Ω + C9 4.7$\mu$F on VREG_AVDD is the analog supply for the internal core regulator, and that one *does* have its filter.
 
 ## Core regulator

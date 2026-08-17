@@ -8,6 +8,18 @@ calc details live in the [schematic-design pages](schematic-design/index.md), wh
 
 "done" in here keeps moving.
 
+## 2026-08-17
+
+finished the LED chain and stoped. yippee
+
+just the per-LED tracks, the trunk was already in. ripped a bit back off SM+ while i was in there.
+
+pure routing day.
+
+also power thinking and stuf.
+
+im too eepy for this rn.
+
 ## 2026-08-16
 
 okie so this is the big one™. routed most of the board in two goes, +3V3 was the bulk of it. pcb almooost done (╯°□°)╯︵

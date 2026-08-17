@@ -65,7 +65,7 @@ Honeywell characterises the comparable SS49E as *approximately* ratiometric with
 
 - If ratiometric holds, noise on 3V3 partially cancels in the ADC reading, because the sensor's transfer function and the ADC's own reference (ADC_AVDD, also 3.3V) move together. That's a big free win for a noisy rail.
 - If it doesn't hold, 3V3 noise appears directly in every keypress measurement with no cancellation.
-    - That puts a much stiffer requirement on the LDO and its decoupling than currently exists, especially given the LDO has [no output-noise specification at all](power.md#3v3-ldo-xc6220b331mr-u7) and the clean buck feeding it [runs in DCM](power.md#clean-buck-tps54302-u5).
+    - That puts a much stiffer requirement on the LDO and its decoupling than currently exists, especially given the LDO has [no output-noise specification at all](power.md#3v3-ldo-tlv76733drvr-u7) and the clean buck feeding it [runs in DCM](power.md#clean-buck-tps54302-u5).
 
 This is a bench measurement. Scaled sensitivity at 3.3V would be ~1.19 mV/Gs (1.8 x 3.3/5) if the assumption holds.
 
@@ -221,7 +221,7 @@ When [hall-effect-sensors](../design-choices/hall-effect-sensors.md) first said 
 
 Gating was survival, not optimisation.
 
-Then [swapping to a TLV767 in WSON-6](power.md#3v3-ldo-xc6220b331mr-u7) dropped $\theta$JA from 166.7 to 77.7$^\circ$ C/W. TJ ~ 78$^\circ$ C at the same 400mA, and the thermal argument evaporated.
+Then [swapping to a TLV767 in WSON-6](power.md#3v3-ldo-tlv76733drvr-u7) dropped $\theta$JA from 166.7 to 77.7$^\circ$ C/W. TJ ~ 78$^\circ$ C at the same 400mA, and the thermal argument evaporated.
 
 So this is now a genuine open choice rather than a forced move, which is why it deserves an actual decision instead of a to-do.
 

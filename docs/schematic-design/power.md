@@ -18,7 +18,7 @@ Per-section skeleton: Goal -> Datasheet refs -> Math -> Result -> Notes/gotchas.
 - [Clean buck: TPS54302 (U5)](#clean-buck-tps54302-u5)
 - [Big buck: TPS54302 (U6)](#big-buck-tps54302-u6)
 - [Picking the inductors (L2/L3)](#picking-the-inductors-l2l3)
-- [3V3 LDO: XC6220B331MR (U7)](#3v3-ldo-xc6220b331mr-u7)
+- [3V3 LDO: XC6220B331MR (U7)](#3v3-ldo-tlv76733drvr-u7)
 - [Ideal diode: LM66100 (U9)](#ideal-diode-lm66100-u9)
     - [Accepted risk: 5.95V on a 6.0V part](#accepted-risk-595v-on-a-60v-part)
 - [Reference: TLV431 (U10)](#reference-tlv431-u10)
@@ -103,6 +103,11 @@ So 10$\mu$H stays, but see the gotchas below, because it does have a consequence
 - The rail called "clean" is the one running DCM. Variable-frequency pulse-skip ripple -> MAX40203 -> BS+ -> LDO -> 3V3 -> hall sensors and the ADC.
     - The LDO's PSRR is a single 50dB @ 1kHz point and it has no output-noise spec at all (see the LDO section), so the ADC noise path isn't characterised end-to-end anywhere.
     - Not a blocker, but if key readings turn out noisy, this chain is the first suspect, and the fix is more Cout or a bigger L, not a different sensor.
+
+> **Superseded.** This rests on the LDO having no noise spec. That's true of the XC6220, but [the as-built part is a TLV76733](#revisit-the-part-is-a-tlv76733-not-an-xc6220-and-it-changes-three-conclusions), which publishes **60 $\mu$VRMS** output noise and **70 dB @ 1 kHz / 46 dB @ 1 MHz** PSRR.
+>
+> That is 0.07 LSB. The chain *is* characterised, and only ADC_AVDD (review F6) is still open.
+
 - No PG pin, so "did the big buck come up" has to be inferred some other way if that ever matters.
 
 ## Big buck: TPS54302 (U6)
@@ -398,7 +403,9 @@ So that's a reason to place carefully, not a reason to stop worrying. It goes on
 - The [big buck gotcha](#big-buck-tps54302-u6) about Isat vs the IC current limit is updated above, and the numbers in that bullet (3A) are now stale in a good way.
 - The 43-parts-without-sourcing count drops to 41. The rest are the deliberate exclusions (VoidSwitch, DNP, mechanical).
 
-## 3V3 LDO: XC6220B331MR (U7)
+## 3V3 LDO: TLV76733DRVR (U7)
+
+> **Header corrected.** Written as XC6220B331MR, but the as-built part is a TLV76733DRVR. The math below is the *old* part's: see [the revisit](#revisit-the-part-is-a-tlv76733-not-an-xc6220-and-it-changes-three-conclusions) at the end of this section for what actually changed.
 
 3.3V for MCU + hall sensors + mux, from BS+ so it exists pre-PD.
 
@@ -451,6 +458,91 @@ The C41 change is deliberate and good, see [attach inrush](comms.md#attach-inrus
     - The original [LDO selection](../design-choices/power.md#33v-ldo) scored "output noise" at weight 10, the heaviest row in that table, against something unpublished.
     - That doesn't change the pick, but the low-noise claim is currently unevidenced and the ADC chain is downstream of it.
 - ~~C41 at 100$\mu$F is fine electrically but see [the footprint defect](#bulk-caps-and-the-footprint-defect).~~ C41 is now 1$\mu$F on `+5VA` (U9's C_IN). It left BS+ entirely, which fixed the attach inrush *and* removed it from the footprint defect list.
+
+### Revisit: the part is a TLV76733, not an XC6220, and it changes three conclusions
+
+Everything above this line was written about the wrong chip. [Review F14](../review/schematic-review-2026-08-08.md) caught it and it sat unfixed. As-built:
+
+| | documented | as-built |
+| --- | --- | --- |
+| part | XC6220B331MR (Torex) | **TLV76733DRVR** (TI) |
+| LCSC | - | **C2848334** |
+| package | SOT-25, 5-pin, no pad | WSON-6 2x2mm, exposed pad and thermal vias |
+| enable | CE, 6.0V ceiling | EN, 16V ceiling |
+
+The swap is an improvement on every axis that matters here, but three things written above are now wrong.
+
+#### 1. Thermal: the constraint mostly goes away
+
+R$\theta$JA went from 166.67 to 77.7$^\circ$ C/W (TI's DRV figure, the exposed pad is doing the work). Same Pd = 1.7 * Iout:
+
+| Iout | Pd | TJ @ 25$^\circ$ C | TJ @ 40$^\circ$ C | *(was, XC6220 @ 25$^\circ$ C)* |
+| --- | --- | --- | --- | --- |
+| 250mA | 0.425W | 58$^\circ$ C | 73$^\circ$ C | *96$^\circ$ C* |
+| 400mA | 0.68W | **78$^\circ$ C** | **93$^\circ$ C** | *138$^\circ$ C (over 125$^\circ$ C)* |
+| 500mA | 0.85W | 91$^\circ$ C | 106$^\circ$ C | - |
+| 640mA | 1.09W | 110$^\circ$ C | **125$^\circ$ C** <- ceiling | - |
+
+The 400mA load-budget figure now lands at 78$^\circ$ C instead of 138$^\circ$ C. The ceiling moves from ~250mA to ~640mA at 40$^\circ$ C ambient, so the real load sits at 1.6x margin instead of 1.6x *over*.
+
+This means [bank-gating the hall sensors is no longer survival](keys.md#sensor-bank-power-gating). That section says *"Gating was survival, not optimisation"*, and it was, against the XC6220.
+
+Against the TLV767, 30 sensors at 270mA is 35$^\circ$ C of rise and entirely fine. Gating is now a power optimisation, which is a much weaker reason to carry its complexity, so that decision deserves re-opening on its own terms.
+
+#### 2. The output-noise gap is closed
+
+The note above says *"No output noise specification exists in this datasheet... the low-noise claim is currently unevidenced and the ADC chain is downstream of it."* TI publishes both:
+
+- Output noise: 60 $\mu$VRMS
+- PSRR: 70 dB @ 1 kHz, 46 dB @ 1 MHz, with curves vs IOUT, VIN and CFF
+
+Against an 806 $\mu$V LSB:
+
+| | |
+| --- | --- |
+| output noise | 60 $\mu$VRMS = **0.07 LSB** |
+| PSRR at the clean buck's 400kHz | ~50 dB |
+| 20mVpp of buck ripple reaches the rail as | ~60$\mu$V |
+
+This retires the "[not characterised end-to-end](#clean-buck-tps54302-u5)" flag. That claim rested on the LDO having a single 50dB PSRR point and no noise spec. The part actually fitted has both, and the numbers are two orders of magnitude below one LSB.
+
+Combined with [the settling analysis](keys.md#what-the-rp2350-side-contributes-and-it-is-not-what-i-assumed), the ADC path is now characterised on both halves: impedance/timing *and* supply noise.
+
+[Review F6](../review/schematic-review-2026-08-08.md) on ADC_AVDD is still open, and is now the only unquantified thing left in that chain.
+
+#### 3. Dropout is much worse than claimed, and still fine
+
+"110mV worst-case dropout at 1A -> ~15x margin" was the Torex number. TI's is 0.9V typ / 1.4V max at 1A in the DRV package, 13x worse.
+
+It still isn't the constraint, but the margin is nothing like 15x:
+
+| worst case | |
+| --- | --- |
+| VBUS min | 4.75V |
+| Q1 Rds(on) | ~75mV |
+| BS+ | ~4.68V |
+| available | 4.68 - 3.3 = 1.38V |
+| dropout at the real 400mA load | ~0.56V max, scaled from the 1A figure |
+| margin | ~2.5x, not 15x |
+
+Worth restating because at the full 1A rating the margin would be 1.38V against 1.4V max, which is gone. The part is fine *because the load is 400mA*, not because the headroom is generous.
+
+#### and two things that quietly got better
+The cap worry evaporates. The note above flags that as-built C24 = 1$\mu$F / C23 = 4.7$\mu$F isn't "the pairing Torex characterises", but it isn't a Torex part.
+
+TI wants CIN $\geq$ 1$\mu$F and COUT 1-220$\mu$F, ESR 2-500mΩ, so as-built is correct as drawn and needs no change.
+
+EN has real margin now. R12 (0Ω) ties EN->BS+, and the TLV767's VEN tolerates 16V (abs max 18V) against BS+'s 5.95V worst case.
+
+The XC6220's CE ceiling was 6.0V, the *same* number as the [accepted 5.95V risk](#accepted-risk-595v-on-a-60v-part) on the ideal diode. That coincidence is gone, and only U9 still sits against 6.0V.
+
+#### carry-forward
+- [chips](../chips.md) still lists XC6220B331MR with the SOT-25/CE description
+- [schematic-checklist](../schematic-checklist.md) says "5-pin SOT-25 with a CE pin"
+- [keys](keys.md#sensor-bank-power-gating): the gating rationale needs re-deriving, per above
+- [design-choices/power](../design-choices/power.md#33v-ldo) selected the XC6220B33**2**MR (300mA, SOT-23-3), a *third* part
+    - That matrix scored "output noise" at weight 10 against an unpublished number
+- The datasheet is in `Refrences/datasheets/TLV76733-ldo.pdf`
 
 ## Ideal diode: LM66100 (U9)
 
