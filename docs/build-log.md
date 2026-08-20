@@ -8,6 +8,10 @@ calc details live in the [schematic-design pages](schematic-design/index.md), wh
 
 "done" in here keeps moving.
 
+the commits go `schematic done?` back in 2025, then `power schematic done`, then `i think the schematic is acctualy done this time, (besides little tiny things)`, then `pcb almooost done`, then `i think everything but silk is acctualy done this time for reals`.
+
+so read any "done" below as done enough to move on.
+
 ## 2026-08-17
 
 finished the LED chain and stoped. yippee
