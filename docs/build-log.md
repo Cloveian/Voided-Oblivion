@@ -12,6 +12,91 @@ the commits go `schematic done?` back in 2025, then `power schematic done`, then
 
 so read any "done" below as done enough to move on.
 
+## 2026-08-20
+
+okie so i ran a blind agent review and it found the fifth cold-start latch.
+
+the experiment was giving ai only the KiCad files, the datasheets and a one-page requirements brief (no docs, no prior reviews, no accepted-risk list) to break the anchoring chain, cuz all the inherited reviews inherited the last ones' triage and this page's numbers.
+
+it worked better than i was hoping it would.
+
+full working in [power](schematic-design/power.md).
+
+the big one: the first 5V->PD handoff kills BS+ and latches the clean buck off.
+
+at the trip Q1 opens and BS+'s only other source is +5VA, which doesn't exist yet cuz U5's VIN is PD+ (born at that same instant, behind Q2's like 1-3ms soft-start) and then the TPS54302 runs a fixed 5ms internal soft-start.
+
+so that's $\geq$6ms of no BS+ source against ~65$\mu$s of holdup.
+
+the MCU and both PD PHYs brown out mid-negotiation.
+
+and then R34 latches it. the buck's EN pull-up references +3V3 (which just died) and the EN pin's own ~1$\mu$A pull-up can't fight 100k into a discharged rail.
+
+the board as drawn is a 5V-only keyboard.
+
+this pcb is being homophobic bro (╥﹏╥)
+
+four review passes missed it.
+
+the blind agent review one found it on the first bring-up walk.
+
+again? really?
+
+'cold-start latches: the sequal': the sequal
+
+why everyone missed it is that this repo's own docs said it was fine.
+
+power.md's "handoff dip ~3.1$\mu$s, harmless" models a *steady-state* renegotiation (where +5VA is already up), never the first handoff, which is the only one that matters.
+
+worse, the page's scope note literally says U5's soft-start "lands right in the window where U11A is deciding". i was looking straight at the collision and filed it as an oscillation question.
+
+a wrong number in a trusted doc is worse than no number (everyone verifies against it instead of re-deriving).
+
+third time "walk the bring-up order explicitly" has earned its place.
+
+the fix is embarrassingly small.
+
+move U5's VIN from PD+ to VBUS and make it always-on cuz VBUS never disappears during a negotiation (it just changes value) and the buck rides 4.5-28V and that means +5VA is already up when Q1 opens.
+
+U9 catches BS+ in $\mu$s and the entire failure stops existing. gap, brownout, latch, all of it.
+
+EN just floats now (R34 deleted, U11B's output disconnected). the enable-from-trigger trick is superseded (it confused the buck's input with its output).
+
+C26 goes 10$\mu$F -> 2x 4.7$\mu$F (C51205) so the input caps landing on VBUS stay under the 10$\mu$F attach ceiling. 9.8$\mu$F total against 10.4 with a single 10$\mu$F.
+
+decided, not applied in KiCad rn tho.
+
+the wrong belief that probably caused the wiring was my 07-12 note *"TPS54302 can't make 5V below ~9V in"*.
+
+it's just wrong.
+
+the part does 100% duty and regulates 5.08V from ~5.13V in (at the clean rail's load). 9V was only ever a *PD-menu* fact (nothing offered between 5 and 9). the silicon has nothing to do with it.
+
+if the buck is useless at 5V there's no reason to feed it VBUS. kill the belief and the better topology falls out. erratum'd in power.md.
+
+also out of the blind agent review pass, verified real:
+
+- both buck SW nodes route ~29mm through all four layers with 9 vias each (the highest-dV/dt nets on the board perforating the GND plane), so reroute as short top-layer links.
+- the stackup table says 0.1mm prepreg while the DRC rules assume 0.2104mm. idk which is right, reconcile before impedance matters.
+- Q1 carries the whole array's BS+ in 5V-only mode (like 2-3A worst through a SOT-23). new firmware note: cap 5V-only array draw for Q1's thermals too, on top of the source's Rp.
+- the edge UART contacts are direct-to-GPIO with 5V/20V one contact away. series R is just cheap insurance.
+
+doc corrections landed while i was in here.
+
+comms.md SEL section, where port 1 wins now (flipped when the mux-select bug was fixed on 08-18, doc never followed). also marked the D3 3V3-zener fix done.
+
+what the blind agent review got wrong is worth keeping too.
+
+it first called the LM66100 CE->VOUT strap a critical bug (it's ofc the datasheet's own config), re-flagged half the accepted-risk list and mis-cited the buck's EN abs max (6.5V when it's 5.5V).
+
+like 60% of its findings were noise but triage was fast cuz the false-positive lists already exist, and the 40% included a bug worth more than every sighted review combined.
+
+would run again before any future respin.
+
+### Next
+
+ima apply the VIN move in KiCad (U5 VIN + C25/C26 to VBUS, delete R34, NC U11B's output, C26 -> 2x 4.7$\mu$F, place the second cap), reroute the two SW nodes, settle the stackup number, then gerbers -> gerber analysis -> order.
+
 ## 2026-08-17
 
 finished the LED chain and stoped. yippee
