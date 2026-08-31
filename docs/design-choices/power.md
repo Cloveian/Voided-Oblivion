@@ -54,8 +54,6 @@ What it requires:
 - buck converter for 5V from the high voltage line
 - a high voltage line running across the whole keyboard
 
-![power-flow](power-flow.canvas)
-
 Idea #2: uhhh, no PD, just deal with the lack of power and limit the LEDs.
 
 Going with **Idea #1** because it's a lot more fun to implement and actually lets the keyboard be fully utilized. (Idea #2 isn't really a separate design anyway, it's just what #1 does when a port can't supply enough.)

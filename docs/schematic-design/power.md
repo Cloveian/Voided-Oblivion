@@ -484,9 +484,15 @@ So that's a reason to place carefully, not a reason to stop worrying. It goes on
 
 ## 3V3 LDO: TLV76733DRVR (U7)
 
-> **Header corrected.** Written as XC6220B331MR, but the as-built part is a TLV76733DRVR. The math below is the *old* part's: see [the revisit](#revisit-the-part-is-a-tlv76733-not-an-xc6220-and-it-changes-three-conclusions) at the end of this section for what actually changed.
+!!! correction "Header corrected: the part below is the wrong chip"
+    Written as XC6220B331MR, but the as-built part is a **TLV76733DRVR**.
+    The datasheet refs and both math sections below are the *old* part's: see [the revisit](#revisit-the-part-is-a-tlv76733-not-an-xc6220-and-it-changes-three-conclusions) at the end of this section for what actually changed.
 
 3.3V for MCU + hall sensors + mux, from BS+ so it exists pre-PD.
+
+<div class="superseded" markdown>
+
+Written about the XC6220B331MR. -> [As-built: TLV76733DRVR](#revisit-the-part-is-a-tlv76733-not-an-xc6220-and-it-changes-three-conclusions)
 
 ### Datasheet refs
 - Torex XC6220. Output is factory-fixed by the `331` code, no FB pin, nothing to tune.
@@ -537,6 +543,8 @@ The C41 change is deliberate and good, see [attach inrush](comms.md#attach-inrus
     - The original [LDO selection](../design-choices/power.md#33v-ldo) scored "output noise" at weight 10, the heaviest row in that table, against something unpublished.
     - That doesn't change the pick, but the low-noise claim is currently unevidenced and the ADC chain is downstream of it.
 - ~~C41 at 100$\mu$F is fine electrically but see [the footprint defect](#bulk-caps-and-the-footprint-defect).~~ C41 is now 1$\mu$F on `+5VA` (U9's C_IN). It left BS+ entirely, which fixed the attach inrush *and* removed it from the footprint defect list.
+
+</div>
 
 ### Revisit: the part is a TLV76733, not an XC6220, and it changes three conclusions
 
