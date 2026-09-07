@@ -56,3 +56,4 @@ The original wrong reasoning is still on the power page, as it helps me not make
 
 - What got designed: [chip list](chips.md) · [schematic calcs](schematic-design/index.md) · [layout checklist](layout-checklist.md)
 - Why the chosen features:  [design decisions](design-choices/index.md) · [goals and constraints](goals.md)
+- What runs on it: [firmware](firmware/index.md) · [pin map](firmware/pin-map.md) · [truth table](firmware/truth-table.md)
