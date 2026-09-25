@@ -1,8 +1,6 @@
 # Chip List
 
-the "smartish" component list (ICs and active parts only, no passives), grouped by function.
-
-where a part is still TBD, the current frontrunner or the shortlist is listed.
+the "smartish" component list (ICs and active parts)
 
 ## MCU
 

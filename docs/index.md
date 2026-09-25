@@ -1,6 +1,6 @@
 # Voided Oblivion
 
-An infinitely\* tileable analog hall-effect keyboard. 5x6 ortholinear tiles that snap together edge to edge in any arrangement, two tiles for a 60%, three for an 80%, four for full size.
+An infinitely\* tileable analog hall-effect keyboard. 5x6 ortholinear tiles that snap together edge to edge in any\*\* arrangement, two tiles for a 60%, three for an 80%, four for full size.
 
 Each tile is a complete unit with its own RP2350B, dual USB-C PD ports, and power system.
 
@@ -12,21 +12,25 @@ Designed by **Clover**
 
 `Design complete - ordering boards`{.status .settled}
 
+<sub>* not actually infinite but like way more than reasonable.</sub>
+
+<sub>** in a grid, and not 6x5 to 5x6, individual tiles need to be the same orientation (portrait or landscape; they can be rotated 180$^\circ$ tho)</sub>
+
 ## At a glance
 
-|                 |                                                                                                         |
-| --------------- | ------------------------------------------------------------------------------------------------------- |
-| **Board**       | 4-layer, ~425 components, 242 nets                                                                      |
-| **MCU**         | RP2350B, 44/48 GPIO, 6/8 ADC, 12/12 PIO state machines, (i dunno if i am utilizing the chip enough :P)  |
-| **Dual USB**    | 2 USB-C ports for ease of use when rotating the module(s) 90$^\circ$                                    |
-| **Power**       | FUSB302 PD port(s), TPS54302 bucks, comparator-based VBUS->PD/BS handoff                                |
-| **Sensing**     | Analog hall effect, 74HC4067 muxes into the ADC, 30 keys/tile                                           |
-| **Performance** | 1000 Hz polling, sub-1 ms latency, rapid trigger (in theory)                                            |
-| **Effort**      | 100 hours across 40 days, June-August 2026                                                              |
+|                 |                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| **Board**       | 4-layer, ~425 components, 242 nets                                                                |
+| **MCU**         | RP2350B                                                                                           |
+| **Dual USB**    | 2 USB-C ports for ease of use when rotating the module(s) 90$^\circ$                              |
+| **Power**       | FUSB302 PD port(s), TPS54302 bucks, comparator-based VBUS->PD/BS handoff                          |
+| **Sensing**     | Analog hall effect, 74HC4067 muxes into the ADC, 30 keys/tile                                     |
+| **Performance** | 1000 Hz polling, sub-1 ms latency, rapid trigger (in theory, if firmware is good at firmware-ing) |
+| **Time**        | ~100 hours spent on this project                                                                  |
 
 ## The parts i find most interesting/difficult
 
-### Stupid people ~~proofing~~ resistanting
+### Stupid people ~~proofing~~ resistant-ing
 
 *so* many things would have been so much easier if i were just designing this for myself, but i'm not.
 

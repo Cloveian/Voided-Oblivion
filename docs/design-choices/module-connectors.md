@@ -306,7 +306,7 @@ at 4 Mbaud this is invisible: a 250ns bit sampled mid-bit doesn't care about 220
 
 ```
 contact:  1    2    3    4    5    6   |   7    8    9    10   11   12
-net:      GND  HV   HV   BS   Tx  GND  |   GND  Rx   BS   HV   HV   GND
+net:      GND  PD   PD   BS   Tx  GND  |   GND  Rx   BS   PD   PD   GND
 body:     <-------- 6P male -------->  |  <------- 6P female ------->
 ```
 
