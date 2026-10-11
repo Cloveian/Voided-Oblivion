@@ -6,8 +6,8 @@ Each tile is a complete unit with its own RP2350B, dual USB-C PD ports, and powe
 
 Designed by **Clover**
 
-![Voided Oblivion, top](images/rev-1-top.png)
-![Voided Oblivion, bottom](images/rev-1-bottom.png)
+![Voided Oblivion, top](media/rev-1-top.png)
+![Voided Oblivion, bottom](media/rev-1-bottom.png)
 
 
 `Design complete - ordering boards`{.status .settled}

@@ -4,10 +4,10 @@
 
 Designed by **Clover**
 
-![Voided Oblivion, top](docs/images/rev-1-top.png)
-![Voided Oblivion, bottom](docs/images/rev-1-bottom.png)
+![Voided Oblivion, top](docs/media/rev-1-top.png)
+![Voided Oblivion, bottom](docs/media/rev-1-bottom.png)
 
-**Status: design complete, ordering boards.**
+**Status: design complete, 2 boards assembled, case/chassis in design, firmware in progress.**
 
 <sub>\* not actually infinite. one PD port runs about four tiles, after that you need more ports: see [power](docs/design-choices/power.md).</sub>
 
@@ -41,13 +41,13 @@ Designed by **Clover**
 
 ## What's in here
 
-|                                        |                                                                                                                 |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [`Voided-Oblivion/`](Voided-Oblivion/) | the KiCad 10 project: schematic, PCB, and the JLCPCB gerber/drill output                                        |
-| [`docs/`](docs/)                       | the design documentation, written while designing. an MkDocs site, but readable as plain markdown on GitHub     |
-| [`layouts/`](layouts/)                 | keymaps in [keyboard-layout-editor](http://www.keyboard-layout-editor.com/) JSON, from 60% up to the silly ones |
-| [`scripts/`](scripts/)                 | tooling for the layouts and docs: deriving one arrangement from another, image-to-keymap, etc                   |
-| [`graphics/`](graphics/)               | silkscreen art                                                                                                  |
+|                                              |                                                                                                                 |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [`Voided-Oblivion/`](Voided-Oblivion/)       | the KiCad 10 project: schematic, PCB, and the JLCPCB gerber/drill output                                        |
+| [`docs/`](docs/)                             | the design documentation, written while designing. an MkDocs site, but readable as plain markdown on GitHub     |
+| [`docs/media/layouts/`](docs/media/layouts/) | keymaps in [keyboard-layout-editor](http://www.keyboard-layout-editor.com/) JSON, from 60% up to the silly ones |
+| [`scripts/`](scripts/)                       | tooling for the layouts and docs: deriving one arrangement from another, image-to-keymap, etc                   |
+| [`graphics/`](graphics/)                     | silkscreen art                                                                                                  |
 
 Datasheets aren't in the repo: they're manufacturer PDFs i don't own, and it was 129MB of them.
 [`docs/datasheets.md`](docs/datasheets.md) indexes every part and where to get its datasheet.

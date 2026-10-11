@@ -470,7 +470,7 @@ If this design needed per-edge OCP, the eFuse would now be the right answer, not
 - What i'm giving up: bring-up observability. There'll be no way to read per-edge current on real hardware, which is exactly the thing i'd want when something misbehaves.
     - Accepting that deliberately: a bench supply and a meter can do the same job on a prototype, and it doesn't have to be on every tile forever.
 
-## Budget fallback
+### Budget fallback
 
 If the full design BOM comes in way over budget, there's a coherent cheaper version: ditch the per-side HV switches and the bootstrap rail entirely.
 
