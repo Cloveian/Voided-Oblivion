@@ -46,4 +46,5 @@
 | 31/08/26 | 0:15   |                                                     |
 | 03/09/26 | 3:25   |                                                     |
 | 05/09/26 | 1:10   | Final Order of rev-1 (\$357.31)                      |
-| Total    | 111:50 |                                                     |
+| 02/11/26 | 1:53   | Mechanical design docs started                      |
+| Total    | 113:43 |                                                     |
