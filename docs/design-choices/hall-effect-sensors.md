@@ -50,7 +50,7 @@ Rather than single-source one generic part, the board uses a common 3-pin SOT-23
 
 Analog hall availability is known to fluctuate (the Void reference sensor itself was selected during COVID-era supply issues), so GH39F is the default, not a hard dependency.
 
-Carry-forward to Power: worst-case ~9 mA x ~30 keys x N tiles is up to ~270 mA/tile of continuous sensor current. Strong argument for bank-powering the sensors (only energize the group being scanned).
+Carry-forward to Power: worst-case ~9 mA x ~30 keys x N tiles is up to ~270 mA/tile of continuous sensor current. ~~Strong argument for bank-powering the sensors (only energize the group being scanned).~~
 
 > Update: bank gating was scored and rejected. It only ever existed to keep the 3V3 LDO inside its thermal limits; once the LDO moved to a package that can actually take 400mA, the reason went away, and at 1000Hz every gating scheme is a bet on a GH39F power-on settling time the datasheet never publishes. Full working in [keys](../schematic-design/keys.md#sensor-bank-power-gating). The 270mA stays as a permanent load.
 
@@ -132,3 +132,7 @@ new cost i've bought instead: assembly is now a line item rather than free labou
 worth a real quote for one tile before i commit to a tile count. it may reprice the whole "how many tiles can i afford" question.
 
 if reading by stream of consciousness go back to [index](../index.md)
+
+## Re-revisit: the sequel
+
+I am actually going to assemble it myself, because it saves ~\$250 (not including labor), mainly because of tariffs.
