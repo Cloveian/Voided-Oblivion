@@ -48,4 +48,8 @@
 | 05/09/26 | 1:10   | Final Order of rev-1 (\$357.31)                      |
 | 02/11/26 | 1:53   | Mechanical design docs started                      |
 | 03/11/26 | 1:00   | Switch test method                                  |
-| Total    | 114:43 |                                                     |
+| 06/11/26 | 1:00   | PETG tuning                                         |
+| 07/11/26 | 5:17   | PCB #1-#4 reflow, printer calibration               |
+| 08/11/26 | 3:23   | PCB #5 assembled, chassis identify                  |
+| 09/11/26 | 4:45   | Board repair, magnet force maths                    |
+| Total    | 129:08 |                                                     |
