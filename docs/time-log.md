@@ -52,4 +52,6 @@
 | 07/11/26 | 5:17   | PCB #1-#4 reflow, printer calibration               |
 | 08/11/26 | 3:23   | PCB #5 assembled, chassis identify                  |
 | 09/11/26 | 4:45   | Board repair, magnet force maths                    |
-| Total    | 129:08 |                                                     |
+| 10/11/26 | 2:13   | PCB #2 and #4 working                               |
+| 11/11/26 | 3:11   | 4 of 5 boards working, flow calibration             |
+| Total    | 134:32 |                                                     |
