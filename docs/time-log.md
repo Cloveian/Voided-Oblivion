@@ -54,4 +54,6 @@
 | 09/11/26 | 4:45   | Board repair, magnet force maths                    |
 | 10/11/26 | 2:13   | PCB #2 and #4 working                               |
 | 11/11/26 | 3:11   | 4 of 5 boards working, flow calibration             |
-| Total    | 134:32 |                                                     |
+| 12/11/26 | 2:45   | Rust firmware started                               |
+| 13/11/26 | 7:17   | PD gates, first inter-tile comms                    |
+| Total    | 144:34 |                                                     |
