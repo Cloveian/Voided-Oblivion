@@ -107,6 +107,8 @@ nav:
       - Truth table: firmware/truth-table.md
       - Naming: firmware/naming.md
       - Platform: firmware/platform.md
+      - RGB streaming: firmware/rgb-streaming.md
+      - Updates: firmware/updates.md
       - Firmware log: firmware/log.md
   - Research:
       - research/README.md

@@ -56,4 +56,9 @@
 | 11/11/26 | 3:11   | 4 of 5 boards working, flow calibration             |
 | 12/11/26 | 2:45   | Rust firmware started                               |
 | 13/11/26 | 7:17   | PD gates, first inter-tile comms                    |
-| Total    | 144:34 |                                                     |
+| 15/11/26 | 19:24  | Comms working, grid discovery, bad apple on 4 tiles |
+| 16/11/26 | 5:44   | Chassis generator, first chassis print              |
+| 17/11/26 | 3:35   | SVG parser, chassis fit                             |
+| 18/11/26 | 4:56   | Firmware updates over the links                     |
+| 19/11/26 | 5:15   | Key read 2x faster, relay SM                        |
+| Total    | 183:28 |                                                     |

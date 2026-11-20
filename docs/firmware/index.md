@@ -10,6 +10,8 @@ The hardware is done and ordered, now i need to think about firmware topology
 | [platform](platform.md)               | language, SDK, USB and PD stacks.                                                                                                                          |
 | [main topology](main-topology.md)     | roles, cores, flash, USB, power: everything that isn't inter-tile                                                                                          |
 | [intertile comms](intertile-comms.md) | tile-to-tile links, scheduling, baud                                                                                                                       |
+| [rgb streaming](rgb-streaming.md)     | putting video / lighting on the LEDs over USB                                                                                                              |
+| [updates](updates.md)                 | new firmware to every tile through the one plugged in                                                                                                      |
 | [log](log.md)                         | dated, newest-on-top, same as the [schematic build log](../build-log.md)                                                                        |
 
 
