@@ -20,7 +20,7 @@ the experiment was giving ai only the KiCad files, the datasheets and a one-page
 
 it worked better than i was hoping it would.
 
-full working in [power](schematic-design/power.md).
+full working in [power](schematic-design/power.md#revisit-2026-08-20-the-first-handoff).
 
 the big one: the first 5V->PD handoff kills BS+ and latches the clean buck off.
 

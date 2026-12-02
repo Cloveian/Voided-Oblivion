@@ -8,7 +8,7 @@ Ok ok, so a lot of this depends on the switches, but this is what i can think of
 
 - Way to snap to the other tiles
 - hold switches
-- uhh... thats basically it i guess ┐(°_°)ʃ
+- uhh... thats basically it i guess ┐($^\circ$_$^\circ$)ʃ
 
 so the snap to other tiles is actually a little harder than i thought it would be, i am probably gonna have to drop 'submodules' on rev 1 of this pcb cuz that is the only location i have to put magnets...
 
@@ -19,7 +19,7 @@ i dont want it easy to separate, therefore the answer to 'how much force do i ne
 
 so i need to research what force the magnets i have (and don't have) force is, like per magnet.
 
-**Constraints:**
+Constraints:
 - Tile is 95.25 $\cdot$ 114.3 mm 
 - Magnets go on the edge face, ~8mm of 3d printed room
 - The magnets need a gap (cant be the first thing to touch) cuz they will break.
@@ -51,7 +51,7 @@ Single 3 $\cdot$ 1 mm N52 pair: 286 g at contact.
 ### Gap
 0.1 mm between the faces when mated.
 
-0.1 → 0.2 mm costs ~15-20% of the pull.
+0.1 -> 0.2 mm costs ~15-20% of the pull.
 
 ### Load case
 Test case: pick the board up by one tile, the other one hangs.
@@ -62,7 +62,7 @@ Pull needed ~ $\frac {( \text {tile weight} \cdot \text {center distance}) + ( \
 
 Assumed: 300 g tile, pogo pins at mid-height. Neither is checked.
 
-Top row 0.5 mm below the top edge: lever goes 6 → ~8.5 mm for 2 rows of 3 mm.
+Top row 0.5 mm below the top edge: lever goes 6 -> ~8.5 mm for 2 rows of 3 mm.
 
 Bent the other way (held under the seam) it hinges on the top edge, lever ~3.5 mm.
 

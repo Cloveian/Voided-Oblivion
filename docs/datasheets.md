@@ -40,7 +40,7 @@ here so you can check my work.
 | **ABM8-272-T3** | 12MHz crystal | [abracon.com](https://abracon.com/) |
 | **APH0630 10$\mu$H** | buck inductors (L2/L3) | LCSC part search |
 | **AP3010 / AP2171** | submodule power switch | [diodes.com](https://www.diodes.com/) |
-| **XC6220B331MR** | the LDO i *thought* i had: see [the revisit](schematic-design/power.md#revisit-the-part-is-a-tlv76733-not-an-xc6220-and-it-changes-three-conclusions) | [torexsemi.com](https://www.torexsemi.com/) |
+| **XC6220B331MR** | the LDO i *thought* i had: see [the revisit](schematic-design/power.md#revisit-the-as-built-part-is-a-tlv76733) | [torexsemi.com](https://www.torexsemi.com/) |
 | **PG-2.5-6P-5.5H-SM-RA** / PD- variant | the inter-tile pogo connector. single-source, not on LCSC | Shenzhen Yiwei, direct |
 | **USB Type-C spec** | receptacle pinout, PD power rules | [usb.org/documents](https://www.usb.org/documents) |
 

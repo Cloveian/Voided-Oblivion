@@ -21,7 +21,7 @@ i need some way to conroll the rgb from a host (linux/windows/mac)
 ### Hardware locked stuff
 - 30 SK9822 per tile, one frame is 128 bytes
 - Inter-tile frames are at most 64 bytes, which is 59 bytes of `DATA`
-- 9.375 Mbaud links, so a 64-byte frame is about 70 µs per hop
+- 9.375 Mbaud links, so a 64-byte frame is about 70 $\mu$s per hop
 - RP2350 USB is full speed, about 1.2 MB/s theoretical but keep 0.5 MB/s as a buffer
 
 ### costs
@@ -55,7 +55,7 @@ i need some way to conroll the rgb from a host (linux/windows/mac)
 #### gray or RGB
 - Bad Apple is mono, so gray8 is a third of the size and a tile's 30 pixels fit in one `DATA` frame
 - The LEDs and LampArray are both RGB, so the canvas has to hold RGB anyway
-- RGB slices are 90 bytes per tile, two `DATA` frames, about 140 µs of link time per tile per frame, nothing next to a 33 ms frame
+- RGB slices are 90 bytes per tile, two `DATA` frames, about 140 $\mu$s of link time per tile per frame, nothing next to a 33 ms frame
 
 ### where does it run?
 
@@ -97,7 +97,7 @@ Tiles update when their slice arrives, so for a moment the picture can be a fram
 #### Audio sync
 Streaming from the host keeps picture and sound on one clock. Playing from flash on the tiles would drift over a 3.6 minute song
 
-### still open
+### what's left
 - Who wins, see above
 - Does `CANVAS` need a "show now" latch, or is slicing and forwarding fast enough on its own
 - ~~Where does the monitor suppression timeout live, and is 1 s right~~ no timeout, separate port
@@ -176,7 +176,7 @@ Same envelope as the [link frames](intertile-comms.md): sync, kind, counter, pay
 #### forwarding
 Slices are always forwarded as RGB: a 6x5 tile is 90 bytes, so two ~~`DATA` frames per tile (59 bytes each)~~ `PIXELS` frames per tile. There is no need for a separate gray path on the links.
 
-`PIXELS` is to id, seq, half (0 / 1), then RGB for 15 local keys from `half * 15`, 51 B of payload and 56 B on the wire, so it fits a 64 B slot and `FRAME_MAX` stays put. The tile keeps the newest seq and shows once both halves are in, a half from an older seq just gets thrown out. On 4 tiles that's 8 a video frame, ~480 µs of link time out of 33 ms, nothing.
+`PIXELS` is to id, seq, half (0 / 1), then RGB for 15 local keys from `half * 15`, 51 B of payload and 56 B on the wire, so it fits a 64 B slot and `FRAME_MAX` stays put. The tile keeps the newest seq and shows once both halves are in, a half from an older seq just gets thrown out. On 4 tiles that's 8 a video frame, ~480 $\mu$s of link time out of 33 ms, nothing.
 
 
 
@@ -185,7 +185,7 @@ Slices are always forwarded as RGB: a 6x5 tile is 90 bytes, so two ~~`DATA` fram
 - Core 1's cycle-planned link loop checks the mailbox once per pass and sends what is waiting. It never waits on core 0, so its worst pass stays bounded
 - If the mailbox is full, drop the oldest frame, latest wins is right for video
 
-**USB on core 0, mailbox to core 1.**
+USB on core 0, mailbox to core 1.
 
 
 

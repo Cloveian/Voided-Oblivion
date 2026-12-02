@@ -10,8 +10,6 @@
 - `Refrences/datasheets/app-notes/TI-adc-input-driving.pdf` - opened and read in full. **This document is actually "Selecting amplifiers for shunt-based current sensing in 3-phase motor drives" (TI Analog Design Journal) - it covers current-shunt amplifier selection for motor phase-current sensing, not generic ADC-input RC-driving theory.** It contains no source-impedance/settling-time material applicable to a mux+SAR-ADC front end, so it is not cited for any number below. This is flagged explicitly per the "say so if a datasheet is thin/wrong" instruction rather than silently ignored.
 - Standard RC-settling math (`t = n·τ`, `n = ln(1/ε)`) and a generic N52 remanence figure (Br ≈ 1.43 T, a magnet-grade constant, not from any datasheet in this repo) are used in the derivation sections and are explicitly marked as external/generic, not GH39F datasheet values.
 
----
-
 ## Part identity
 
 - **GH39F** is the series name. The datasheet cover reads "GH39F 系列线性霍尔电路" (GH39F series linear Hall-effect IC), manufactured by GOCHIP Electronics Technology (Shanghai) Co., Ltd (website golden-chip.com). [p.1/6, cover]
@@ -23,8 +21,6 @@
   - Confirmed independently via LCSC's listing (C266230, GoChip Elec Tech (Shanghai), "GH39FKSW", package SOT-23-3L) — https://lcsc.com/product-detail/Linear-Hall-Sensors_GoChip-Elec-Tech-Shanghai-GH39FKSW_C266230.html. LCSC's scraped summary lists "sensitivity 1.8mV/Gs" and "magnetic field range ±100mT (±1000G)", matching the datasheet's typical values, and "SOT-23-3L" package, consistent with "SW".
   - **What the leading "K" denotes is not determinable** from either the datasheet or the LCSC listing — it is not explained in either source. Treat it as a GOCHIP-internal bin/grade/taping code unless GOCHIP is contacted directly.
 - Internal structure per the datasheet's own description: "由霍尔电压发生器，线性放大器和射极跟随器组成" = "consists of a Hall voltage generator, a linear amplifier, and an emitter follower." [p.2/6, intro] Confirmed by the block diagram [p.4/6, "电路内部框图"]: HALL SENSOR → Amplifier → an output stage biased by a **65 µA (typ.)** current source to GND. This exact block-diagram topology and exact 65 µA figure also appear in the Honeywell SS49E datasheet's "Current Sourcing Output Block Diagram" [SS49E, Figure 1, p.3] — strong circumstantial evidence GH39F is architecturally a clone/equivalent of the SS49E-class device (see also the near-identical linearity, null voltage, and supply-current numbers below). This is an observation, not a datasheet-stated fact, and should not be relied on for any number GH39F doesn't itself specify — it does justify treating SS49E as a reasonable sanity-check part, which is what it's used for throughout.
-
----
 
 ## Absolute maximum ratings that constrain this design
 
@@ -40,8 +36,6 @@ From "极限参数" (Extreme/limit parameters) table [GH39F datasheet, p.2/6]:
 **Notable gaps** (checked the full extracted text for these terms — none present):
 - **No reverse-supply / reverse-voltage rating is given anywhere in the GH39F datasheet.** For comparison, SS49E's abs-max table explicitly gives Vs = **-5.0 V to 8.0 V** [SS49E, Table 2] — i.e. Honeywell explicitly rates reverse-voltage tolerance to -5V; GOCHIP states nothing for GH39F, positive or negative. Do not assume reverse-supply protection exists on the GH39F part.
 - **No ESD rating (HBM/CDM/IEC) is given anywhere.** SS49E's datasheet only carries a generic "Class 3" ESD-sensitivity caution icon [SS49E, p.3] with no kV figure either, so this is a shared gap across both parts, not a GH39F-specific gap — treat the SOT23-3L pins as unprotected against ESD and outside-supply-rail conditions in design terms.
-
----
 
 ## Key electrical characteristics
 
@@ -71,8 +65,6 @@ Footnote translated: "Output voltage should be measured with a voltmeter of inpu
 
 **Graphs present but not usable as numeric specs** [p.3/6, "特性曲线" / characteristic curves]: three plots — output vs. magnetic field (VCC=5V, no load), quiescent output vs. VCC (2-8V sweep), and quiescent output vs. temperature (-50 to 100°C). These are vector/image plots; `pdftotext` extracts only the axis labels (VOUT(V) 0-5, B(GS) -1000 to 1000, VCC(V) 2-8, TA(℃) -50 to 100), not the trace values, so no numeric offset/sensitivity-drift coefficient can be read off them. The VCC-sweep graph is the only evidence in the GH39F document that output tracks supply — see "Does it work at 3.3V?" below.
 
----
-
 ## Does it work at 3.3V?
 
 **Yes, 3.3V is inside the stated operating supply range** — the electrical table's VCC row gives 3.0V min to 6.5V max [p.3/6], so 3.3V clears the minimum with only 0.3V of margin. This is a genuine question worth having asked: many Hall-effect ICs in this class (e.g., some Allegro/Melexis linear Hall parts) are 5V-only or 4.5V-min parts. GH39F is not one of them — 3.3V is explicitly inside spec.
@@ -84,8 +76,6 @@ Cross-check against SS49E (Honeywell, comparable part, **not** GH39F): SS49E's o
 **Conclusion**: 3.3V operation is in spec for GH39F. Treat GH39F's null/sensitivity/swing numbers as **5V-characterized figures that must be assumed (not proven) to scale with VCC** for a 3.3V design. If ADC-accuracy budget matters, this assumption should be bench-verified against real parts at 3.3V — the datasheet gives no basis to certify it. Because this assumption is load-bearing for the whole analog chain, all 3.3V-scaled numbers below are explicitly marked "(ratiometric assumption, not GH39F-specified)".
 
 **Consequence for supply noise rejection**: *if* ratiometric behavior holds, noise on the 3V3 rail partially cancels in the ADC reading, because both the sensor's transfer function and the ADC's own reference (RP2350's ADC_AVDD is nominally 3.3V — RP2350 datasheet §6.1.5, p.442) move together. *If it doesn't hold* (unverified for GH39F), 3V3 rail noise shows up directly in the reading with no cancellation, which is a much stiffer requirement on the LDO/decoupling for this "clean, low-noise" rail. This is exactly the case the project brief calls out as mattering "enormously," and the datasheet does not resolve it either way.
-
----
 
 ## Driving a mux + ADC: output impedance and settling
 
@@ -106,8 +96,6 @@ Because the output stage is described as an emitter follower [p.2/6 text] biased
 τ = 150Ω × 46pF = **6.9 ns**. Settling to 1 LSB of 12 bits requires n = ln(4096) = 8.32 time constants → **t ≈ 57 ns**.
 
 This is the key structural finding of this section: **the mux/ADC side of the signal path settles in tens of nanoseconds — three to four orders of magnitude faster than the scan budget allows for (tens of microseconds per channel, see next section) — so it is not the bottleneck.** The only unresolved settling question is the sensor's own behavior, covered next.
-
----
 
 ## Bank power-gating viability (with numbers)
 
@@ -138,8 +126,6 @@ This is the key structural finding of this section: **the mux/ADC side of the si
 
 **Recommendation given the gap**: default to coarse bank gating (2-6 banks) rather than per-key gating, since it is robust to a wide range of plausible-but-unverified power-on times, and bench-measure actual GH39F power-on settling (scope the output on a freshly-gated part, field held constant) before committing to fine-grained gating. Do not treat "bank gating works" as proven by this datasheet — it's a scan-budget argument that coarse gating has generous headroom, not a confirmation of the missing spec.
 
----
-
 ## Design equations
 
 1. **RC settling to n-bit resolution**: for a single-pole RC into a converter needing settlement to 1 LSB of an N-bit range, ε = 1/2^N, and the required number of time constants is n = ln(1/ε) = N·ln(2). For 12-bit: n = 12·ln(2) = 8.32. Settling time t = n·τ = n·R·C. (Standard RC theory — general engineering knowledge, not sourced from a device datasheet.)
@@ -149,8 +135,6 @@ This is the key structural finding of this section: **the mux/ADC side of the si
 3. **Ratiometric scaling** (assumption flagged throughout, not proven for GH39F): X(Vcc) ≈ X(5V) × (Vcc/5V) for null voltage, swing limits, and sensitivity.
 4. **ADC LSB size**: LSB = V_FS / 2^N. For RP2350B, 3.3V/4096 = **0.8057 mV/LSB**.
 5. **E-series component derivation used below**: ideal value → nearest E24 (resistors) or nearest available standard capacitance → actual value → resulting % error, per the project's stated convention.
-
----
 
 ## Worked values for this application
 
@@ -220,8 +204,6 @@ Not a datasheet-derived value — a recommendation, since GH39F specifies no out
 
 This is offered as a starting point for the schematic, not a verified-against-the-actual-design recommendation, consistent with the blind-read scope of this document.
 
----
-
 ## Recommended implementation (pin by pin, plus per-sensor passives)
 
 SOT23-3L package (GH39FKSW), pinout per datasheet's mapping table [p.2/6]:
@@ -236,16 +218,12 @@ Per-sensor passive count: 1× 100nF (bypass) + 1× 1.0kΩ (series/filter) + 1× 
 
 If bank power-gating is implemented, the gating element (load switch or small PFET) belongs between the bank's shared 3V3 feed and each sensor's VDD pin; per the settling analysis above, favor 2-6 banks over 30 individually-gated sensors unless bench data justifies finer granularity.
 
----
-
 ## Layout notes
 
 - Route VOUT away from the gated-5V and BS+/bootstrap rails and their switching nodes — the datasheet gives no PSRR or noise figure, so there is no basis to claim the part rejects rail-coupled or radiated switching noise; treat the analog output trace as fully exposed to whatever it's routed near.
 - Keep the VOUT trace short between the sensor and the mux input — the recommended 1kΩ series resistor combined with any extra parasitic trace capacitance beyond the ~10pF assumed above will push the RC pole down further; at 1kΩ, even 10pF of added stray capacitance only costs ~63ns of τ, so this is forgiving, but very long runs (multi-cm, high-stray-C) should be re-checked against the per-key 31.3µs budget if fine-grained gating is ever used.
 - Sensor placement relative to the magnet is the dominant lever on signal quality here, more than anything electrical — per the "worked values" section, keeping the full 2mm stroke inside the ±650-1000 Gs linear window is what determines whether the ADC sees a usable, monotonic signal across the whole key travel or saturates (flat, useless output) near one end.
 - No thermal/power-dissipation footprint concern at the sensor itself: ICC × VCC ≈ 9mA × 3.3V ≈ 30mW per sensor, trivial for an SOT23-3L.
-
----
 
 ## Gotchas and failure modes
 
@@ -256,8 +234,6 @@ If bank power-gating is implemented, the gating element (load switch or small PF
 - **Saturation risk over the mechanical travel.** Per the physics estimate above, a 4×1mm N52 magnet gets a linear-region-compatible field only in roughly the 1.5-4mm gap range (on-axis); closer gaps saturate the sensor. This is a mechanical/geometry risk, not just an electrical one, and needs to be checked against the actual switch design (out of scope for this blind read).
 - **GH39F's per-unit tolerance band is wide relative to null.** Null voltage min/max is 2.25-2.75V (±0.25V, ±10% of the 2.50V typ) and sensitivity min/max is 1.45-2.0 mV/Gs (roughly -19%/+11% of the 1.8 mV/Gs typ) [p.3/6 table] — this is exactly why the project's per-key min/max calibration approach is necessary rather than optional; a fixed global scale/offset would not work given this spread.
 - **Datasheet is thin and the manufacturer is a small/regional supplier (GOCHIP, Shanghai).** No response time, no drift coefficients, no output current, no ESD rating, no power-on time. Where this document cross-checks against SS49E, treat every borrowed number as an estimate of device-class behavior, not a GH39F guarantee — SS49E is a Honeywell part with a materially more rigorous datasheet, and nothing here proves GH39F meets the same bar.
-
----
 
 ## Open questions / not determinable from the datasheet
 

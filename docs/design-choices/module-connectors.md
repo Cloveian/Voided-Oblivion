@@ -126,7 +126,7 @@ the two really differ on just two axes:
 
 mezzanine and card-edge stay out (neither likes blind hotplug or genderless mating).
 
-leaning pogo, but barely, and only for the Z-compliance. modular tiles that get pulled apart and snapped back a lot are exactly where coplanarity drifts, and pogo travel eats that. but spring-finger is a real co-winner, not a fallback: if a prototype shows pogo height fighting the low-profile goal, switching costs nothing in the scoring. **this one wants a physical prototype of both to break the tie for real.**
+leaning pogo, but barely, and only for the Z-compliance. modular tiles that get pulled apart and snapped back a lot are exactly where coplanarity drifts, and pogo travel eats that. but spring-finger is a real co-winner: if a prototype shows pogo height fighting the low-profile goal, switching costs nothing in the scoring. **this one wants a physical prototype of both to break the tie for real.**
 
 ### retention
 
@@ -151,9 +151,9 @@ leaning pogo, but barely, and only for the Z-compliance. modular tiles that get 
 - pinout: the palindrome (GND HV BOOT Tx Rx BOOT HV GND), power doubled, split pogo/pad down the middle
 - two variants: short (5un) and long (6un) edges, like only ever mates like
 
-### still open (carry forward)
+### the anti-finish-this-quickly list
 - actually measure a case magnet's field at the nearest hall sensor, confirm it doesn't saturate
-- ~~pick a real pogo part + magnet size once i'm doing the case + board outline~~: **pogo part picked**, see revisit. magnet size still open.
+- ~~pick a real pogo part + magnet size once i'm doing the case + board outline~~: **pogo part picked**, see revisit. magnet size is next up.
 
 ## Revisit: i picked a real connector, and it killed the custom-cutout idea
 
@@ -171,7 +171,7 @@ it was a genuinely nice idea and the physics checked out. i worked through most 
 none of the physics was wrong. what killed it was everything *around* the physics:
 
 - it's an unproven custom footprint, hand-soldered, x40. four edges x ~10 pins x however many tiles, every one of them a hand-placed pin in a routed slot. if the footprint is off by the 0.13/-0.08mm JLC gives me on holes plus $\pm$0.1mm on routing, i find out forty joints in.
-- the tolerance stack was load-bearing and i'd already been wrong once. i misread the pin drawing and told myself the body was ⌀1.54 when only the mid-lip is; i under-reported plunger protrusion as 0.85mm when the ⌀1.5 half-hole and its shallower pocket actually make it 1.55mm. two errors on the same part in one sitting is the design telling me something.
+- the tolerance stack was load-bearing and i'd already been wrong once. i misread the pin drawing and told myself the body was ⌀1.54 when only the mid-lip is; i under-reported plunger protrusion as 0.85mm when the ⌀1.5 half-hole and its shallower pocket actually make it 1.55mm.
 - the scallop is a depanelization artifact. it only exists because the plated hole gets routed through when the board leaves the panel, which means its finish quality is a process side-effect, not a spec i can order. and a routed vertical edge can't take hard gold (that's a top/bottom-face service), so it's **ENIG's 0.05-0.1$\mu$m** on a surface designed to be *rubbed*, versus 0.75-1.27$\mu$m on a real wear finish.
 - i was designing a connector. that's a solved problem someone else has already tooled.
 
@@ -179,7 +179,7 @@ none of the physics was wrong. what killed it was everything *around* the physic
 
 **PG-6P-2.5-5.5H-SM-RA**, Shenzhen Yiwei Technology. 6 positions, 2.5mm pitch, 5.5mm height, surface-mount, right-angle. **Two per side: one 6P male + one 6P female.**
 
-and the gender split falls out for free. the whole "split the gender down the middle" trick above (the thing that made every edge self-mating) is now just *place two bodies per edge, male one side of the midline and female the other.* i don't have to engineer it, it's two parts. the cleverest bit of the original design became the least clever bit of the implementation, which is exactly what you want.
+and the gender split falls out for free. the whole "split the gender down the middle" trick above (the thing that made every edge self-mating) is now just *place two bodies per edge, male one side of the midline and female the other.* i don't have to engineer it, it's two parts.
 
 ### the gender rule: clockwise, male first
 
@@ -224,7 +224,7 @@ mirror check, contact `i` meets the neighbor's contact `13-i`:
 
 **GND stays outboard**, exactly like the original `GND HV BOOT Tx Rx BOOT HV GND` sketch had it: i just doubled each pair, with no reordering. the outermost contacts are the ones most exposed to debris, misalignment and a partially-inserted tile, and those should be **ground, not a 20V rail**. HV sits inboard behind them, and the comms pair sits dead centre where it's most protected.
 
-> ⚠ **superseded**, since putting GND at the extremes necessarily puts Tx/Rx furthest from any ground return (measured, **10.0mm**), which caps the link well below the PIO's ~18.75 Mbaud. reordered to `GND HV HV BS Tx GND` in [the revisit below](#revisit-gnd-outboard-was-the-wrong-principle-it-should-be-gnd-flanking). same counts, same palindrome, GND still on 1 and 12.
+> ⚠ **superseded**, since putting GND at the extremes necessarily puts Tx/Rx furthest from any ground return (measured, **10.0mm**), which caps the link well below the PIO's ~18.75 Mbaud. reordered to `GND HV HV BS Tx GND` in [the revisit below](#revisit-gnd-flanking-not-outboard). same counts, same palindrome, GND still on 1 and 12.
 
 > footprint rule, and it's the one that breaks everything if you get it wrong: both bodies must be placed **symmetric about the edge midline**. the contacts don't need uniform 2.5mm spacing *across* the male/female boundary (the two bodies will have their own end margins, so that gap will be wider than 2.5mm). they only need to mirror. identical bodies butted symmetrically about center gives that automatically. an asymmetric placement silently maps HV onto Tx.
 
@@ -237,7 +237,7 @@ mirror check, contact `i` meets the neighbor's contact `13-i`:
 
 ### the voltage consequence
 
-pogo voltage ratings are **arc-erosion** specs, not dielectric ones (the magnetic connector i looked at earlier rates 36VDC but withstands 500VAC). what actually matters on a hot break is the **minimum arcing voltage** of the contact metal: gold is **~15V**. below that a sustained arc physically cannot form, regardless of current. that's a floor, not a derating.
+pogo voltage ratings are **arc-erosion** specs, not dielectric ones (the magnetic connector i looked at earlier rates 36VDC but withstands 500VAC). what actually matters on a hot break is the **minimum arcing voltage** of the contact metal: gold is **~15V**. below that a sustained arc physically cannot form, regardless of current.
 
 and it's not just voltage: **an arc needs a minimum voltage AND a minimum current**, both. for gold that's **~15V and ~0.4A**. miss either one and it can't sustain.
 
@@ -255,22 +255,22 @@ redoing it against the steps that actually exist:
 
 what 9V costs: 2A x 9V = 18W ~ **3.6 tiles** per joint, down from 5 at 12V. the connector's 4A ceiling gives 36W ~ 7 tiles. so at 9V the array is **current-limited**, which is one more reason the [per-side FET](../schematic-design/power.md#hv-per-side-switches-picking-the-fet) needed to be the one with current headroom.
 
-and one to actually check on the bench: [session 2](../build-log.md) records that the TPS54302 *"can't make 5V below ~9V in"*, so **9V is exactly the buck's stated minimum input**. the safest arc voltage is also the tightest buck condition. that's a measurement, not an assumption.
+i'd also written that 9V was exactly the buck's stated minimum input, on [session 2](../build-log.md)'s *"TPS54302 can't make 5V below ~9V in"*, so that the safest arc voltage was also the tightest buck condition. that was the wrong framing. turns out it's just wrong: the part does 100% duty and regulates 5.08V from ~5.13V in, and 9V was only ever a *PD-menu* fact (nothing offered between 5 and 9), not a silicon fact. so the 9V default stands on the arc voltage alone.
 
 ### risks i'm carrying knowingly
 
 - single-source niche part. it isn't in the LCSC/JLC catalogue at all (i searched). that's *fine* because these are hand-soldered (a constraint the original decision quietly assumed but never wrote down), but it means no second source and no JLC assembly for this line. buy spares.
-- 5.5mm height vs "low profile", which is a stated must-have. this is taller than the 4.00mm magnetic connector i partly rejected on bulk, so i should be honest that i'm not applying the criterion evenly. the argument for why it's OK: it's a right-angle part at the board perimeter, below switch height, and the thing it actually has to clear is the case wall: not the key stack. **needs checking against the real case cross-section**, not hand-waved.
+- 5.5mm height vs "low profile", which is a stated must-have. this is taller than the 4.00mm magnetic connector i partly rejected on bulk, so i should be honest that i'm not applying the criterion evenly. the argument for why it's OK: it's a right-angle part at the board perimeter, below switch height, and the thing it actually has to clear is the case wall: not the key stack. **needs checking against the real case cross-section**.
 - populate 2 tiles first. 40 hand-soldered connectors on a footprint that has never been built is not where i want to discover a 0.2mm error. validate the joint on one mating pair before committing the rest.
 
-### still open
+### what's left
 
 - price + stock, once i've actually ordered
 - confirm 5.5mm clears the case wall on the real cross-section
 - magnet size for retention (unchanged from above)
 - draw the two footprints (short 5un / long 6un edge) with the symmetric-about-midline rule baked in
 
-## Revisit: GND outboard was the wrong principle: it should be GND *flanking*
+## Revisit: GND *flanking*, not outboard
 
 ### what prompted it
 
@@ -337,13 +337,13 @@ putting the ground *inboard* of the signal instead gets both:
 
 and it means the two bodies meet **GND-to-GND at the seam**, which is the widest gap in the whole run.
 
-### what this costs, said plainly
+### what this costs
 
-"GND outboard" is dead as a principle. the [original reasoning](#the-pinout-now-12-contacts) was that the outermost contacts see debris, misalignment and partial insertion, so they should be ground rather than a 20V rail. that's still true, and **positions 1 and 12 are still GND**: the single most exposed contact on each end is unchanged.
+"GND outboard" is dead as a principle. the [original reasoning](#the-pinout-now-12-contacts) was that the outermost contacts see debris, misalignment and partial insertion, so they should be ground. that's still true, and **positions 1 and 12 are still GND**: the single most exposed contact on each end is unchanged.
 
 what changes is that **HV moves from position 3 to position 2**, so the 20V rail is now 2.5mm from the exposed end instead of 5mm. that's a real reduction in the exposure margin and i'm taking it deliberately.
 
-the replacement principle is stronger, not weaker: **GND outermost *and* flanking the signals.** it satisfies the original safety argument at the extremes and adds a return path where the original had none.
+the replacement principle is **GND outermost *and* flanking the signals.** it satisfies the original safety argument at the extremes and adds a return path where the original had none.
 
 ### this alone doesn't get me to 18.75 Mbaud
 

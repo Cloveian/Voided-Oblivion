@@ -6,8 +6,8 @@ The overall system needs a way to run.
 ### What Need to Be Done?
 
 #### Roles
-- Master
-    who?
+- Master 
+	who?
 - Edge cases
 - Split roles? (data/power)
 

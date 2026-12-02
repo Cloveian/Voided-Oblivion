@@ -6,8 +6,6 @@ Sources:
 - `Refrences/datasheets/SK9822-rgb-led.pdf` - OPSCO Optoelectronics, doc "SPC/SK9822", Rev 01, dated 2016-03-18. Bilingual, 12 pages. **This is a different, older, physically larger part** (5.5x5.0x1.6mm top-view SMD 5050-style package) from the same manufacturer/family. Used here only for cross-reference where the EC20 sheet is silent - every figure pulled from it is explicitly labeled "plain SK9822" below and should not be assumed to transfer to the EC20 silently.
 - `Refrences/datasheets/SN74LVC2T45-level-shifter.pdf` - was missing from the repo, fetched from `https://www.ti.com/lit/ds/symlink/sn74lvc2t45.pdf` and saved at that path. TI literature number **SCES516N**, "DECEMBER 2003 - REVISED JUNE 2024".
 
----
-
 ## Part identity
 
 **SK9822-EC20** (p.1, p.3 General instructions for product naming): a single-die RGB LED with an integrated constant-current driver IC, two-wire (clock + data) serial cascade, "infinite cascading capability" (p.1 Overview). Package: 2.0mm x 2.0mm x 0.65mm PCB-holder SMD, bottom-view pinout, six pads (p.4 Mechanical dimensions). Not the same physical part as the plain SK9822 (5.5x5.0x1.6mm, top-view, different pin count arrangement and different absolute-max/electrical tables - see discrepancies noted throughout).
@@ -34,8 +32,6 @@ Package options (p.1, Package Information table):
 Pinout, DCT/DCU (Section 4, Table 4-1, p.2-3): 1 VCCA, 2 A1, 3 A2, 4 GND, 5 DIR, 6 B2, 7 B1, 8 VCCB. **A1<->B1 is one channel, A2<->B2 is the other** - the numbering does not run straight across the package.
 
 **Package recommendation for this project's hotplate-reflow constraint:** DCT or DCU are ordinary leaded/gull-wing-pad SMD packages that stencil and hotplate-reflow fine. **YZP (DSBGA) should be avoided here** - it's a 1.5x0.5mm ball-grid part with no exposed leads to inspect optically, and DSBGA parts are far more sensitive to paste-volume/coplanarity control than a home hotplate setup with low-temp paste can reliably guarantee (this is my engineering judgment, not a datasheet statement - TI's datasheet does not comment on hand/hotplate assembly suitability at all).
-
----
 
 ## Absolute maximum ratings that constrain this design
 
@@ -80,8 +76,6 @@ Note the plain part is rated to a wider Tstg and a higher ESD (4kV vs the EC20's
 ESD (Section 5.2, p.4): HBM +-4000V (JS-001), CDM +-1000V (JS-002).
 
 3V3-always-on / gated-5V-switched sit at 3.3V and 5V respectively, both comfortably inside the -0.5 to 6.5V window with wide margin - abs-max is not a binding constraint here.
-
----
 
 ## Key electrical characteristics
 
@@ -150,8 +144,6 @@ Propagation delay at our actual operating point, VCCA=3.3V+-0.3V, VCCB=5V+-0.5V 
 
 Both well under a nanosecond-to-single-digit-ns scale, negligible against a 15MHz (66.7ns period) SPI clock.
 
----
-
 ## Protocol / timing (SK9822 section only)
 
 All of this is from the **EC20 datasheet, Section 10, Function Description, p.7-9** unless marked as plain-SK9822 cross-reference. The plain SK9822's equivalent Section 9 "(1) Series data structure" heading exists (p.4) but the frame-structure diagram under it did not extract as text (it's an embedded image with no OCR layer) - so the frame details below come solely from the EC20 sheet, which is fortunately the actual part in use.
@@ -190,8 +182,6 @@ Start frame  |  Data frame (LED 1)  |  Data frame (LED 2)  | ... |  Data frame (
 
 This is **CPOL=0/data-changes-on-falling-edge, sampled-on-rising-edge** behavior, i.e. standard SPI Mode 0 from the controller's point of view.
 
----
-
 ## Design equations
 
 **Total LED current, N LEDs, all channels at full duty (worst-case instantaneous = worst-case average at 100% duty):**
@@ -207,8 +197,6 @@ where `I_channel` is set by the 5-bit global brightness field (Section 10(5) tab
 where `I_step` is the worst-case current step the rail must absorb (e.g. all 30 LEDs snapping from off to full brightness in one frame), `t_response` is the regulator's loop response time, and `dV_allowed` is the tolerable droop on gated-5V before the SK9822's VIH margin (relative to the level shifter's VOH) is put at risk. Neither datasheet gives `I_step`, `t_response`, or a target `dV_allowed`, so this is presented as a formula only - see Open Questions.
 
 **Series-resistor value** (from EC20 datasheet's own stated range, Section 11, p.10): the datasheet gives a *range* (20 to 2000 ohm) and a *typical* (~500 ohm) directly, not a formula - see Worked Values below for the E-series rounding of that number.
-
----
 
 ## Worked values for this application
 
@@ -266,8 +254,6 @@ This part has two VCC pins (VCCA, VCCB) so the "multiple VCC pins" guidance appl
 
 Package for both: 0402 is appropriate (small bypass caps, short lead length matters more than case size here).
 
----
-
 ## Recommended implementation (pin by pin)
 
 ### SN74LVC2T45 (DCU/VSSOP-8 recommended over YZP/DSBGA for hotplate assembly - see Part Identity)
@@ -292,8 +278,6 @@ No output-enable pin exists on this part (Section 8.2.2, p.17-18, states this ex
 - SDI/CKI on the first chip -> through the series resistors (510 ohm, from the B-port of the level shifter).
 - SDO/CKO -> daisy-chain to next chip's SDI/CKI, chip to chip, no additional resistor per the datasheet's application circuit (Section 11, p.10) - the series R is shown once, between controller and the first chip, not repeated at every inter-chip junction in the printed diagram.
 
----
-
 ## Decoupling and passives
 
 **SK9822-EC20:** the datasheet is explicit that per-LED decoupling should not be omitted ("It is generally not recommended to omit the decoupling capacitance at both ends of the product", Section 11, p.10) but **gives no capacitance value** - "the value" is not specified anywhere in either EC20 or plain SK9822 sheet. Common industry practice for SK9822/APA102-family chains is a 100nF ceramic per LED plus a larger bulk cap every several LEDs, but **that number is my general engineering knowledge, not a datasheet figure - flagging per the rules of this document, do not treat 100nF as sourced from these datasheets.**
@@ -306,16 +290,12 @@ No output-enable pin exists on this part (Section 8.2.2, p.17-18, states this ex
 
 **Where 0402 is wrong:** any bulk/reservoir capacitance for the LED chain's 5V supply (not sized here, but bulk electrolytic/polymer/large-MLCC values needed to buffer ~0.5-1.9A step loads will not be 0402 - expect 0805/1206 MLCC at minimum, or a leaded/SMD electrolytic, depending on the final capacitance value chosen). This is a placeholder flag since the actual uF value is not determinable from these two datasheets.
 
----
-
 ## Layout notes
 
 **SK9822-EC20 chain, snaking across a 5x6 grid (from EC20 Section 11 app circuit, p.10, plus general clocked-serial-bus practice):**
 - Route CKI/CKO and SDI/SDO as a matched pair - similar length, similar via count, physically adjacent - all the way down the snake. The datasheet's own explanation of *why* CKO is deliberately delayed half a clock from CKI (Section 10(4), p.8) is about chip-to-chip shift-register stability, not board-level skew, but it implies the design has essentially zero slack for additional skew being added by the PCB: at 15MHz (66.7ns period) with the plain-SK9822 cross-referenced setup time of >10ns (not confirmed for EC20, but the only number available), skew between CLK and DATA arrival at a given chip should stay a small fraction of the clock period. If clock and data get routed apart (different layers, one taking a via detour the other doesn't, one snaking around a Hall sensor mux trace the other doesn't), the accumulated skew down a 30-chip chain risks eating into that already-tight margin. Keep them together as a pair; treat any layer change as something that happens to both signals together, not independently.
 - The level shifter's B-port drives with **strong output current (+-32mA at 5V, Section 5.3)** into fast edges (sub-5ns typ at this operating point, Section 5.8) - TI's own text (Section 7.3.4, "Balanced High-Drive CMOS Push-Pull Outputs", p.14) warns "impedance matching and load conditions should be considered to prevent ringing" for exactly this combination of high drive + light load. **The SK9822's own recommended series resistor (500 ohm typical, Section 11) is doing double duty here** - it's specified by OPSCO as ESD/hot-plug protection, but it also functions as a de facto slew-rate/edge-rate limiter for the level shifter's fast, strong output driving a short, lightly-loaded trace. This is my synthesis connecting the two datasheets, not a stated fact in either one, but it means there's no separate termination network needed beyond that resistor - don't double up on damping.
 - Bypass caps for the level shifter go right at pins 1 (VCCA) and 8 (VCCB) per TI's layout example (Figure 8-3, Section 8.4.2, p.20), which explicitly shows one bypass cap per VCC pin with vias to the respective power plane, placed as close to the pin as possible.
-
----
 
 ## Gotchas and failure modes
 
@@ -343,8 +323,6 @@ This is exactly the scenario in the project brief: the RP2350B and the level shi
 - **VIH min (3.4V) makes direct 3.3V drive of the LED chain a real (not theoretical) violation** - any point in the design where a 3.3V GPIO might bypass the level shifter (test points, a debug header, a bring-up shortcut) would be out of spec against the EC20's own stated input threshold.
 - **1.2kHz internal PWM is fine for the eye, not necessarily fine for a camera.** Not a bug, but worth documenting so nobody spends time debugging "flicker" that shows up only on video.
 - **DSBGA (YZP) package is a poor fit for a home hotplate/low-temp-paste assembly process** - flagged in Part Identity, repeated here as a concrete gotcha since it's an easy part-number trap (DCT/DCU/YZP share the same base part number on distributor listings).
-
----
 
 ## Open questions / not determinable from the datasheet
 

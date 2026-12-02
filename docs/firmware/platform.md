@@ -35,12 +35,12 @@ what language, SDK and stacks
 
 **Survivors:**
 
-- **Pico SDK (C/C++)** + TinyUSB
-    Full manufacturer support, full PIO/DMA/ADC/QMI exposed directly and documented. TinyUSB is the reference HID stack. The secure-boot path for FIDO 2 later is SDK + bootrom. Everything above the HAL is from scratch.
-- **B: Rust (embassy-rp / rp235x-hal).**
-    Good PIO support, `embassy-usb` does composite HID, and async/await maps genuinely well onto "8 links + a scan loop a PD state machine". ~~The gap is PD: Rust FUSB302 work exists but with nothing like the mileage of the C options -~~ and the secure-boot story is thinner.
-- **C: Zephyr, bare (not ZMK).**
-    Real driver model, threading, mature USB stack, scales to this much structural complexity. but not very good PIO
+- **Pico SDK (C/C++)** + TinyUSB 
+	Full manufacturer support, full PIO/DMA/ADC/QMI exposed directly and documented. TinyUSB is the reference HID stack. The secure-boot path for FIDO 2 later is SDK + bootrom. Everything above the HAL is from scratch.
+- **B: Rust (embassy-rp / rp235x-hal).** 
+	Good PIO support, `embassy-usb` does composite HID, and async/await maps genuinely well onto "8 links + a scan loop a PD state machine". ~~The gap is PD: Rust FUSB302 work exists but with nothing like the mileage of the C options -~~ and the secure-boot story is thinner.
+- **C: Zephyr, bare (not ZMK).** 
+	Real driver model, threading, mature USB stack, scales to this much structural complexity. but not very good PIO
 
 But also, like i often end up just 'writing' my own drivers anyways cuz they can often interfere with loops that i need control of.
 
@@ -55,7 +55,7 @@ But also, like i often end up just 'writing' my own drivers anyways cuz they can
 | How much 'from scratch'   |   2    |      8      |    6    |     5     |
 | **Weighted total**        |        |   **286**   |   248   |    190    |
 
-Out of a possible 310: **A wins at 92%**, against B 80% and C 61%.
+Out of a possible 310: **A wins at 92 %**, against B 80 % and C 61 %.
 
 What 'from scratch' means: USB and PD. Those are the only two chunks big enough to move the number. ~~A gets TinyUSB and a production-grade FUSB302 PD stack, both already in C. B has workable USB but writes PD from nothing, and PD is the single largest borrowable piece in the project.~~ C has a mature USB stack and a USB-C subsystem, but is weakest exactly where this board leans hardest: PIO carries eight of its links.
 
@@ -70,6 +70,8 @@ Wrote the same test firmware in [C](https://github.com/Cloveian/Voided-Oblivion-
 
 **Rust (embassy-rp).** With the PD argument gone and the PIO row a guess, it's preference: Riskable (sort of a mentor) suggested it, and I like Rust.
 
-Risk: the SM->SM DMA byte relay and a USB SOF event probably need raw registers (`embassy_rp::pac`), check if `embassy-usb` exposes SOF.
+~~Risk: the SM->SM DMA byte relay and a USB SOF event probably need raw registers (`embassy_rp::pac`), check if `embassy-usb` exposes SOF.~~
+
+There is no SM->SM path, and the relay is a PIO bit relay rather than DMA: see [inter-tile comms](intertile-comms.md#relaying). `embassy-usb` does not expose SOF; `SOF_RD` and `SOF_TIMESTAMP_LAST` are in the PAC.
 
 Back to [firmware index](index.md) · [pin map](pin-map.md) · [truth table](truth-table.md) · [log](log.md)

@@ -11,8 +11,6 @@ By the time i came back i'd lost the thread and basically restarted, usually bec
 
 So the real enemy here isn't technical, it's time.
 
-i'd get too busy, drop it, and by the time i came back i'd lost the thread.
-
 i've got the time this round, so writing everything down covers the rest: decisions stay made, and i can pick back up instead of starting over.
 
 

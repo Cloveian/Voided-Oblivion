@@ -9,8 +9,6 @@ Sources read:
 
 All part numbers, section numbers and page numbers below refer to the printed page numbers in these PDFs (as read via `pdftotext -layout`, cross-checked against rendered page images for tables that don't extract cleanly, notably the TLV431 stability graph).
 
----
-
 ## Part identity (both parts)
 
 **LM2903 family** (LM2903-dual-comparator.pdf, Description & Device Information table, p.1):
@@ -24,8 +22,6 @@ All part numbers, section numbers and page numbers below refer to the printed pa
 - Grades: TLV431 (±1.5% @25°C), TLV431A (±1%), TLV431B (±0.5%) (§1 Features, p.1).
 - Packages: SOT-23-3 (DBZ, 2.92×2.37mm), SOT-23-5 (DBV, 2.90×2.8mm, all grades), TO-92 (LP), SOT-89 (PK, A/B only), SOIC-8 (D, A/B only), SC-70-6 (DCK, B only, 2×1.5mm) (Package Information table, p.1).
 - 3-terminal pin function (Table 4-1, p.3): CATHODE (I/O, shunt current/voltage input), REF (input, threshold relative to anode), ANODE (output, normally GND).
-
----
 
 ## Absolute maximum ratings that constrain this design
 
@@ -57,8 +53,6 @@ Critical implication: **VO's absolute maximum (36/38V) is a separate spec from V
 Recommended operating conditions for TLV431 (§5.3, p.4): VKA = VREF to 6V, IK = 0.1 to 15mA, TA per grade (0-70°C C-grade, -40-85°C I-grade, -40-125°C Q-grade).
 
 **LM2903 recommended operating conditions** (§5.2, p.4): Supply voltage 2-30V (non-V), 2-32V (V-suffix), 2-36V ("B" version). Input voltage range 0 to (V+)-2.0V (non-B), -0.1 to (V+)-2.0V (B version). This comfortably spans VBUS's full 5-20V range if VCC = VBUS.
-
----
 
 ## Key electrical characteristics
 
@@ -116,8 +110,6 @@ Figure 5-18 plots IK (cathode current, 0-15mA) vs. CL (load capacitance, 0.001-1
 - **Plain fixed 1.24V reference**: short CATHODE to REF (Fig 6-1, p.17). VO = VREF = 1.24V always, set by the internal bandgap only, no external resistors needed beyond the current-setting cathode bias resistor.
 - **Higher fixed voltage via divider**: bridge R1 (cathode-to-REF) and R2 (REF-to-anode/GND) across the device (Fig 6-2, p.17); VO = (1 + R1/R2) × VREF - Iref × R1 (Eq. 1, §8.2.2.2.1, p.23). Valid range VREF (1.24V) to 6V (recommended VKA max, §5.3 p.4).
 
----
-
 ## Design equations (divider, hysteresis, bias resistor, gate drive)
 
 ### 1. TLV431 cathode bias resistor (5-20V supply → constant-ish IK)
@@ -157,8 +149,6 @@ By superposition at node A, treating the OUT pin as a voltage source of either �
 Sizing driven by two constraints: (a) at VBUS_max, sink current through the resistor when the comparator is ON must stay well inside the characterized VOL region (test conditions in §5.10, p.10, characterize VOL up to IOL=4mA) and safely under the IOL/IO ratings (6mA min guaranteed, 20/25mA absolute max); (b) resistor power dissipation must stay reasonable for 0402.
 
 I_sink(V_supply) = (V_supply - VOL) / R_pu
-
----
 
 ## Worked values for this application
 
@@ -217,8 +207,6 @@ Margins: LTP to vSafe5V max (5.5V) = **1.08V**; 9V (lowest PD step) to UTP = **1
 - Power at VBUS=20V: (0.98mA)² × 20k ≈ **19.2mW** (31% of 0402's 62.5mW rating - comfortable)
 - I_sink at threshold (~7.36V, lowest voltage at which the gate would actually be pulled low): (7.36-0.4)/20k ≈ **0.35mA**, VOL even lower than the 400mV worst case.
 
----
-
 ## Recommended implementation (pin by pin, both comparator channels)
 
 This is a synthesized circuit built from the documented part properties and the stated requirements - not itself a datasheet fact, flagged as design synthesis.
@@ -248,16 +236,12 @@ This is a synthesized circuit built from the documented part properties and the 
 
 **Cold-start / fail-safe property worth calling out explicitly:** every pull-up in this design (3.3V for Channel B, VBUS for Channel A and the BJT-driven gate) is either the very rail being measured (VBUS) or a rail that ramps up together with the bootstrap supply that also powers the detector (3.3V off BS+). Because the gate resistors always reference back to VBUS itself, a P-FET gate never gets an erroneous *low* relative to a *fully-present* VBUS during power-up transients - if VBUS hasn't ramped yet, the gate and its source both sit near the same low potential (Vgs≈0, FET off) regardless of what the comparator output is doing during the brief window before VCC/VREF are fully established. This is a structural defense against the "latch into the wrong state" failure mode called out in the brief, though it does not by itself prove the LM2903/TLV431 combination can't latch (see Gotchas below for the actual latch risk, which is about *where the bias resistors tap from*, not about this ramp-together property).
 
----
-
 ## Decoupling and passives
 
 - **LM2903 VCC bypass**: §7.2.4 (p.19) recommends a bypass capacitor on the supply pin for noisy/AC inputs but gives **no specific value** - not specified. Common practice (100nF ceramic close to VCC/GND pins) is reasonable but is not a datasheet number; call it out as a design choice, not a citation.
 - **TLV431 decoupling**: §8.4.1 (p.24) says only "place decoupling capacitors as close to the device as possible" - again **no value given**. Given the stability-region findings above, **do not add a deliberate cathode capacitor** - rely on parasitic capacitance only (well under the ~6nF lower boundary of the unstable region at VKA=VREF, Figure 5-18 p.14).
 - All resistors (24k bias, 47k/10k divider, 200k hysteresis, ~10-20k gate pull-ups): default **0402**, verified above for power dissipation at both 5V and 20V extremes; none exceed roughly 30% of a typical 0402 power rating. Voltage drops (up to ~18.8V across the bias/divider top resistors at VBUS=20V) are within typical 0402 voltage ratings (commonly ≥50V) - **not a datasheet number for these specific TI parts**, this is a passive-component rating and should be checked against the actual resistor series chosen (e.g. LCSC/JLCPCB basic-parts 0402 thick-film resistors typically publish ≥50V working voltage).
 - TLV431 package: SOT-23-3 (DBZ) is the smallest 3-pin option and adequate for the ≤800µA cathode current in this design - no thermal or current-density concern (§8.3, p.24, "for applications shunting high currents, pay attention to trace lengths" - our currents are two orders of magnitude below where that note is aimed).
-
----
 
 ## Layout notes
 
@@ -272,8 +256,6 @@ This is a synthesized circuit built from the documented part properties and the 
 - Adequate trace width for cathode/anode current - not a concern at the ≤800µA level used here, but keep in mind if the bias resistor value is ever reduced.
 
 **General for this application:** since Channel A's output drives a VBUS-referenced gate directly and Channel B's drives a 3.3V logic net, keep those two output traces well separated on the board (they carry very different voltage swings, 0-20V vs 0-3.3V) and away from the shared DIV/REF analog nodes, consistent with the general "don't run switching/output traces near sensitive input nodes" guidance above.
-
----
 
 ## Gotchas and failure modes
 
@@ -292,8 +274,6 @@ This is a synthesized circuit built from the documented part properties and the 
 7. **CMR floor for legacy (non-B) parts is 0V, not below.** The REF-node and DIV-node both sit near 1.24V in this design, comfortably clear of 0V - no CMR issue expected - but if the reference were ever redesigned to a lower voltage, remember the non-B parts' input common-mode range only extends to 0V (down to -0.1V for B-version parts, §5.2 p.4), and going more than 0.3V negative on an input risks incorrect output per the footnote on every electrical characteristics table (e.g. footnote 1, §5.10 p.10).
 
 8. **Response time is a non-issue for the 1kHz/sub-1ms scan requirement.** LM2903 response times (0.3-1.3µs typ, non-B; down to 300ns for B version, §5.7/§5.11 pp.7,10) are ~1000x faster than anything relevant to a power-sequencing/rail-sense signal - this detector's speed is not a design constraint, it's essentially instantaneous relative to the rest of the system.
-
----
 
 ## Open questions / not determinable from the datasheet
 

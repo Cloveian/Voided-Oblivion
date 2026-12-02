@@ -1,6 +1,6 @@
 # Datasheet research (auto-generated)
 
-These pages are **not written in my voice** and are **not design decisions**. Each one was produced by an agent that was given:
+These pages are **not written by me** and are **not design decisions**. Each one was produced by an agent that was given:
 
 - the project's power architecture and constraints,
 - the role a given chip has to play,
@@ -16,5 +16,4 @@ Values here are *proposals*, not decisions. Anything I adopt gets written up pro
 
 **There is deliberately no RP2350B page here.** That one's the centrepiece of the whole design and the reasoning *is* the project, so i'm doing it myself rather than reading someone else's summary of it. Its working goes in [mcu](../schematic-design/mcu.md) like everything else i actually decide.
 
----
 Back to [main index](../index.md)

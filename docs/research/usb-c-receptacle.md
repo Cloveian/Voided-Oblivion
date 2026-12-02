@@ -7,8 +7,6 @@
 - `Refrences/datasheets/TPD2E2U06-esd.pdf` - TI TPD2E2U06 dual-channel ESD array, used for the D+/D- ESD discussion.
 - `Refrences/datasheets/app-notes/TI-usb-type-c-pd-design-guide.pdf` and `Refrences/datasheets/app-notes/TI-esd-protection-usb.pdf` were opened but, despite their filenames, are **not** about Type-C connector design or USB ESD (the first is TI SLVA842 "USB PD Power Negotiations" for the TPS6598x family; the second is TI SLLA387A "Understanding Peak Source and Sink Current Parameters" for gate drivers). They contain nothing usable for this topic and are not cited below. Flagging this in case the files need re-fetching under correct names.
 
----
-
 ## What a sink must present passively at zero board voltage
 
 This is the headline question, so the answer up front:
@@ -25,8 +23,6 @@ Why this is the complete answer:
 - The receptacle's VBUS-to-GND capacitance is bounded (≤10 µF, Table 4-3, discussed under Hotplug/inrush below) but this is a *ceiling* on what may passively exist, not something that needs to be built - an unpopulated board already satisfies it.
 
 **Practical implication for this project:** every downstream component that depends on the two Rd resistors being "alive" - the PD PHY's own CC pins, any protection diodes, any mux - must never be able to pull CC away from that resistor state before board power exists. The two resistors (or a PD PHY with a genuine, datasheet-documented dead-battery Rd path - see Gotchas) are the entire cold-start requirement. If the design instead routes CC through, e.g., an analog switch that itself needs 3V3 to pass a signal, Rd effectively disappears until 3V3 exists, and 3V3 cannot exist until a source is convinced to apply VBUS - the exact deadlock already experienced.
-
----
 
 ## Pin-by-pin treatment (every contact on the receptacle)
 
@@ -48,8 +44,6 @@ Two structural notes worth carrying into layout:
 
 1. Even in a USB 2.0-only design, **all 24 mating contacts must physically exist in the receptacle** - "All contacts are required to be present in the mating interface of the USB Type-C receptacle connector" (p.56, discussing Table 3-5's simplification, which only relaxes the *plug* side). Table 3-5 only tells you which receptacle pads may be left unconnected on the PCB; it does not let you buy a receptacle missing pins. This has no cost impact (all commodity 24-pin receptacles include the SS pins) but it means the footprint must route out (or deliberately not route) all 24 lands.
 2. Contacts B6 and B7 (Dp2, Dn2 in the full pin table's A/B numbering) are the ones the plug typically omits in a USB-2.0 cable, and Table 3-4 Note 1 (p.69) is the source of the D+/D- shorting technique discussed below.
-
----
 
 ## CC electrical requirements
 
@@ -109,8 +103,6 @@ Audio Adapter Accessory Mode is not a real risk here: Appendix A (p.309) defines
 
 Debug Accessory Mode is the one worth being precise about, because at first glance "Rd on both CC pins" is *exactly* what a sink receptacle always presents. The resolution is in how a standard passive cable is built: only **one** of the two CC contact positions at each end is electrically continuous through the cable; the other position carries VCONN instead (Section 4.4.3, p.144, quoted above). So across a normal detachable USB-C cable, a source's two CC pins can never both simultaneously see an external Rd from the same device - one of them will only ever see (at most) VCONN or nothing. Debug Accessory Mode's Rd/Rd signature is only produced by a **captive-cable, direct-plug DTS (Debug and Test System) device** that exposes both CC1 and CC2 undivided (Appendix B.2.1, p.314: *"Both CC1 and CC2 are used for current advertisement and optional orientation detection"* on the DTS plug). As long as this design is a normal receptacle mated through a normal passive/e-marked Type-C cable - not a captive-cable debug probe - the cable construction itself prevents the ambiguity. Nothing extra needs to be added to the sink circuit to avoid it. (This would stop being true only if a captive cable or a direct-plug adapter that shorts both CC contacts together were used - don't do that.)
 
----
-
 ## VBUS / GND current handling
 
 - **4 VBUS contacts, 4 GND contacts** per receptacle (A4/A9/B4/B9 and A1/A12/B1/B12 - Table 3-4, p.68).
@@ -119,8 +111,6 @@ Debug Accessory Mode is the one worth being precise about, because at first glan
 - **All four VBUS pins must be bussed together on the PCB; all four GND pins must be bussed together on the PCB** - this is explicitly normative, not just good practice: Table 3-4 Notes 2 and 3 (p.69), *"shall be connected together at the USB Type-C receptacle connector when the receptacle is in its mounted condition (e.g., all VBUS pins bussed together on the PCB)"*.
 
 **Implication at 5 A:** since the spec only qualifies the connector collectively and does not guarantee equal current sharing between the four parallel contacts (four independent low-resistance paths in parallel will split current in inverse proportion to their individual, uncontrolled contact + trace resistance), the PCB-side bussing must not rely on any single pin/via carrying a full-share fraction reliably. Practical consequence for layout: tie all four VBUS lands with a wide copper pour (not four thin traces converging on one point) with enough via count that no single via is anywhere near its own current limit even if it ends up carrying a disproportionate share, and do the same for the four GND lands. This is a layout requirement, not a spec-quoted number - the spec is silent on how to apportion PCB copper.
-
----
 
 ## Design equations
 
@@ -136,8 +126,6 @@ An 0402 resistor is typically rated 1/16 W (62.5 mW); 0.82 mW is ~1.3% of rating
 
 **Voltage rating check for anything tied to CC1/CC2:** the spec's own ceiling on what a CC pin may ever see in normal operation is 5.5 V - both from vVCONN Valid max (Table 4-5, p.144: 3.0-5.5 V) and from the Rp pull-up voltage ceiling ("Other pull-up voltages shall be allowed if they remain less than 5.5 V", Table 4-24 preamble, p.235). Any component with a pin tied directly to CC1 or CC2 - Rd resistor, PD PHY, ESD diode - therefore needs a working/breakdown/abs-max voltage rating comfortably above 5.5 V. A standard-package 0402 resistor (typically ≥25-50 V working voltage from any major manufacturer) clears this trivially; it's the PD PHY and ESD diode that need the rating checked deliberately (see Decoupling/ESD section).
 
----
-
 ## Worked values for this application
 
 - **Rd**: 5.1 kΩ ±1% (E96), 0402, direct to the local GND plane, on *both* CC1 and CC2 of *each* of the 2 receptacles - 4 discrete resistors total per tile if Rd is implemented discretely. Present with zero board voltage; do not gate.
@@ -149,8 +137,6 @@ An 0402 resistor is typically rated 1/16 W (62.5 mW); 0.82 mW is ~1.3% of rating
 - **CC PD PHY input protection**: since CC1/CC2 can see up to 5.5 V (worked above) plus ESD transients, and the FUSB302's own CC-pin absolute maximum is -0.5 V to 6.0 V (FUSB302 datasheet, Absolute Maximum Ratings) - any board-level ESD device placed on CC needs a working voltage rated above 5.5 V and a clamp voltage that stays under the PHY's 6.0 V abs-max at the PHY's expected fault current. This is a part-selection constraint to carry into ESD diode selection (see next section); the Type-C spec does not specify an ESD diode part, only the environment it must survive.
 - **VBUS/GND bussing**: 4 VBUS lands tied in parallel to one net, 4 GND lands tied in parallel to the ground plane, per Table 3-4 Notes 2/3 - not optional, and worth generous copper/via count given the 20 V/5 A negotiated ceiling (see VBUS/GND section above).
 
----
-
 ## Decoupling, ESD and protection
 
 **ESD - the Type-C spec itself is silent.** A full-text search of `USB-TypeC-spec.pdf` for "ESD" / "electrostatic" returns zero matches - connector-level ESD immunity (e.g. IEC 61000-4-2) is out of scope for the USB-IF Type-C connector spec and is left to system-level design and other standards. This is worth stating explicitly rather than inventing a number: **ESD requirement at the connector: not specified by USB-TypeC-spec.pdf.** The practical requirement comes from general electronics design practice and from whatever regulatory/compliance target the project sets for itself (not derived here).
@@ -158,8 +144,6 @@ An 0402 resistor is typically rated 1/16 W (62.5 mW); 0.82 mW is ~1.3% of rating
 For a concrete part, `Refrences/datasheets/TPD2E2U06-esd.pdf` (TI TPD2E2U06, already in this project's datasheet folder) is a reasonable fit for the D+/D- pair specifically: dual-channel TVS array, 1.5 pF (typ) / 1.9 pF (max) line capacitance (low enough not to matter for USB 2.0 Full-Speed signaling), DC breakdown voltage ≥6.5 V min, clamp voltage ~9.7 V at 1 A TLP (IO-to-GND), rated to IEC 61000-4-2 Level 4 (±25 kV contact / ±30 kV air-gap). Its two channels map naturally onto one D+/D- pair. CC1/CC2 need a *separate* ESD device selection pass (not this same part) sized against the 5.5 V CC ceiling worked out above, and VBUS needs a device rated for the full 20 V negotiated rail, not the USB default 5 V - neither of these is covered by TPD2E2U06's typical low-voltage USB-2.0-signal use case. Exact part selection for CC/VBUS TVS diodes is a BOM decision, not something the Type-C spec dictates a number for.
 
 **Bulk decoupling near the connector**: keep it small and see the Hotplug/inrush section below - anything beyond a few nF-to-low-µF of local decoupling at the connector itself should sit behind whatever gates VBUS onward into the tile (load switch / eFuse / buck input), not permanently wired to the VBUS pins.
-
----
 
 ## Footprint / mechanical notes
 
@@ -172,8 +156,6 @@ The spec has real, cited mechanical requirements worth designing to even though 
 - **Board thickness / mid-plate**: the spec's reference designs assume a mid-plate directly bonded to PCB ground with at least two ground points (Section 3.2.2.1, p.61) and receptacle shell solder tails with multiple connection points and small apertures (≤1.5 mm recommended, Section 3.10.1, p.135-136) - both are about EMC/shielding, covered further below, but they also double as *mechanical* anchor points and should be treated as structural, not just as ground connections, when laying out keepout/stress relief around the connector.
 - **Keepout for repeated stress**: given the tile is "constantly plugged and unplugged" per the project brief, keep the receptacle mounted flush to the board edge with the shell tabs landing on generous copper (not just vias to plane) and avoid placing any other component or via directly under the connector body where lateral flex from plug insertion could crack a joint.
 
----
-
 ## Layout notes
 
 - **VBUS/GND**: all 4 VBUS lands to one wide pour/net, all 4 GND lands to the ground plane, per Table 3-4 Notes 2/3 (not optional). Use multiple vias per pad group rather than a single choke point, given the current isn't guaranteed to split evenly across the 4 physical contacts (see VBUS/GND section).
@@ -181,8 +163,6 @@ The spec has real, cited mechanical requirements worth designing to even though 
 - **D+/D-**: keep the shorted Dp1/Dp2 and Dn1/Dn2 stub length ≤3.5 mm per Table 3-4 Note 1 (p.69) if using the passive-shorting approach (see D+/D- section below) - this is an explicit spec number, not a guideline.
 - **SBU**: if left open, no layout concern; if adding the optional pull-down, keep it away from CC/D+/D- given the spec's own SBU-to-CC and SBU-to-D+/D- crosstalk limits exist at the cable level (Sections 3.7.2.5.3-3.7.2.5.5, p.106-107) - again a cable spec, but motivates the same "don't route SBU parallel and close to CC or D+/D-" board practice.
 - **Shield/mid-plate**: multiple direct ground-plane tie points, small apertures (≤1.5 mm), per Section 3.10.1 (p.135-136) - see Shield section for the tradeoff on whether this is a direct tie or an RC-bled tie for this project.
-
----
 
 ## Gotchas and failure modes
 
@@ -193,8 +173,6 @@ The spec has real, cited mechanical requirements worth designing to even though 
 - **Assuming a PD PHY's advertised "dead battery support" means zero-VDD operation without checking**: as shown above with the FUSB302, some real PD PHYs do have a genuine no-VDD dead-battery Rd path documented with real numbers - but "Dead Battery Support" as a marketing bullet should be verified against the actual electrical table (V_UFPDB, R_DEVICE or equivalent) before relying on it, and re-verified that nothing else in the signal path (a mux, a level shifter) also needs power.
 - **Two receptacles, two independent PD PHYs, one shared VBUS/GND**: since either receptacle can become master and the rail is shared between tiles, both receptacles' Rd/PD-PHY circuits need to be fully independent per the "sink-only, independently capable of negotiating a full PD contract" requirement - a single shared Rd or shared PHY between the two ports would violate "independently capable" and also break orientation/attach detection on whichever port isn't the active one.
 
----
-
 ## Open questions / not determinable from the spec
 
 - **ESD immunity level/target** (kV, IEC 61000-4-2 level, which pins) - not specified anywhere in `USB-TypeC-spec.pdf` (confirmed via full-text search - zero hits for "ESD"). This is a system-level design decision for this project to set, not something derivable from the connector spec.
@@ -203,8 +181,6 @@ The spec has real, cited mechanical requirements worth designing to even though 
 - **Shield bleed resistor/capacitor values** (if a resistor+capacitor bleed to chassis is chosen over a direct tie) - the spec describes *that* the shell should be well-bonded to PCB ground (Section 3.10.1) but gives no RC bleed values; this is a general EMC-practice technique (used when there's a separate floating chassis/enclosure ground that needs a high-impedance-at-DC, low-impedance-at-RF path to board ground) not sourced from this spec, and its applicability depends on whether this tile's enclosure design has a true separate chassis ground plane at all - which is outside this document's scope (mechanical/enclosure design, not connector spec).
 - **VBUS/GND per-pin current de-rating margin for continuous 5 A operation** - the spec's contact current test (Section 3.7.8.4) is a connector-qualification test at 5 A collective/30 °C rise, not a continuous-duty safety margin recommendation for board design; how much margin to design in above the connector's bare rating (e.g., derating for ambient temperature, duty cycle, or connector aging over 10k cycles) is not specified and would need to come from the specific receptacle manufacturer's datasheet, which is out of scope for this document (blind spec read, no specific receptacle chosen).
 - **Whether to use the passive Dp1/Dp2-Dn1/Dn2 shorting technique or an active USB 2.0 mux for orientation switching** - both are spec-legal (Table 3-4 Note 1 permits the passive short with a ≤3.5 mm stub; nothing prohibits an active mux instead), and the choice has direct cold-start implications (a mux needs power; a passive short does not) that this document flags under D+/D- below but does not resolve, since it depends on whether the project's downstream USB PHY (RP2350B) can tolerate the D+/D- stub length/capacitance of a passive short versus wanting a clean single-ended mux output - a decision for the schematic, not the connector spec.
-
----
 
 ## SBU1/SBU2 - detail
 

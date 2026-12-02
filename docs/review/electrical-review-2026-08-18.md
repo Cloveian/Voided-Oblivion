@@ -1,10 +1,10 @@
 # Electrical design review — 2026-08-18
 
+> **Not written by me.** An agent ran this pass and wrote it up. It records what the pass found, not what i decided. Anything i acted on is written up in [schematic-design](../schematic-design/index.md) with my own reasoning.
+
 **Project:** Voided-Oblivion (KiCad 10, 3 hierarchical sheets, 4-layer PCB) · **Scope:** full electrical review of the board declared "electrically done" at `a09633e`, third review in the series after [2026-08-08](schematic-review-2026-08-08.md) (F1–F14) and [2026-08-16](pcb-review-2026-08-16.md) (B1–B5). Read-only — no design file was modified. Fresh analyzer output in `analysis/2026-08-16_1510/` (regenerated 2026-08-18 over the same run id), fresh `kicad-cli pcb drc --severity-all` / `sch erc` in the session scratchpad, per-IC datasheet verification fanned out over every active part.
 
 **Evidence labels used throughout:** *[DS p.X]* = datasheet-verified with page/table cite · *[RAW]* = verified in the raw `.kicad_sch`/`.kicad_pcb`/netlist or analyzer extract of them · *[DRC]/[ERC]* = fresh native run · *[INFER]* = computed/inferred, not directly verified. Nothing analyzer-only is called "verified".
-
----
 
 ## Verdict
 
@@ -16,8 +16,6 @@
 Beyond those: the project's own RP2350-E9 rule ([AGENTS.md §7], bitten twice before) is violated on **five** load-bearing enable nets — all four `PD EN *` edge-switch drives and `+5VP EN` — so every MCU reset with PD+ live momentarily turns on all four edge HV switches and can enable the LED buck uncommanded. Cheap resistor-value fixes, but they defeat the design's only overcurrent story during exactly the windows firmware isn't running, so they gate fab too.
 
 The good news is equally real: **every IC pin map on the board is now datasheet-verified — including the full 80-pin RP2350B custom symbol, both custom-symbol LM74700s, the GH39F and SK9822-EC20 custom symbols against their PCB pads — and none is wrong.** The LED chain is fully routed (0 unconnected items, down from 189), B1's via shorts and B3's 0.05 mm VBUS clearance are gone, F2 (second-flash CS) is properly fixed on GPIO19, the CC pull-up/I²C/INT networks are clean, and the AP2171W open question is answered (auto-retry, not latching). One long-standing doc contract is inverted from reality: **CC1/CC2 are wired straight, not crossed** — firmware written to the documented contract would be wrong.
-
----
 
 ## Analyses run
 
@@ -36,8 +34,6 @@ The good news is equally real: **every IC pin map on the board is now datasheet-
 | Gerber analysis | — | Not applicable — no fabrication outputs exist yet |
 | Lifecycle audit | — | Not run — 33 refs still have no MPN (B2's sourcing pass will rewrite the same fields first) |
 
----
-
 ## Blockers
 
 ### E1 — USB mux select polarity is inverted: single-cable USB routes data to the empty connector · **NEW**
@@ -50,7 +46,7 @@ The good news is equally real: **every IC pin map on the board is now datasheet-
 | Host port 1 + source port 2 | H | D2 = USB1 | works, but by accident |
 | Both, host on port 2 | H | D2 = USB1 | data to the wrong host |
 
-[comms.md#sel-detect---which-port-wins](../schematic-design/comms.md) states the intent — "S low = port 1, S high = port 2, port 2 wins" — which requires `D2 = USB2`. The wiring has the channels backwards relative to that intent. The 2026-08-08 review's "clean hardware port arbiter ✅" checked the S-network, not the channel mapping — this survived two reviews.
+[comms.md#sel-detect-which-port-wins](../schematic-design/comms.md) states the intent — "S low = port 1, S high = port 2, port 2 wins" — which requires `D2 = USB2`. The wiring has the channels backwards relative to that intent. The 2026-08-08 review's "clean hardware port arbiter ✅" checked the S-network, not the channel mapping — this survived two reviews.
 
 **Fix (either):** (a) swap the D1±/D2± connector assignments (schematic + a local reroute at U2 — pads 1↔2, 7↔6); or (b) move R37's sense from VBUS2 to VBUS1 — one net, no D± reroute, but both-plugged priority flips to port 1 (update comms.md if chosen).
 
@@ -73,19 +69,15 @@ Also still unsourced from the same respin: R31, R22, U10 (TLV431B), C26/C28/C29/
 - **B4:** the 11 remaining DRC errors are all `/MCU D±` at 0.15 mm vs the `USB pair geometry` 0.30 mm min-width inside the QFN escape *[DRC]*. The copper is right; the rule still needs the MCU-area `track_width` carve-out or these errors mask real ones forever.
 - **B5:** `PD_TRUNK*` and `CORNER_VOID_*` rule areas still don't exist — only `MCU`, `USB1 pins`, `USB2 pins` are drawn *[RAW]* — so `.kicad_dru:103` ("PD+ trunk carries the full 5A") and `.kicad_dru:84` ("USB must not cross the corner plane voids") remain silently inert. Draw them, refill, re-run DRC, and deal with what surfaces.
 
----
-
 ## Doc-contract correction (firmware-facing — fix the docs before firmware exists)
 
 **CC1/CC2 are wired STRAIGHT on both ports, not crossed.** *[RAW]*: `USB1.A5(CC1)–R49–PD1.CC1`, `USB1.B5(CC2)–R48–PD1.CC2`, `USB2.A5(CC1)–R51–PD2.CC1`, `USB2.B5(CC2)–R50–PD2.CC2`. [AGENTS.md §6] ("CC1/CC2 are crossed on both ports — the orientation bit firmware reads is inverted from physical reality") and F1 describe the opposite; either F1 was mis-read or the cross was straightened in the 08-08→08-16 edit window (~310 changes). **Firmware written to the documented contract would invert orientation wrongly.** Correct AGENTS.md §6 and anywhere F1's note propagated. (The 100 Ω series parts are fine for a dead-battery Rd sink: Rd through 100 Ω ≈ 5.2 k, inside the Type-C window [DS FUSB302 + INFER].)
-
----
 
 ## Should-fix
 
 1. **TLV431 symbol has REF/CATHODE swapped vs the real part — masked only by R27 = 0 Ω.** *[DS TLV431 Table 4-1 p.3] vs [RAW]*: the `TL431DBZ` symbol puts K on pad 1 / REF on pad 2; TI's TLV431x DBZ is pin 1 = REF, pin 2 = CATHODE, pin 3 = ANODE. In zener mode (R27 0Ω shorting the two nets) the node still regulates at 1.24 V, so the board works as built — but the DNP R27/R28 divider option is booby-trapped (fitting it would not produce the intended Vka equation), and `+1V24ref` physically lands on REF, not the cathode. Fix the pin map at the next schematic touch, or annotate that R27 must stay 0 Ω forever.
 2. **Q1 turn-off vs PD slew race erodes the 5.95 V acceptance at fast sources.** *[INFER, DS-anchored]*: after the UTP trips, Q1's gate charges through Q3/R36 10 k against Ciss + C45 ≈ 1.6–2 nF → ~20–25 µs still conducting. USB-PD allows vSrcSlewPos up to 30 mV/µs, so VBUS can climb ~0.6–0.75 V past UTP before Q1 opens: **BS+ transient ≈ 6.4–6.7 V** against the 6.0 V abs max. [power.md#accepted-risk-595v-on-a-60v-part] covers steady-state UTP plus "ringing", not this race; typical sources slew ~100× slower and stay inside the acceptance, so this is erosion, not a new steady-state violation. **Cheap fix: R36 10 k → 1 k** (turn-off 10× faster, excursion <100 mV even at spec-max slew; turn-on soft-start is the R35/C45 path and is untouched; Q3 pulse ≈ 6 mA — fine for BC857). Bonus: it also improves Q1's thin off-state margin (Vgs −0.20 V vs Vth min −0.5 V at 20 V → −0.02 V) flagged by the FET verification.
-3. **Inductor stuffing change: don't apply APH0624 as written.** The fitted MPN is still APH0630T100M (Isat 4.57 A) — the board is right. [power.md#revisit-flat-beats-wide]'s gate (Isat ≥ 3 A) was derived from operating peaks; the TPS54302's cycle-by-cycle limit is **4/5/6 A min/typ/max** [DS §5.5 p.5], and APH0624's 3.32 A rated / 4.0 A typ Isat [DS APH p.7] sits at-or-below it, so a startup-into-short saturates the inductor before the limit trips. The gotcha section already accepts saturation-under-short for a 3 A-class part — but the Revisit's "Isat still isn't a regression" bullet compares against the old 3 A assumption, not against the current limit. Keep APH0630, or re-derive the gate deliberately before the stuffing change (the project's own "requirement is a gate" lesson).
+3. **Inductor stuffing change: don't apply APH0624 as written.** The fitted MPN is still APH0630T100M (Isat 4.57 A) — the board is right. [power.md#revisit-height]'s gate (Isat ≥ 3 A) was derived from operating peaks; the TPS54302's cycle-by-cycle limit is **4/5/6 A min/typ/max** [DS §5.5 p.5], and APH0624's 3.32 A rated / 4.0 A typ Isat [DS APH p.7] sits at-or-below it, so a startup-into-short saturates the inductor before the limit trips. The gotcha section already accepts saturation-under-short for a 3 A-class part — but the Revisit's "Isat still isn't a regression" bullet compares against the old 3 A assumption, not against the current limit. Keep APH0630, or re-derive the gate deliberately before the stuffing change (the project's own "requirement is a gate" lesson).
 4. **`sym-lib-table` still missing `Voided-Oblivion-misc`** — 4 ERC warnings; SW1/SW2/U17/U18 resolve only via the embedded cache *[ERC]*. Carried from 08-16.
 5. **Sourcing/DFM sweep items** *[DRC][RAW]*: 4 pairs of duplicated same-net vias (`holes_co_located` at (75.94, 39.54) +3V3, (59.55, 54.19) PD EN BOTTOM, (91.29, 63.69) SW NOISY, (91.39, 44.79) SW CLEAN — delete the duplicates); 22 dangling vias + 11 dangling track stubs (incl. two `Net-(J16-Pin_1)` stubs); the PD+ In2 isolated island **still present** at (67.4, 98.1) (carried from 08-16); 15 starved thermals incl. J-socket THT pads — re-check spokes after the next refill.
 6. **Stitching pass (still open from 08-16):** EMC flags layer-transition vias without adjacent GND stitching on `LED SCK` and `/USB_BOOT` plus the 6 USB pair transitions; the ~5×4 mm antipad void under the Q2 handoff cluster still wants a few vias.
@@ -93,8 +85,6 @@ Also still unsourced from the same respin: R31, R22, U10 (TLV431B), C26/C28/C29/
 8. **Save the fetched datasheets into `Refrences/datasheets/`** — LM66100 (TI SLVSEZ8A) and AP2171 (Diodes DS31564, via LCSC CDN — the Diodes site bot-blocks). Without them in-repo, the next review re-fights the same bot wall. Also: U15's ST pin is floating; the datasheet says "connect to GND if not required" [DS p.3] — electrically harmless, one-strap tidy-up.
 9. **Extend the accepted-risk log for the 5.95 V excursion's blast radius** *[DS]*: it propagates to U15 (VOUT/CE ~50 mV under 6.0 V abs max), U12/U16 (above AP2171's 5.5 V rec-op, under 6.5 V abs max), and SM+ delivers up to ~5.95 V to submodules pre-PD — the submodule spec should say so. Same acceptance, wider blast radius than the U9-only entry.
 10. **Corner-socket Rx lines (GPIO23/25/27/29) have no pulls at all** *[RAW]*: with no submodule fitted, E9 parks them ~2.2 V. Presence detection is the ID divider (not Rx-idle), so nothing false-triggers — but they'll read as noise mid-rail. Pulls or firmware input-disable when unused; note-tier.
-
----
 
 ## Accepted risks — re-verified, acceptance holds
 
@@ -108,8 +98,6 @@ Also still unsourced from the same respin: R31, R22, U10 (TLV431B), C26/C28/C29/
 - **AP2171 current limit ≠ the 300 mA/1 A contract**: ILIMIT is 1.1/1.5/1.9 A min/typ/max [DS p.4] — the hardware backstop is looser than the published contract (the log's "1 A part enforces the budget" oversells it slightly); firmware still owns the per-port budget. Thermal shutdown backs it.
 
 **Open questions from AGENTS.md §8, updated:** AP2171W OCP **auto-retries** (constant-current, then thermal cycling with ~25 °C hysteresis; "continues to cycle… until the load fault or input power is removed" [DS p.10]) — the U16-EN-as-fault-reset contingency is unnecessary; bench item closed. GH39F ratiometricity at 3.3 V remains a bench item (datasheet characterizes 5 V only; quiescent out ≈ mid-rail at 3.3 V per the Vout-vs-VCC curve [DS p.4], mixed-population plan still sensible).
-
----
 
 ## Per-IC verification (what was checked and is right)
 
@@ -134,8 +122,6 @@ Every pin map below was verified against the manufacturer PDF **and** the PCB pa
 
 **Copper/current** *[RAW]*: per-edge PD+ = 1.2 mm B.Cu + 25 vias + F/B pours each (≈20 °C rise at the 4 A ceiling, ~6 °C at the 2 A target — the connector remains the limit, as designed); trunk 3.0/1.2 mm; VBUS 3.0 mm; BS+ 1.2/0.8 mm; SM+ 0.5 mm for ≤1 A ✓.
 
----
-
 ## Previous-review delta
 
 | Status | Items |
@@ -146,8 +132,6 @@ Every pin map below was verified against the manufacturer PDF **and** the PCB pa
 | **New this review** | **E1** USB mux select inversion · **E3/E4** E9 on `PD EN ×4` and `+5VP EN` · TLV431 symbol pin swap (masked) · Q1 turn-off slew race · CC-not-crossed doc contract · APH0624 gate-vs-current-limit · duplicated-via pairs ×4 |
 | **Closed as answered** | AP2171W OCP behavior (auto-retry) · AP2171/LM66100 datasheet gap (fetched — save them) |
 | **Moot** | F7 sensor-VDD split provision — never implemented, and bank gating is a locked rejection; the routed board closes the retrofit either way |
-
----
 
 ## False-positive triage (no action, so they don't get re-chased)
 
@@ -173,8 +157,6 @@ All of the 08-16 list re-confirmed on fresh runs: KO-001 (MCU rule area isn't a 
 6. Hygiene sweep: duplicated vias, dangling vias/stubs, PD+ island, stitching pass, mux/PD2 local caps, sym-lib-table, silk, drill decision.
 7. Export gerbers → gerber analysis → order.
 
----
-
 # Re-review addendum — same day, after `d71a73c "small changes"`
 
 **Scope:** delta re-review of `d71a73c` (PCB 181k-line diff, power.kicad_sch, symbol lib, sym-lib-table). Fresh analyzer run `analysis/2026-08-18_1139/`, fresh DRC/ERC. Same evidence labels.
@@ -185,7 +167,7 @@ Two of the four electrical blockers were fixed **at schematic level**, and the f
 
 ## What d71a73c fixed (verified)
 
-- **E1 → schematic-fixed, copper-pending.** R37's sense moved from VBUS2 to **VBUS1** *[RAW: R37 pins now `VBUS1`/`USB SEL`]* — the one-net option. Truth-table check: VBUS1 present → S=H → D2=USB1 ✓; absent → D1=USB2 ✓ — every single-cable case now routes correctly. Both-plugged priority flips to **port 1 wins**; [comms.md#sel-detect---which-port-wins] still documents port-2-priority and needs updating. **But the board still has R37 pad 1 on the VBUS2 net/copper** *[RAW pcb pad_nets]* — see "the sync gap" below.
+- **E1 → schematic-fixed, copper-pending.** R37's sense moved from VBUS2 to **VBUS1** *[RAW: R37 pins now `VBUS1`/`USB SEL`]* — the one-net option. Truth-table check: VBUS1 present → S=H → D2=USB1 ✓; absent → D1=USB2 ✓ — every single-cable case now routes correctly. Both-plugged priority flips to **port 1 wins**; [comms.md#sel-detect-which-port-wins] still documents port-2-priority and needs updating. **But the board still has R37 pad 1 on the VBUS2 net/copper** *[RAW pcb pad_nets]* — see "the sync gap" below.
 - **E2 → core fixed, sourcing tail remains.** R30 MPN → `ARG02BTC3572` ✓, R31 → `ARG02BTC1002` ✓ *[RAW]* — the destructive 6.9 V trip path is closed. U10's new LCSC `C398374` **verified = TLV431BQDBZR, ±0.5 %, SOT-23-3, 12k stock** (jlcsearch lookup). Still MPN/LCSC-empty: **R22, C26/C31 (the ≥25 V PD+ caps), C28/C29/C34/C35, U17/U18, Q13/Q14** *[RAW `missing_mpn`, 32 refs incl. the intentional off-catalogue connectors]*. F8 note: no Tolerance fields were added — the ±0.1 % intent now lives in the ARG02 MPNs themselves, which is acceptable.
 - **TLV431 symbol pin-swap (should-fix 1) → fixed.** New `Voided-Oblivion-misc:TL431BQDBZ` symbol has the correct TI DBZ map (1=REF, 2=K, 3=A) *[RAW symbol + analyzer pins]*, and the R27/R28 topology is now the textbook adjustable form (REF–R27–cathode node, R28 DNP to GND) — the divider provision is no longer booby-trapped. PCB pads still carry the old mapping (benign while R27 = 0 Ω; the pad-1/2 traces at U10 swap on the next sync).
 - **Q1 slew race (should-fix 2) → fixed.** R36 10 k → **1 kΩ** (`0402WGF1001TCE`) *[RAW]* — turn-off ~10× faster, bounding the BS+ excursion to <100 mV even at PD-spec-max slew, and Q1's off-state Vgs improves as a side effect. PCB value field still says 10 kΩ (see sync gap).

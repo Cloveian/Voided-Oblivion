@@ -2,7 +2,8 @@
 
 `Revisited`{.status .revisited}
 
-Read these roughly in order: each one constrains the next, and several get reopened later once a downstream decision proved them wrong.
+Read these roughly in order: each one constrains the next, and several get
+reopened later once a downstream decision proved them wrong.
 
 ## The shape of the thing
 
@@ -10,7 +11,8 @@ Read these roughly in order: each one constrains the next, and several get reope
 2. [Switches](switches.md): **Void Switch-based custom switch** (low-profile modified Void Switch, analog hall effect)
 3. [Feature decisions](feature-decisions.md): Submodules, per-key RGB, FIDO 2, no bluetooth, no AUX port
 
-Those three together produce the MCU requirements, which is what the next section is answering.
+Those three together produce the MCU requirements, which is what the next
+section is answering.
 
 ## Picking the parts
 

@@ -18,7 +18,7 @@ I need to decide on how i am going to do power distribution
 **!firmware-note!** the 80% rule is firmware enforced: firmware never draws more than 80% of the negotiated PD capacity from any port. This applies to the total allocated power budget across all tiles in a region. Consequences that flow from this:
 - A 100W port (20V @ 5A) is treated as 80W (20V @ 4A) available to spend
 - Components on the HV path (backfeed diodes, switches) are sized to the 80% current ceiling, not the port's rated max
-- RGB brightness caps, submodule power limits, and multi-port load balancing all operate against the 80% budget, not the raw negotiated wattage
+- RGB brightness caps, submodule power limits, and multi-port load balancing all operate against the 80% budget
 
 ### Load budget
 
@@ -54,6 +54,7 @@ What it requires:
 - buck converter for 5V from the high voltage line
 - a high voltage line running across the whole keyboard
 
+
 Idea #2: uhhh, no PD, just deal with the lack of power and limit the LEDs.
 
 Going with **Idea #1** because it's a lot more fun to implement and actually lets the keyboard be fully utilized. (Idea #2 isn't really a separate design anyway, it's just what #1 does when a port can't supply enough.)
@@ -84,7 +85,7 @@ Going **independent, bootstrap always on**.
 
 i was worried about state 3 (both on), but that's only a problem if both 5V sources feed the same net, and they don't: the MCU/clean stuff is on bootstrap and the heavy stuff is on the local buck.
 
-So both being on is just the normal running state, not something to avoid.
+So both being on is just the normal running state.
 
 Reasons i'm not doing the linked/complementary thing (bootstrap off when HV on):
 - it breaks hotplug. a new tile needs bootstrap to boot and handshake, but if the system already turned bootstrap off it can't onboard anything new without dropping back to the boot state
@@ -120,7 +121,7 @@ Bootstrap isn't pushed from one place. every powered tile feeds it locally:
 - pre-HV: the cabled tile's raw VBUS 5V (USB gives 5V by default before any PD negotiation, which is what powers the MCU + PD chip + comms so they can even handshake)
 - post-HV: every tile makes its own 5V off the HV rail (its clean buck) and ideal-diode OR's that onto the shared bootstrap net (ideal-diode, NOT a plain schottky, the drop is too much on 5V)
 
-So in steady state bootstrap is sourced locally at every tile, not shoved from one buck across the whole array (kills the IR-drop / one-buck-carries-everyone worry).
+So in steady state bootstrap is sourced locally at every tile (kills the IR-drop / one-buck-carries-everyone worry).
 
 Hotplug falls right out of this: plug a tile onto a running neighbor and it gets bootstrap 5V straight from that neighbor's local buck (across the bootstrap pin), boots, asks the master for power over comms, master enables HV to it, then it starts making its own 5V and feeding bootstrap too.
 
@@ -159,7 +160,7 @@ The ideal diodes do the rest: highest source conducts, the others stand by, they
 
 So combining bootstrap isn't a problem, it's a feature: redundancy + local sourcing + per-tile fault isolation.
 
-### Still open (parts + details)
+### The anti-freetime list (parts + details)
 - exact PD chip: needs MCU control, so a FUSB302-class PD PHY, not a fixed-request HUSB238
 - buck + ideal-diode controller + e-fuse part numbers
 - backfeed/OR'ing protection on each PD input for the multi-port case
@@ -403,7 +404,7 @@ On a 6-tile board that is \$36 vs \$6 purely for switching: a meaningful fractio
 >
 > The winner is **AO4407A x4** (the same part already at Q2, so no new BOM line), and crucially its **$\pm$25V Vgs** closes the "Voltage / VGS headroom" row that discrete lost 10-vs-7 on here.
 >
-> The AO3401A this table implicitly assumed was $\pm$12V against a 20V rail and only survived because of a zener. So the discrete option now wins that row on merit, not on cost.
+> The AO3401A this table implicitly assumed was $\pm$12V against a 20V rail and only survived because of a zener. So the discrete option now wins that row on merit.
 >
 > The one thing this decision still owes: it was made explicitly accepting *"no automatic hardware OCP; firmware OCP via ADC instead."* The current-sense amplifier that makes firmware OCP possible **has never been picked**. Until it is, this table's premise isn't actually implemented.
 
@@ -459,7 +460,7 @@ And B beat A. The eFuse scores *higher* than the sense-amp path, because it cons
 
 The original table above chose discrete over TPS1663 on **cost**, weight 8, but the constraints that actually bind on this board turned out to be **area and ADC**, neither of which was on that table.
 
-If this design needed per-edge OCP, the eFuse would now be the right answer, not the sense amp. It doesn't need it, so D wins outright, but the original decision was right for a reason that has since stopped being the reason.
+If this design needed per-edge OCP, the eFuse would now be the right answer, not the sense amp. It doesn't need it, so D wins outright.
 
 #### Result
 

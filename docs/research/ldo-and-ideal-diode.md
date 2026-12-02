@@ -1,4 +1,5 @@
 # LDO and Ideal Diode — datasheet-derived implementation reference
+> Independent datasheet read. Not written against the existing schematic.
 
 Scope: the two small parts on the 5V/3V3 path — the XC6220B331MR 3.3V LDO (always-on bootstrap rail → MCU/analog domain) and the MAX40203 ideal diode (local 5V buck OR'd onto the shared bootstrap bus). Written cold, from datasheets only, without looking at the current schematic. Every number below is cited to a datasheet section/table/page; anything the datasheet doesn't state is marked "not specified."
 
@@ -6,8 +7,6 @@ Datasheets used:
 - `Refrences/datasheets/XC6220B331MR-ldo.pdf` — Torex XC6220 Series, doc ETR0341-013 (31 pages, page numbers below refer to the printed "N/31" footer).
 - `Refrences/datasheets/MAX40203-ideal-diode.pdf` — Analog Devices/Maxim MAX40203, 19-100354 Rev 3, 3/21 (page numbers below refer to the printed "Maxim Integrated | N" footer).
 - For part-identity comparison only, the MAX40200 datasheet (19-8728 Rev 4, 2/23) was also fetched and read, but not saved into the project (not requested) — cited inline as "MAX40200 datasheet" where relevant.
-
----
 
 ## PART 1 — XC6220B331MR (Torex 3.3V LDO)
 
@@ -166,8 +165,6 @@ SOT-25 pinout (page 2/31 "PIN ASSIGNMENT" table):
 - No explicit reflow-peak-temperature or MSL rating was located in the pages captured by this extraction; if needed for the low-temp Sn42/Bi57/Ag1 hotplate process, check the full package-outline/reliability pages (25–31/31) which were not fully read in this pass.
 - No absolute-maximum Junction Temperature line item exists in the Abs Max Ratings table (only a thermal-shutdown detect/release pair in Electrical Characteristics) — the effective ceiling is inferred (125°C design point / 150°C typ shutdown), not directly stated as a hard rating.
 - Actual real-board θJA for whatever copper area this tile design ends up with — the datasheet only characterizes one specific 40×40mm/50%-Cu reference board.
-
----
 
 ## PART 2 — MAX40203 (Analog Devices ideal diode)
 
@@ -358,7 +355,5 @@ SOT-23-5 pinout (page 11):
 - No dielectric type for CIN/CL.
 - Current limit (2A) has no guaranteed min/typ/max — see above.
 - No explicit current-sharing mismatch tolerance (e.g., how far VFWD can differ between two parallel units before one hogs current) is quantified — only the qualitative "strong positive temperature coefficient... inherently share the current" statement (page 17).
-
----
 
 Back to [research index](README.md)

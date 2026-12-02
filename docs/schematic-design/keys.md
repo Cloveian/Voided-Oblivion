@@ -7,14 +7,14 @@ Values are **as-built**, with the derivation. Where the independent [datasheet r
 Per-section skeleton: Goal -> Datasheet refs -> Math -> Result -> Notes/gotchas.
 
 ## Contents
-- [Hall sensor: GH39FKSW x30](#hall-sensor-gh39fksw-x30)
+- [Hall sensor: GH39FKSW](#hall-sensor-gh39fksw)
 - [The ratiometric assumption](#the-ratiometric-assumption)
-- [Analog mux: CD74HC4067SM x2](#analog-mux-cd74hc4067sm-x2)
+- [Analog mux: CD74HC4067SM](#analog-mux-cd74hc4067sm)
 - [Scan budget](#scan-budget)
 - [Sensor bank-power gating](#sensor-bank-power-gating)
 - [Loose ends on this sheet](#loose-ends-on-this-sheet)
 
-## Hall sensor: GH39FKSW x30
+## Hall sensor: GH39FKSW
 
 ### Goal
 Per-key analog readout on the clean 3V3 rail, into a 16:1 mux, into the RP2350B ADC. Firmware does per-key min/max calibration.
@@ -47,10 +47,10 @@ Schematic note says "put 1 of these next to each sensor between pin 1 and 3": th
 
 ### Notes / gotchas
 - The weak sink is the interesting one. An emitter follower with a 65$\mu$A tail can source ~10mA but can only sink 65$\mu$A.
-    - Driving a mux common node with **CCOM = 50pF**, that puts a slew limit on falling transitions of $65\mu\text{A} / 50\text{pF} = 1.3\ \text{V}/\mu\text{s}$.
-    - A worst-case channel-to-channel step of ~2.3V therefore takes **~1.8$\mu$s to settle downward**, versus ~200ns for the RC-limited rising case.
-    - That's a 9x asymmetry the naive RC analysis misses entirely. See [scan budget](#scan-budget), where it turns out not to break anything but does change which term dominates.
-- 9mA x 30 = **270mA** worst case, which is the number that makes [bank gating](#sensor-bank-power-gating) load-bearing.
+ - Driving a mux common node with **CCOM = 50pF**, that puts a slew limit on falling transitions of $65\mu\text{A} / 50\text{pF} = 1.3\ \text{V}/\mu\text{s}$.
+ - A worst-case channel-to-channel step of ~2.3V therefore takes **~1.8$\mu$s to settle downward**, versus ~200ns for the RC-limited rising case.
+ - That's a 9x asymmetry the naive RC analysis misses entirely. See [scan budget](#scan-budget), where it turns out not to break anything but does change which term dominates.
+- 9mA x 30 = **270mA** worst case, which is the number that put [bank gating](#sensor-bank-power-gating) on the table.
 - No ESD rating and no reverse rating on a part that sits under a keycap the user touches. Not much to do about it directly, but these pins are unprotected.
 
 ## The ratiometric assumption
@@ -65,7 +65,7 @@ Honeywell characterises the comparable SS49E as *approximately* ratiometric with
 
 - If ratiometric holds, noise on 3V3 partially cancels in the ADC reading, because the sensor's transfer function and the ADC's own reference (ADC_AVDD, also 3.3V) move together. That's a big free win for a noisy rail.
 - If it doesn't hold, 3V3 noise appears directly in every keypress measurement with no cancellation.
-    - That puts a much stiffer requirement on the LDO and its decoupling than currently exists, especially given the LDO has [no output-noise specification at all](power.md#3v3-ldo-tlv76733drvr-u7) and the clean buck feeding it [runs in DCM](power.md#clean-buck-tps54302-u5).
+ - That puts a much stiffer requirement on the LDO and its decoupling than currently exists, especially given the LDO has [no output-noise specification at all](power.md#3v3-ldo-tlv76733drvr-u7) and the clean buck feeding it [runs in DCM](power.md#clean-buck-tps54302-u5).
 
 This is a bench measurement. Scaled sensitivity at 3.3V would be ~1.19 mV/Gs (1.8 x 3.3/5) if the assumption holds.
 
@@ -73,7 +73,7 @@ Measuring it is cheap: sweep VCC, watch quiescent output and a fixed-magnet read
 
 Every 3.3V-scaled number on this page is an assumption.
 
-## Analog mux: CD74HC4067SM x2
+## Analog mux: CD74HC4067SM
 
 ### Goal
 32 channels into 2 ADC pins with 4 shared select lines. 30 keys -> 2 spare channels.
@@ -158,7 +158,7 @@ Three things fall out.
 
 (1) The ADC is not the load; the mux is. 1pF against C_COM's 50pF is 2%. This is *not* the usual SAR that dumps a big sampling cap onto the pin, so there is no charge-redistribution kick to settle.
 
-Every settling number above is set by C_COM alone. Adding a cap at the ADC pin (the trick that made the [32-level submodule ID divider](../design-choices/submodules.md#the-5th-pin-id) work) would **make settling worse here, not better**: more C for the sensor to charge through R_ON.
+Every settling number above is set by C_COM alone. Adding a cap at the ADC pin (the trick that made the [32-level submodule ID divider](../design-choices/submodules.md#the-5th-pin-id) work) would **make settling worse here**: more C for the sensor to charge through R_ON.
 
 (2) There's a DC gain error nobody had counted. >100kΩ effective impedance against a real source impedance is a divider:
 
@@ -170,24 +170,25 @@ Every settling number above is set by C_COM alone. Adding a cap at the ADC pin (
 
 Common to all 30 channels and constant, so **per-key calibration removes it**, which this design does anyway for magnet tolerance.
 
-The part that *doesn't* calibrate out: TI's Figure 14-1 shows **R_ON varies with input signal voltage**, so this divider varies across the sensor's swing.
+The part that *doesn't* calibrate out: TI's Figure 14-1 shows R_ON varies with input signal voltage, so this divider varies across the sensor's swing.
 
 That's a small INL term rather than an offset. A few LSB, below the noise floor i'd expect, but a real mechanism, and the only one here that calibration can't flatten.
 
-(3) Off-channel feedthrough is 0.44 LSB. -75dB on a 2.3V swing is **356$\mu$V** against an 806$\mu$V LSB. Under half a count, from all 15 unselected channels combined. Not a concern, and worth writing down so nobody re-derives it.
+(3) Off-channel feedthrough is 0.44 LSB. -75dB on a 2.3V swing is **356$\mu$V** against an 806$\mu$V LSB. Under half a count, from all 15 unselected channels combined. Not a concern.
 
 #### the 64mm sensor traces don't enter this at all
-Worth stating because it's counter-intuitive: the long analog runs are on the mux's **input** side, where each channel's trace is held statically at its sensor's voltage. Only the **COM node** has to slew when the address changes.
+The long analog runs are on the mux's **input** side, where each channel's trace is held statically at its sensor's voltage. Only the **COM node** has to slew when the address changes.
 
-So trace length on the sensor side is a **noise-pickup question, not a settling one**, which is why the [analog-on-L1 rule](../design-choices/pcb-stackup.md#the-rule-that-does-the-real-work) is the thing protecting it, not the scan budget.
+So trace length on the sensor side is a noise-pickup question, which is why the [analog-on-L1 rule](../design-choices/pcb-stackup.md#the-rule-that-does-the-real-work) is the thing protecting it.
 
-> This closes the settling half of the ADC path, not the noise half. The "[not characterised end-to-end](power.md#clean-buck-tps54302-u5)" flag is about the *supply* chain (DCM ripple -> LDO with no output-noise spec -> 3V3 -> sensors), and none of the above touches it. Same for [review F6](../review/schematic-review-2026-08-08.md) on ADC_AVDD. Impedance and timing are now known; supply noise still isn't.
+> This closes the settling half of the ADC path. the noise half is another day. The "[not characterised end-to-end](power.md#clean-buck-tps54302-u5)" flag is about the *supply* chain (DCM ripple -> LDO with no output-noise spec -> 3V3 -> sensors), and none of the above touches it. Same for [review F6](../review/schematic-review-2026-08-08.md) on ADC_AVDD. Impedance and timing are now known; supply noise still isn't.
 
 ### Notes / gotchas
 - The RP2350 datasheet's line *"switching AINSEL requires no settling time"* refers to the RP2350's internal ADC input selection only.
 - It does not apply to the CD74HC4067, which genuinely needs the settle above. Easy line to misread into a much rosier budget.
 - R_ON is not specified at 3.3V. TI's table gives it at 4.5V (160Ω max, 225Ω over temperature) and 6V only, and the mux runs on +3V3, where HC-family R_ON is roughly 2x the 4.5V figure.
-- The 400Ω used in the math above is that extrapolation, not a datasheet number. It doesn't change the conclusion, since the margin absorbs it, but it is an assumption, not a spec.
+- The 400Ω used in the math above is that extrapolation. It doesn't change the conclusion, since the margin absorbs it, but it is an assumption.
+
 - The GH39F never states an output impedance. All its parameters are "No load", and the only related figure is a note to measure with a >10kΩ instrument, which is a *load* requirement rather than a source impedance.
 - The 65$\mu$A sink figure above comes from the sensor side and is the number the whole slew case rests on. It deserves a bench measurement on the first board.
 - Scan order is free to choose, and choosing it to minimise large falling steps between consecutive channels would cut the slew term, but with 8.6x margin there's no reason to bother.
@@ -201,12 +202,12 @@ So trace length on the sensor side is a **noise-pickup question, not a settling 
 Bank gating = split the sensors into groups, put a high-side switch on each group's VDD, and only energise the group i'm about to scan. Current scales as `270mA / number_of_banks`.
 
 ```
-now:        +3V3 ─┬─ all 30 sensors, always on              270 mA
+now: +3V3 ─┬─ all 30 sensors, always on 270 mA
 
-banked:     +3V3 ─┬─[FET]─ bank 0   <- only this one on      45 mA  (6 banks)
-                  ├─[FET]─ bank 1      (off)
-                  ├─[FET]─ bank 2      (off)
-                  └─ ...
+banked: +3V3 ─┬─[FET]─ bank 0 <- only this one on 45 mA (6 banks)
+ ├─[FET]─ bank 1 (off)
+ ├─[FET]─ bank 2 (off)
+ └─ ...
 ```
 
 Cost is one P-FET + one GPIO per bank, plus firmware sequencing.
@@ -219,11 +220,7 @@ Cost is one P-FET + one GPIO per bank, plus firmware sequencing.
 #### What changed since this was first proposed
 When [hall-effect-sensors](../design-choices/hall-effect-sensors.md) first said "strong argument for bank-powering", the reason was the LDO: the XC6220 in SOT-25 can't dissipate 5V->3.3V at 400mA (TJ ~ 138$^\circ$ C at room ambient, past its own 125$^\circ$ C design point).
 
-Gating was survival, not optimisation.
-
 Then [swapping to a TLV767 in WSON-6](power.md#3v3-ldo-tlv76733drvr-u7) dropped $\theta$JA from 166.7 to 77.7$^\circ$ C/W. TJ ~ 78$^\circ$ C at the same 400mA, and the thermal argument evaporated.
-
-So this is now a genuine open choice rather than a forced move, which is why it deserves an actual decision instead of a to-do.
 
 ### The 1000Hz arithmetic (this is what decides it)
 
@@ -254,10 +251,6 @@ So settling is free if $t_{settle} \leq 116/B$, and otherwise you stall by $(t_{
 
 So every row in that table except the first rests on a number nobody has published, and the tighter the banking the lower that number has to be.
 
-That is what the 1000Hz requirement does to this decision: it converts a missing datasheet spec into a schedule risk on the hardest constraint in the project.
-
-A design that only meets 1000Hz if an unmeasured number turns out small is not a design, it's a hope.
-
 > Update: there is now a number, and it's bad for gating. The TI **DRV5056** (same class of part: linear ratiometric hall, SOT-23, same application) *does* publish it: **tON = 150$\mu$s typ / 300$\mu$s max**, B=0mT, no load on OUT (SBAS644C section 5.5). That's the closest thing to a datasheet answer available for what a sensor like this costs to wake up.
 >
 > Running the table again with t_settle = 300$\mu$s:
@@ -274,10 +267,10 @@ A design that only meets 1000Hz if an unmeasured number turns out small is not a
 - A: no gating. 270mA continuous, TLV767 carries it at 78$^\circ$ C. Zero added parts, zero firmware, zero dependency on t_settle.
 - B: 2 banks. 135mA (190mA pipelined). 58$\mu$s of cover for settling, which is generous for any plausible linear-hall startup. 2 FETs, 2 GPIO.
 - C: 6 banks. 45mA (90mA pipelined). Only 19$\mu$s of cover. 6 FETs, 6 GPIO.
-- D: per-key, 30 banks. 9mA. 3.9$\mu$s of cover, and it needs 30 GPIO i do not have ([pin-budget](../design-choices/pin-budget.md) is at 40/48 with 8 spare). Listed for completeness, not seriously on the table.
+- D: per-key, 30 banks. 9mA. 3.9$\mu$s of cover, and it needs 30 GPIO i do not have ([pin-budget](../design-choices/pin-budget.md) is at 40/48 with 8 spare). Listed for completeness.
 - E: change the sensor to DRV5055. 2mA typ / 4mA max at 3.3V -> 30 x 4 = 120mA worst case with no gating at all, less than half the GH39F's 270mA. Kills the problem at the source.
-    - Costs ~\$0.59/sensor against the GH39F's \$0.13, and gives up the "proven on the Void switch reference design" argument that won [the original selection](../design-choices/hall-effect-sensors.md#select).
-    - Note this is DRV50*55*, not DRV50*56*. The 5056 is 6mA typ / 10mA max (*worse* than the GH39F) and unipolar, so magnet polarity has to be right. The current figure in [hall-effect-sensors](../design-choices/hall-effect-sensors.md#correction-the-drv5056-current-figure-above-is-wrong) was wrong and is corrected there.
+ - Costs ~\$0.59/sensor against the GH39F's \$0.13, and gives up the "proven on the Void switch reference design" argument that won [the original selection](../design-choices/hall-effect-sensors.md#select).
+ - Note this is DRV50*55*, not DRV50*56*. The 5056 is 6mA typ / 10mA max (*worse* than the GH39F) and unipolar, so magnet polarity has to be right. The current figure in [hall-effect-sensors](../design-choices/hall-effect-sensors.md#correction-the-drv5056-current-figure-above-is-wrong) was wrong and is corrected there.
 
 ### Select
 
@@ -296,14 +289,14 @@ A design that only meets 1000Hz if an unmeasured number turns out small is not a
 
 Winner: A (no gating, 406/460, 88%). Second is now **E (332)**, not B: once the 300$\mu$s power-on figure lands, changing the sensor beats gating it.
 
-Which is a slightly funny result, because it means the answer is *"delete the feature i've been carrying as a to-do since the hall-effect page."*
+the answer is *"delete the feature i've been carrying as a to-do since the hall-effect page."*
 
 It follows directly once the LDO stops being the bottleneck:
 
 - Gating never had an independent justification: it existed to keep the LDO alive. Fix the LDO properly and the reason goes with it.
 - The 1000Hz row and the unpublished-spec row are the two heaviest, and A is the only option that scores 10 on both. Every gating option pays on at least one, and C and D pay heavily on both.
-- B (362) is the honourable second and stays the retrofit if the power budget ever demands it: 58$\mu$s of settling cover is enough that it'd probably just work.
-- E (338) is the technically cleanest answer: 6x lower sensor current, real TI specs including a startup time, no FETs, no GPIO, no firmware. It loses on money, and it gives up ~\$100 across four tiles' worth of sensors and the Void-switch pedigree.
+- B stays the retrofit if the power budget ever demands it: 58$\mu$s of settling cover is enough that it'd probably just work.
+- E is the technically cleanest: 6x lower sensor current, real TI specs including a startup time, no FETs, no GPIO, no firmware. It loses on money, and it gives up ~\$100 across four tiles' worth of sensors and the Void-switch pedigree.
 - If the GH39F ever turns out to have a nasty unpublished behaviour, this is where i go, and it's a drop-in: the footprint is already the generic 3-pin SOT-23 chosen for exactly this reason.
 
 Decision: no bank gating. Keep all 30 sensors on +3V3 continuously, and fix the supply instead of the load.
@@ -338,18 +331,18 @@ The 4 test keys will need their own calibration constants, but per-key min/max c
 
 Sourcing caution either way: GH39FKSW stock is **2968** at LCSC, and DRV5055A1 sits at 6660.
 
-30/tile means one order of 4 tiles eats 120, which is fine, but it's a thin single-source line for a part that has no second source. Worth watching.
+30/tile means one order of 4 tiles eats 120, which is fine, but it's a thin single-source line for a part that has no second source.
 
 ### Leave the door open, but only just
 
 The obvious hedge is to draw the gating circuit now and leave it DNP, in the same style as the [second flash](mcu.md#qspi-flash-w25q128jvs) and R28 on the reference. Per bank that's:
 
 ```
-+3V3 ──┬── R_link (0R, POPULATED) ──┬── +3V3_S0  → bank 0 sensors
-       └── Q_bank (P-FET, DNP) ─────┘
-                 │gate
-                 ├── R_pu (DNP, gate→+3V3)     default-off once populated
-                 └── R_g  (populated, GPIO→gate)
++3V3 ──┬── R_link (0R, POPULATED) ──┬── +3V3_S0 → bank 0 sensors
+ └── Q_bank (P-FET, DNP) ─────┘
+ │gate
+ ├── R_pu (DNP, gate→+3V3) default-off once populated
+ └── R_g (populated, GPIO→gate)
 ```
 Default = jumper in, FET absent, sensors always on. Retrofit = pull 2x 0Ω, populate 2 FETs + 2 pull-ups.
 
@@ -357,15 +350,13 @@ No level shifting needed: source and gate drive are both 3.3V, so a logic-level 
 
 Bank by mux. Bank 0 = AM0's 15 sensors, bank 1 = AM1's 15. Two reasons:
 1. The RP2350 has **one** SAR ADC with an input mux, so all 30 readings are sequential regardless, and banking by mux costs **zero** scan time.
-    - An earlier version of this page claimed by-mux banking would halve throughput. That was wrong. There is no second ADC to idle.
+ - An earlier version of this page claimed by-mux banking would halve throughput. That was wrong. There is no second ADC to idle.
 2. Physically, AM0's sensors sit roughly on one side of the tile and AM1's on the other, so each bank is a coherent pour.
-    - Banking by select address would give two **interleaved** rails scattered across all 30 positions, because the channel assignment was done for routing convenience rather than grid order.
-
-Is the hedge worth it? Marginally, and less than it looked before the 300$\mu$s figure.
+ - Banking by select address would give two **interleaved** rails scattered across all 30 positions, because the channel assignment was done for routing convenience rather than grid order.
 
 At 2 banks the serial cost is 716$\mu$s of the 1000$\mu$s window. It fits, but it spends 60% of the budget to save 135mA, and six banks doesn't fit at all. So the retrofit this hedge preserves is a *narrow* one.
 
-Cost of carrying it: 2 SOT-23 + 4x 0402 footprints, 2 GPIO (8 spare), and the sensor supply becomes two nets instead of one pour, paid in layout time now for an option that may never be exercised.
+Cost of carrying it: 2 SOT-23 + 4x 0402 footprints, 2 GPIO (8 spare), and the sensor supply becomes two nets instead of one pour, paid in layout time now.
 
 If only one hedge gets carried, carry the sensor test above instead: it costs \$2.40 and answers a question that matters, where this one preserves access to a scheme the numbers have already mostly ruled out.
 
@@ -377,7 +368,7 @@ If only one hedge gets carried, carry the sensor test above instead: it costs \$
 
 - [ ] Tie AM0:15 / AM1:15 to GND, currently floating (the one clear defect here)
 - [ ] Split sensor VDD onto its own net with a 0Ω link to +3V3: keeps the gating retrofit cheap, see [above](#leave-the-door-open-but-only-just)
-- [ ] Bench-verify ratiometric behaviour at 3.3V: the whole ADC noise argument rests on it, and it's the one measurement here that's still load-bearing
+- [ ] Bench-verify ratiometric behaviour at 3.3V: the whole ADC noise argument rests on it, and it's the one measurement here that's still blocking
 - [ ] Bench-measure GH39F power-on settling on the first board: **no longer blocking**, just makes option B a known quantity if the power budget ever wants it
 - [x] ~~Add bank-gating FETs~~: **decided against**, see the [selection above](#select). Fixed the LDO instead.
 - The E pins are hard-tied low through 0Ω jumpers. Leaving as-is: with no bank switching there's nothing to blank the muxes *for*, and the jumpers mean a GPIO can be wired in later if that changes.

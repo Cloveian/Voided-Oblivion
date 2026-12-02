@@ -10,7 +10,7 @@ Designed by **Clover**
 ![Voided Oblivion, bottom](media/rev-1-bottom.png)
 
 
-`Design complete - ordering boards`{.status .settled}
+`Assembled - firmware bring-up`{.status .settled}
 
 <sub>* not actually infinite but like way more than reasonable.</sub>
 
@@ -22,11 +22,11 @@ Designed by **Clover**
 | --------------- | ------------------------------------------------------------------------------------------------- |
 | **Board**       | 4-layer, ~425 components, 242 nets                                                                |
 | **MCU**         | RP2350B                                                                                           |
-| **Dual USB**    | 2 USB-C ports for ease of use when rotating the module(s) 90$^\circ$                              |
-| **Power**       | FUSB302 PD port(s), TPS54302 bucks, comparator-based VBUS->PD/BS handoff                          |
+| **Dual USB**    | 2 USB-C ports for ease of use when rotating the module(s) 90$^\circ$                                     |
+| **Power**       | FUSB302 PD port(s), TPS54302 bucks, comparator-based VBUS->PD/BS handoff                           |
 | **Sensing**     | Analog hall effect, 74HC4067 muxes into the ADC, 30 keys/tile                                     |
 | **Performance** | 1000 Hz polling, sub-1 ms latency, rapid trigger (in theory, if firmware is good at firmware-ing) |
-| **Time**        | ~100 hours spent on this project                                                                  |
+| **Time**        | ~183 hours spent on this project                                                                  |
 
 ## The parts i find most interesting/difficult
 

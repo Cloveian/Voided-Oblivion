@@ -79,10 +79,10 @@ i can think harder about that later
 
 ### how should communication happen (╭ರ_•́) (scheduling)
 
-|                | how it works                                                             | why not                                   |
-| -------------- | ------------------------------------------------------------------------ | ----------------------------------------- |
-| **Polled**     | central asks, peripheral answers                                         | simple, but slow and ineffesent           |
-| **Autonomous** | just say stuff whenever                                                  | not consistant, needs 'store and forward' |
+|                | how it works                                                      | why not                                   |
+| -------------- | ----------------------------------------------------------------- | ----------------------------------------- |
+| **Polled**     | central asks, peripheral answers                                  | simple, but slow and ineffesent           |
+| **Autonomous** | just say stuff whenever                                           | not consistant, needs 'store and forward' |
 | **Scheduled**  | central assigns each peripheral a window where it gets a 'talking stick' | needs 'global' clock of some sort         |
 
 
@@ -115,7 +115,6 @@ This data is probably not very time sensitive, it can afford 'store and forward'
 | envelope             |          | sync, flags, etc.                                                                                 |
 
 
-
 ### What baud speed?
 depends on what data needs to be sent:
 the raw size of data being sent upstream
@@ -141,9 +140,9 @@ options:
 
 | cycles/bit |    baud | 256 B takes |
 | ---------: | ------: | ----------: |
-|          8 | 18.75 M |  137 $\mu$s |
-|         16 | 9.375 M |  273 $\mu$s |
-|         32 | 4.688 M |  546 $\mu$s |
+|          8 | 18.75 M |      137 $\mu$s |
+|         16 | 9.375 M |      273 $\mu$s |
+|         32 | 4.688 M |      546 $\mu$s |
 I want to pick the fastest stable option (for scalability)
 
 
@@ -175,10 +174,10 @@ i do some ~~meth~~ maths for these:
 
 |          |     per hop | window, 5 tiles |
 | -------- | ----------: | --------------: |
-| **bit**  | **~~\~7 ns~~ ~~\~55 ns~~ ~80 ns measured** |      **273 µs** |
-| byte     | 1.07 µs |          277 µs |
-| frame    |       68 µs |          546 µs |
-~~byte gains clean regenerated data every hop, byte counting (free clock/sync) and only loses ~4µs vs bit relaying and gains that back with (probably) more reliable data stream.~~
+| **bit**  | **~~\~7 ns~~ ~~\~55 ns~~ ~80 ns measured** |      **273 $\mu$s** |
+| byte     | 1.07 $\mu$s |          277 $\mu$s |
+| frame    |       68 $\mu$s |          546 $\mu$s |
+~~byte gains clean regenerated data every hop, byte counting (free clock/sync) and only loses ~4$\mu$s vs bit relaying and gains that back with (probably) more reliable data stream.~~
 bit it is. the relay SM in [relaying](#relaying) samples mid bit and puts out a full width bit, so it regenerates every hop anyway (the main thing byte had going for it), at ~half a bit per hop. the sync byte counting gave for free comes off the scheduled windows instead.
 frame was never really a option cuz it sucks and is slow and yeah.
 ### scheduling
@@ -209,11 +208,11 @@ unlike what i originally thought relaying further doesn't really cost anything (
 
 ### relaying
 
-"all pio" only holds if a SM does the relaying itself. there's no path from one SM's FIFO to another, so with the plain uart rx + tx programs core 1 (or DMA) has to carry every byte, and core 1 only gets ~9.6 µs before the 9 byte rx buffer runs over (measured in hwtest, a 40 µs pass drops bytes)
+"all pio" only holds if a SM does the relaying itself. there's no path from one SM's FIFO to another, so with the plain uart rx + tx programs core 1 (or DMA) has to carry every byte, and core 1 only gets ~9.6 $\mu$s before the 9 byte rx buffer runs over (measured in hwtest, a 40 $\mu$s pass drops bytes)
 
 but a SM can read *any* pin, so it can *be* the relay:
 - sample the far side's Rx mid bit, put it straight out on the near side's Tx, held a full bit
-- ~half a bit per hop (~55 ns) vs 1.07 µs for byte relay, and the bit widths still get regenerated every hop
+- ~half a bit per hop (~~\~55 ns~~ ~80 ns measured) vs 1.07 $\mu$s for byte relay, and the bit widths still get regenerated every hop
 - it lives in the PIO block that owns the Tx pin, inputs are readable from any block
 - the same SM sends the tile's own bytes in its window, so one program per out side, relay or send
 - `push noblock` lets the tile see what went past
@@ -238,7 +237,7 @@ bit:
 | `thru`, a 1 cycle copy | 8 cycles, 53 ns | both wires, both input syncs, the pads |
 | `mid`, the relay | ~~14 cycles, 93 ns~~ 16 cycles, **106 ns** | 64/64 shots, no jitter at all |
 
-so the relay itself is 8 cycles (53 ns) over a wire, and a hop in a chain is about half of `thru` plus that, **~80 ns**. the ~55 ns guess was close enough. stress through it was 3000/3000 frames, 0 bad, 0 lost, and ping RTT through it twice was 57-73 µs, same as without.
+so the relay itself is 8 cycles (53 ns) over a wire, and a hop in a chain is about half of `thru` plus that, **~80 ns**. the ~55 ns guess was close enough. stress through it was 3000/3000 frames, 0 bad, 0 lost, and ping RTT through it twice was 57-73 $\mu$s, same as without.
 
 the 93 ns was sampling at 6 of 16, not mid bit. the input sync is on the `mov` too, not just the `wait`, so a `mov` on cycle 8 reads the pin from cycle 6. `[6]` puts it on a real 8 and costs 2 cycles
 
@@ -252,7 +251,7 @@ Scheduled won, but not *how*, and it's the thing the relay SM is waiting on to b
 
 | | how | |
 | --- | --- | --- |
-| **host SOF** | the central starts every frame off the host's start of frame | the frames stay locked to the polls, so the report can be timed to land right before one. embassy-usb doesn't expose SOF, but the RP2350's USB block has `SOF_RD` (frame number) and `SOF_TIMESTAMP_LAST` (48 MHz stamp of the last one) in the PAC, and core 1 could just look every pass (4 µs) |
+| **host SOF** | the central starts every frame off the host's start of frame | the frames stay locked to the polls, so the report can be timed to land right before one. embassy-usb doesn't expose SOF, but the RP2350's USB block has `SOF_RD` (frame number) and `SOF_TIMESTAMP_LAST` (48 MHz stamp of the last one) in the PAC, and core 1 could just look every pass (4 $\mu$s) |
 | central's own timer | free running 1 ms off the crystal | simple, but it drifts against the host's, so how long a report sits waiting for a poll wanders 0-1 ms |
 
 lean: SOF, and a central with no host (just on a charger) falls back to its own timer.
@@ -264,24 +263,24 @@ lean: SOF, and a central with no host (just on a charger) falls back to its own 
 | **SYNC every frame** | the central sends a short SYNC down at frame start, every tile stamps its start bit | resyncs every 1 ms. crystal drift over 1 ms at ~50 ppm is ~50 ns, way under a bit, so a missed sync is nothing |
 | sync once, free run after | | needs a drift story and gains nothing |
 
-lean: every frame. downstream is the other wire (the links are full duplex), so SYNC never fights upstream data. how SYNC travels down (bit relayed ~80 ns a hop, or store and forward, a few µs + up to a 4 µs tick a hop) only shifts each tile's clock by its own constant, and the guard time eats that.
+lean: every frame. downstream is the other wire (the links are full duplex), so SYNC never fights upstream data. how SYNC travels down (bit relayed ~80 ns a hop, or store and forward, a few $\mu$s + up to a 4 $\mu$s tick a hop) only shifts each tile's clock by its own constant, and the guard time eats that.
 
 #### the upstream windows
 
-64 B a tile at 9.375 M is 68 µs, plus a guard between windows. with a 4 µs guard:
+64 B a tile at 9.375 M is 68 $\mu$s, plus a guard between windows. with a 4 $\mu$s guard:
 
 | tiles | windows |
 | ---: | ---: |
-| 2 | ~144 µs |
-| 3 | ~216 µs |
-| 4 | ~288 µs |
-| 12 | ~864 µs, about the most that fits at 9.375 M. 18.75 M doubles it |
+| 2 | ~144 $\mu$s |
+| 3 | ~216 $\mu$s |
+| 4 | ~288 $\mu$s |
+| 12 | ~864 $\mu$s, about the most that fits at 9.375 M. 18.75 M doubles it |
 
-slot = place in the order, handed out off discovery (`HERE` already has every tile's hops). a tile scans (164 µs now) right before its own window so it sends the freshest data, rapid trigger keeps going locally in between.
+slot = place in the order, handed out off discovery (`HERE` already has every tile's hops). a tile scans (164 $\mu$s now) right before its own window so it sends the freshest data, rapid trigger keeps going locally in between.
 
 #### where the frame sits against the poll
 
-if the windows start right on SOF, everything's in by ~300 µs with 4 tiles and then the report just sits ~700 µs waiting on the next poll. starting them at SOF + an offset, so the last window ends just before the next SOF, puts key -> report at ~0.3-0.4 ms. the offset depends on *when* in the 1 ms the host takes the interrupt IN, which is a host thing and needs measuring (`SOF_TIMESTAMP` vs when the IN goes out), and might differ between OSes
+if the windows start right on SOF, everything's in by ~300 $\mu$s with 4 tiles and then the report just sits ~700 $\mu$s waiting on the next poll. starting them at SOF + an offset, so the last window ends just before the next SOF, puts key -> report at ~0.3-0.4 ms. the offset depends on *when* in the 1 ms the host takes the interrupt IN, which is a host thing and needs measuring (`SOF_TIMESTAMP` vs when the IN goes out), and might differ between OSes
 
 #### everything that isn't key data
 
@@ -290,7 +289,7 @@ if the windows start right on SOF, everything's in by ~300 µs with 4 tiles and 
 - the 9 B of 'something else' in each window as a slow side channel
 - a free part after the windows, core 1 store and forward like now
 
-lean: the free part. ~700 µs a frame of it with 4 tiles, and none of that stuff is time critical. downstream has the whole other wire anyway.
+lean: the free part. ~700 $\mu$s a frame of it with 4 tiles, and none of that stuff is time critical. downstream has the whole other wire anyway.
 
 #### what the upstream Tx does when
 
@@ -302,7 +301,7 @@ lean: the free part. ~700 µs a frame of it with 4 tiles, and none of that stuff
 
 one program can do relay or send (the [relaying](#relaying) plan already says that), and the free part is just 'send'. the hard bit is who flips modes at the window edges:
 
-- core 1 off its DWT tick (`exec` a jmp into the SM). the tick is 4 µs, so the guards can't be shorter than that
+- core 1 off its DWT tick (`exec` a jmp into the SM). the tick is 4 $\mu$s, so the guards can't be shorter than that
 - the SM times its own window, counting bytes, or an `irq` from the rx SM when it sees SYNC. tighter guards, more PIO
 
 #### merges
@@ -319,16 +318,16 @@ one program can do relay or send (the [relaying](#relaying) plan already says th
 
 ### core 1 loop
 
-The hwtest loop just does whatever is waiting. It drains every rx fifo, runs each frame's handler right there, and copies a frame ~10 times on the way (parser -> `pl` -> 3 waiting slots -> back out -> sender), with grid / remote / canvas on the same core too. a flooded 64 B frame came out at 10-20 µs against the 9.6 µs rx buffer, and thats the bottom 2 lagging in bad apple.
+The hwtest loop just does whatever is waiting. It drains every rx fifo, runs each frame's handler right there, and copies a frame ~10 times on the way (parser -> `pl` -> 3 waiting slots -> back out -> sender), with grid / remote / canvas on the same core too. a flooded 64 B frame came out at 10-20 $\mu$s against the 9.6 $\mu$s rx buffer, and thats the bottom 2 lagging in bad apple.
 
 so the real one is planned down to the cycle:
 
-- **rx through DMA rings.** one channel per edge (CH1-4, CH0 is the LED SPI), byte reads off the PIO RXF (the rx program leaves the byte in bits 7:0) into a 256 B ring aligned to its size. `TRANS_COUNT` mode `ENDLESS`, so it never stops and never needs chaining. core 1 reads `CH_WRITE_ADDR` for the head. 256 B is ~270 µs at full rate, so the rx buffer stops being the budget. 1 KB of RAM
-- **fixed tick off the DWT cycle counter.** every pass starts exactly `TICK` cycles after the last, and one that runs over counts as `late` (the plan broke). `TICK` starts at 600 (4 µs) and gets set from the measured steps
-- **every pass is the same 3 steps:** up to `K_RX` bytes parsed per edge, up to `K_TX` bytes into each tx fifo (joined to 8 deep, ~8.5 µs of runway), then exactly one job: route a frame, take a send from core 0, or a PONG
-- **zero copy.** rx parses straight into a 64 B slot and after that only the slot index moves. core 1 owns the rx slots, core 0 owns its tx slots, they go across on `heapless::spsc` queues and come back the same way. a slot going to several places keeps a bitmask of who still has it
-- **forwarded frames go out byte for byte**, CRC and all, so core 1 never works out a tx CRC. core 0 does the CRC on the frames it makes. `counter` is the sender's own seq now, not per link, so the per link `lost` count goes away and stress counts off the DATA seq
-- **core 1 only knows links.** bytes, CRC check, routing, PING -> PONG. grid, remote and canvas are plain core 0 code on `send` / `recv`, and most of the atomics between the cores go with it
+- rx through DMA rings. one channel per edge (CH1-4, CH0 is the LED SPI), byte reads off the PIO RXF (the rx program leaves the byte in bits 7:0) into a 256 B ring aligned to its size. `TRANS_COUNT` mode `ENDLESS`, so it never stops and never needs chaining. core 1 reads `CH_WRITE_ADDR` for the head. 256 B is ~270 $\mu$s at full rate, so the rx buffer stops being the budget. 1 KB of RAM
+- fixed tick off the DWT cycle counter. every pass starts exactly `TICK` cycles after the last, and one that runs over counts as `late` (the plan broke). `TICK` starts at 600 (4 $\mu$s) and gets set from the measured steps
+- every pass is the same 3 steps: up to `K_RX` bytes parsed per edge, up to `K_TX` bytes into each tx fifo (joined to 8 deep, ~8.5 $\mu$s of runway), then exactly one job: route a frame, take a send from core 0, or a PONG
+- zero copy. rx parses straight into a 64 B slot and after that only the slot index moves. core 1 owns the rx slots, core 0 owns its tx slots, they go across on `heapless::spsc` queues and come back the same way. a slot going to several places keeps a bitmask of who still has it
+- forwarded frames go out byte for byte, CRC and all, so core 1 never works out a tx CRC. core 0 does the CRC on the frames it makes. `counter` is the sender's own seq now, not per link, so the per link `lost` count goes away and stress counts off the DATA seq
+- core 1 only knows links. bytes, CRC check, routing, PING -> PONG. grid, remote and canvas are plain core 0 code on `send` / `recv`, and most of the atomics between the cores go with it
 
 #### Routing, a tree
 
@@ -339,13 +338,13 @@ so the real one is planned down to the cycle:
 - `COORD` only goes to core 0, every hop makes its own
 - no dupes, so no dedupe table either
 
-**Decision:** startup on first plug-in (discovery + tree) aims for 1000 ms.
+Decision: startup on first plug-in (discovery + tree) aims for 1000 ms.
 
-**DMA rx rings, a fixed tick, zero copy and tree routing. In the lib as `link_core.rs`.**
+DMA rx rings, a fixed tick, zero copy and tree routing. In the lib as `link_core.rs`.
 
 #### budget
 
-At 150 MHz all 8 streams at full rate is ~7.5 B/µs against 150 cycles/µs, so ~20 cycles per byte for *everything*. With `K_RX` 5 and `K_TX` ~~4~~ 5 a tick moves a bit more than the 3.7 B that arrive in 4 µs, so a burst gets caught up on.
+At 150 MHz all 8 streams at full rate is ~7.5 B/$\mu$s against 150 cycles/$\mu$s, so ~20 cycles per byte for *everything*. With `K_RX` 5 and `K_TX` ~~4~~ 5 a tick moves a bit more than the 3.7 B that arrive in 4 $\mu$s, so a burst gets caught up on.
 
 | step | estimate | measured |
 | --- | ---: | ---: |
@@ -357,13 +356,13 @@ At 150 MHz all 8 streams at full rate is ~7.5 B/µs against 150 cycles/µs, so ~
 
 The estimates were *way* off on rx. The first go was ~60 cycles a byte cuz the parser state lived in the `Edge` struct and every write into the slot made the compiler store all of it again, so now it sits in locals for the pass and goes back once at the end. Pulling `rx()` out into its own function to get it more registers made it worse (~+100 an idle pass, a call and a full register save per edge), so it stays inlined. What did it was giving payload bytes their own inner loop, only ring, tail, slot pointer, `n` and `crc` live, and it comes out unrolled 4 at ~8 instructions a byte. sync, kind and the crc bytes still go one at a time through the rest.
 
-So the real numbers say all 8 at full rate is ~~\~4 x 5 x 45 + 4 x 5 x 25 + a job, ~1600 cycles~~ more like 4 x 5 x 10 + 4 x 5 x 25 + per edge overhead + a job, ~1000 cycles, which still doesnt fit in 600. On a tree a tile only ever has 1 or 2 streams busy at once tho, and bad apple on 4 tiles came out 0 bad, 0 dropped, 0 unrouted, with ping at 54-62 µs (~~30~~, store and forward plus waiting on a tick at each end). Getting the full case in means cycles per byte down or `TICK` up, thats the deal
+So the real numbers say all 8 at full rate is ~~\~4 x 5 x 45 + 4 x 5 x 25 + a job, ~1600 cycles~~ more like 4 x 5 x 10 + 4 x 5 x 25 + per edge overhead + a job, ~1000 cycles, which still doesnt fit in 600. On a tree a tile only ever has 1 or 2 streams busy at once tho, and bad apple on 4 tiles came out 0 bad, 0 dropped, 0 unrouted, with ping at 54-62 $\mu$s (~~30~~, store and forward plus waiting on a tick at each end). Getting the full case in means cycles per byte down or `TICK` up, thats the deal
 
 #### Bad apple, measured
 
 23 s of video at 30 fps, every tile got its ~690 PIXELS with 0 bad. tile 2 (far corner) got 285 through 5 and 407 through 3, cuz every rescan builds a new tree and whichever `COORD` lands first wins, but they add up to the frames so nothing came in twice.
 
-#### still open
+#### what's left
 
 - ~~store and forward vs cut through on core 1~~ store and forward. the latency path is bit relay on the relay SM now, core 1 only carries the rest
 - ~~whether core 0's sends pick an edge themselves (HELLO, COORD) or always go through the router~~ both, `Out::Edge` for HELLO / PING / COORD / DATA and `Out::Route` for the rest
@@ -384,4 +383,5 @@ i want the highest one that is consistent/stable, which is a different question.
 
 I can probably test 18.75 later, 9.375 is enough/safe.
 
-**9.375 Mbaud, 16 cycles/bit.**
+**9.375 Mbaud, 16 cycles/bit**
+

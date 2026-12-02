@@ -1,4 +1,5 @@
 # TS3USB30E (USB mux) and TPD2E2U06 (ESD array) — implementation reference
+> Independent datasheet read. Not written against the existing schematic.
 
 Independent read of the datasheets only. No schematic/PCB file was opened while writing this. Figures are cited to the section/table of the datasheet as printed; anything not stated in the datasheet is marked **not specified**.
 
@@ -8,8 +9,6 @@ Sources used:
 - `TPD2E2U06-esd.pdf` — TI SLLSEG9C, Jun 2013, revised Dec 2019.
 - `app-notes/TI-esd-protection-usb.pdf` — **this file is mislabeled in the repo.** Its actual content is TI SLLA387A "Understanding Peak IOH and IOL Currents" (a gate-driver app note), not an ESD document. It was not used for anything below. The document the filename promises — TI SLVAF82B "ESD and Surge Protection for USB Interfaces" — was fetched from ti.com/lit/pdf/slvaf82 and saved to `Refrences/datasheets/app-notes/ti-esd-surge-protection-usb-interfaces-slvaf82.pdf` for this analysis. Recommend the maintainer re-fetch/rename the original file.
 - `USB-TypeC-spec.pdf` — USB Type-C Cable and Connector Specification, Release 2.0, Aug 2019 — used only for VBUS timing parameters (Table 4-29) to characterize how long/deep a PD-rail power dip can be.
-
----
 
 ## TS3USB30E — 1:2 USB 2.0 mux/demux (ordered as TS3USB30ERSWR, UQFN-10, 1.8 mm × 1.4 mm)
 
@@ -169,8 +168,6 @@ All from §8.4.1/§8.4.2, TI's own text, condensed:
 - Whether the actual VBUS-present detector circuit in this project is push-pull or open-drain, and what rail its output stage is referenced to, is **not knowable from these two datasheets** — that's a schematic-level fact this document deliberately wasn't shown.
 - RP2350B's own USB D+/D− pin absolute-max voltage was not verified against the mux's downstream output here (out of scope for this document — RP2350B's own page in `docs/schematic-design/mcu.md` is presumably the place for that). For context only: the RP2350 datasheet's general GPIO absolute max is IOVDD+0.5 V for standard pins or up to 5.5 V for "FT" 5V-tolerant pins with IOVDD present (Table 1433/1434, RP2350 datasheet) — whether the USB DP/DM pins specifically fall in the FT class wasn't checked here.
 
----
-
 ## TPD2E2U06 — dual-channel ESD protection diode array
 
 ### Part identity
@@ -268,8 +265,6 @@ Net effect for this board: TPD2E2U06 sits physically between the USB-C receptacl
 - Exact channel-to-D+-vs-D− assignment doesn't matter electrically (device is symmetric) but wasn't specified by the task, so it's a free choice at layout time.
 - Whether DRL or DCK package is the intended orderable variant for this project isn't stated in the task — DRL recommended above on datasheet-stated layout merits, but this is a judgment call, not a hard requirement.
 - Real-world downstream survivability of the 12.4 V (IPP=5A) clamp voltage against the RP2350B's D+/D− absolute max was not verified — out of scope here.
-
----
 
 ## Is the external ESD array needed?
 

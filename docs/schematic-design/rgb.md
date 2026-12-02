@@ -66,7 +66,7 @@ So the old number was neither the safe ceiling nor the true worst case. Rail siz
 LED1-LED30, daisy-chained SDO->SDI / CKO->CKI, all on **+5VP**, each with a local 100nF (C46-C75). Chain head is fed from U8 through R63/R64 33Ω.
 
 ### Notes / gotchas
-- **!firmware-note!** Colour order is contradicted within the datasheet. p.7 says RBG, p.8 says GRB, same revision. The frame table's concrete field order (red, blue, green) is the more trustworthy of the two, but **this needs verifying against a physical LED before firmware ships.** Cheap to check, annoying to debug later.
+- **!firmware-note!** ~~**Colour order is contradicted within the datasheet.** p.7 says RBG, p.8 says GRB, same revision. The frame table's concrete field order (red, blue, green) is the more trustworthy of the two, but **this needs verifying against a physical LED before firmware ships.** Cheap to check, annoying to debug later.~~ **It's BGR**, verified on the board and staged that way in the [firmware](https://github.com/Cloveian/Voided-Oblivion-fw) (`src/leds.rs`, brightness byte then b, g, r). None of the three datasheet readings was right: p.7 RBG, p.8 GRB, frame table RBG. See the [firmware log](../firmware/log.md).
 - The datasheet's own abs-max VDD row is a self-referential copy-paste artifact and can't be read as a real rating. Treat 5.3V as the ceiling from the operating table.
 - Series resistors belong **once, between the controller and LED1**: the datasheet's application circuit doesn't repeat them at each inter-chip junction. As-built matches.
 
@@ -140,12 +140,12 @@ the shifter belongs on the same gated rail as the LEDs, so the whole RGB domain 
 gate 1 kills more than i expected:
 - direct drive, no shifter: 3.366V max vs 3.4V min. **fail.**
 - **74LVC1G125** (the cheapest, best-stocked buffer on LCSC by miles, 89k in stock at \$0.045): at VCC 4.5-5.5V its VIH is **0.7 x VCC = 3.5V**, so a 3.3V input doesn't drive it either. **fail.**
-    - this one genuinely surprised me. i had "LVC = the cheap modern jellybean" in my head and would have grabbed it.
-    - LVC is TTL-ish at 3.3V VCC, but at 5V VCC it goes back to CMOS thresholds. **AHCT/HCT are the families with a flat 2.0V VIH at 5V, LVC is not.**
+ - this one genuinely surprised me. i had "LVC = the cheap modern jellybean" in my head and would have grabbed it.
+ - LVC is TTL-ish at 3.3V VCC, but at 5V VCC it goes back to CMOS thresholds. **AHCT/HCT are the families with a flat 2.0V VIH at 5V, LVC is not.**
 
 ### Brainstorm (survivors)
 - **A: 74AHCT125**, quad buffer, single 5V supply. the LED-community default. VIH 2.0V flat at 4.5-5.5V VCC.
-    - SO-14/TSSOP-14, 2 of the 4 gates wasted, and the datasheet says unused inputs must be tied, so they cost me copper too. **no Ioff.**
+ - SO-14/TSSOP-14, 2 of the 4 gates wasted, and the datasheet says unused inputs must be tied, so they cost me copper too. **no Ioff.**
 - **B: 74AHCT1G125 x2**, single-gate version of the same thing in SOT-23-5 / SC-70-5. same VIH, much smaller, but 2 packages + 2 sets of decoupling. **no Ioff.**
 - **C: SN74LVC2T45**, dual-bit *dual-supply* translator, VSSOP-8. VCCA=3V3, VCCB=gated-5V, DIR tied for A->B. VIH is referenced to VCCA (2.0V at 3-3.6V), and it's explicitly specified with **Ioff / partial-power-down**: when VCCB is 0 it disables the I/O instead of clamping. exactly 2 channels, no waste.
 - **D: BSS138 x2 discrete** (the classic FET shifter, 2 FETs + 4 resistors). cheap as dirt and stocked in the hundreds of thousands. but the rising edge is an RC through the pull-up, so edges are asymmetric and slow. on a *clocked* bus that's clock/data skew, which is the thing you least want.

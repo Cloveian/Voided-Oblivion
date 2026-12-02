@@ -45,22 +45,24 @@ markdown_extensions:
   - md_in_html
   - tables
   - footnotes
-  # GitHub-compatible slugs. Every cross-link in these docs was written
-  # against GitHub/Obsidian anchors (where "## Clean buck - TPS54302 (U5)"
-  # becomes #clean-buck---tps54302-u5). Default Python-Markdown slugify
-  # collapses that to a single dash and breaks ~40 links. Don't remove this.
+  # with math on, a literal price needs \$ or it pairs with the next one
+  - pymdownx.arithmatex:
+      generic: true
+  # github slugs keep the double dash; python-markdown's collapse it and break ~40 links
   - toc:
       permalink: true
       toc_depth: 4
       slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
 
-# NOTE: pymdownx.arithmatex is deliberately NOT enabled.
-# The sourcing/BOM pages are full of dollar prices ($0.59, $39.70) and math
-# mode would swallow them into garbage equations. There is no real math in
-# these docs - the only LaTeX was a handful of $^{2}$ superscripts.
+extra_javascript:
+  - javascripts/mathjax/tex-mml-chtml.js
 
 extra_css:
   - stylesheets/extra.css
+
+validation:
+  anchors: warn
+  unrecognized_links: warn
 
 plugins:
   - search
@@ -107,6 +109,8 @@ nav:
       - Truth table: firmware/truth-table.md
       - Naming: firmware/naming.md
       - Platform: firmware/platform.md
+      - Main topology: firmware/main-topology.md
+      - Inter-tile comms: firmware/intertile-comms.md
       - RGB streaming: firmware/rgb-streaming.md
       - Updates: firmware/updates.md
       - Firmware log: firmware/log.md

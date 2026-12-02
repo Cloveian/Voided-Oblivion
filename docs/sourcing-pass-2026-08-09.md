@@ -1,5 +1,7 @@
 # Sourcing Pass — 2026-08-09
 
+> **Not written by me.** An agent ran this pass and wrote it up. It records what the pass found, not what i decided. Anything i acted on is written up in [chips](chips.md) with my own reasoning.
+
 **Scope:** LCSC part-number backfill onto `Voided-Oblivion.kicad_sch`, `power.kicad_sch`, `keys.kicad_sch`.
 **Result:** **311 of 373** placed components now carry `LCSC` + `MPN` + `Manufacturer` symbol properties (48 unique LCSC lines: 14 Basic, 4 Preferred, 30 plain-Extended → ~\$90 in one-time setup fees). All 48 verified against the JLCPCB catalogue snapshot dated 2026-08-07. Every assigned part has ≥3× the stock needed for a 4-board run — no stock risk remains anywhere in the BOM.
 

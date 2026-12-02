@@ -1,11 +1,11 @@
 # PCB layout review — 2026-08-16
 
+> **Not written by me.** An agent ran this pass and wrote it up. It records what the pass found, not what i decided. Anything i acted on is written up in [schematic-design](../schematic-design/index.md) with my own reasoning.
+
 **Project:** Voided-Oblivion (KiCad 10, 3 hierarchical sheets, 4-layer PCB)
 **Scope:** full-board layout review of the work-in-progress PCB, per request, while you're away. Read-only — **nothing in the design files was modified.** Fresh analyzer runs live in `analysis/2026-08-16_1508/` (schematic) and `analysis/2026-08-16_1510/` (PCB + cross + EMC + thermal + SPICE); fresh native DRC/ERC JSON in the session scratchpad (regenerate with `kicad-cli pcb drc --severity-all`).
 
 **Analyzers run:** `analyze_schematic.py`, `analyze_pcb.py --full --proximity`, `cross_analysis.py`, `analyze_emc.py`, `analyze_thermal.py --ambient 40`, `simulate_subcircuits.py` (ngspice), `kicad-cli pcb drc` (honours `.kicad_dru`), `kicad-cli sch erc`, `diff_analysis.py` vs the 2026-08-08 run. Not run: gerber analysis (no fab outputs exist), lifecycle audit (see Review Limits).
-
----
 
 ## Verdict
 
@@ -14,8 +14,6 @@
 **Not fab-ready yet**, for five concrete reasons, all fixable in one sitting (see Blockers). The headline: **a copied LED-chain via pattern left ~6 stray vias carrying LED20/21/22 nets sitting on LED2/LED12's pads — 4 hard shorts**, plus one BOM landmine (R30's MPN is still the old 44.2 kΩ part while its value is the re-derived 35.7 kΩ).
 
 Fresh DRC: **40 errors, 1017 warnings, 189 unconnected items** (unconnecteds are expected — LED chain + zone-fill-dependent pads).
-
----
 
 ## Blockers — fix before anything else
 
@@ -40,8 +38,6 @@ Fresh DRC: **40 errors, 1017 warnings, 189 unconnected items** (unconnecteds are
 ### B5. `PD_TRUNK*` and `CORNER_VOID_*` rule areas still don't exist
 *Raw-file verified* — only `MCU`, `USB1 pins`, `USB2 pins` are drawn. So two custom rules are **silently inert**, as the layout checklist warned: the 1.8 mm 5 A-trunk width rule and the USB-corner-void keepout. The power section is now placed, so `PD_TRUNK*` can finally be drawn (Q2's drain node → the per-side FET commons). Draw them, refill, re-run DRC — expect new, *real* violations to surface.
 
----
-
 ## Should-fix (warning tier, in rough priority order)
 
 1. **AM0 vs LED18 vias, 0.45 mm vs the 0.5 mm sensor rule** (2 DRC errors). The most-sensitive net on the board is 50 µm inside its own guard rule because of LED chain vias at (51.1–52.6, 72.19). Nudge the vias, not AM0 — AM0/AM1 themselves are exemplary (F.Cu only, zero vias, 46/29 mm direct runs).
@@ -55,8 +51,6 @@ Fresh DRC: **40 errors, 1017 warnings, 189 unconnected items** (unconnecteds are
 9. **PD1/PD2 exposed pads have 0 thermal vias** (grounded correctly, dissipation is tiny — add 2–4 if convenient, or accept).
 10. **Silk:** 199 overlaps + 50 edge-clearance warnings — cosmetic pass before fab, standard.
 
----
-
 ## Verified good (worth knowing so you don't re-check)
 
 - **Placement is 100 %**: 0 of 428 footprints outside the outline; board outline is valid (July's `invalid_outline` error is gone).
@@ -68,8 +62,6 @@ Fresh DRC: **40 errors, 1017 warnings, 189 unconnected items** (unconnecteds are
 - **Old "known contradictions" now closed on the board:** R30/R31/R22 = 35.7k/10k/5.1k ✓ · U10 = TLV431B ✓ · 22 µF & PD+ 10 µF caps all 1206 ✓ · SS54 → LM74700+NCE4009S applied ✓ · L2/L3 footprints filled ✓ · mux channel 15 tied to GND (R65/R66 0Ω) ✓ · mux ~E grounded ✓ · U16 EN fixed: `SM+ EN` on GPIO33 with R95 4.7 k pull-down, `SM+ FLT` on GPIO37 ✓ · R38 is a proper GND pull-down ✓ · all 37 test points on B.Cu ✓ · U1/U7/PD1/PD2 EPs grounded ✓ · Q1/Q2 orientations match the handoff architecture ✓.
 - **SPICE:** 37/39 subcircuits pass (ngspice). The single warn (C37 "decoupling" impedance) is the comparator input RC being scored as a decoupler — not applicable.
 - **Thermal:** nothing above 45 °C at 40 °C ambient in the model (only U6 carried enough data to assess — low-coverage result, not a clean bill; the docs' own TLV767/AO4407A hand calcs remain the better evidence).
-
----
 
 ## Previous review delta (vs 2026-08-08 run + schematic-review F1–F14)
 

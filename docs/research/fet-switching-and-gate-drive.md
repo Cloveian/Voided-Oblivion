@@ -15,8 +15,6 @@ Datasheets fetched for this task (missing at start, now saved lowercase-hyphenat
 - `Refrences/datasheets/bzv55b5v1-zener.pdf` — BZV55B series, LGE, LCSC C545327 (BZV55B5V1, only listing)
 - `Refrences/datasheets/ss54-schottky-actual-mdd.pdf` — SS52…SS5200, MDD Microdiode Semiconductor, LCSC C22452 (basic part)
 
----
-
 ## Part identity (every FET, BJT, zener, diode)
 
 | Ref | Part | Package | Manufacturer / datasheet used | Role |
@@ -31,8 +29,6 @@ Datasheets fetched for this task (missing at start, now saved lowercase-hyphenat
 | D_bf1, D_bf2 | SS54 | SMA (DO-214AC) | MDD (`ss54-schottky-actual-mdd.pdf`) | Back-to-back backfeed blocking between two live USB-C ports on the HV rail |
 
 Both AO3401A datasheets describe the same MPN in SOT-23, both list VDS = −30 V, VGS = ±12 V absolute max — the disagreement is in the guaranteed *guardband* numbers (see Absolute Maximums and Key Electrical Characteristics below), not the headline ratings.
-
----
 
 ## Absolute maximum ratings that constrain this design
 
@@ -52,8 +48,6 @@ All values TA = 25 °C unless noted. AOS = official Alpha & Omega sheet; CLONE =
 Sources: `AO3401A-pfet.pdf` p.1 Abs Max table; `AO3401A-pfet-lcsc.pdf` p.1; `AO4407A-pfet.pdf` p.1; `MMBT2222A-npn.pdf` p.1; `bc857-pnp.pdf` p.1; `bc847-npn.pdf` p.1; `bzx84c10-zener.pdf` p.1; `bzv55b5v1-zener.pdf` p.1; `ss54-schottky-actual-mdd.pdf` p.1.
 
 **The line that matters most for this design**: AO3401A's Vgs abs max is ±12 V while the source of Q_SW1 and Q_SW3…6 sits on VBUS/HV, which the project spec puts at 5–20 V. An **ungated gate pulled to GND at VBUS = 20 V produces Vgs = −20 V, which exceeds ±12 V and is outside the manufacturer's rated envelope** on both AO3401A sheets. AO4407A is rated to ±25 V and has 5 V of headroom at the same 20 V condition without a clamp — a materially different risk profile from AO3401A for the same "gate referenced to a floating 5–20 V source" architecture. This is why a zener clamp is mandatory on every AO3401A position and only a margin-improving nicety on the AO4407A position.
-
----
 
 ## Key electrical characteristics
 
@@ -122,8 +116,6 @@ Sources: `AO3401A-pfet.pdf` p.1 Abs Max table; `AO3401A-pfet-lcsc.pdf` p.1; `AO4
 - TJ −55 to +125°C (SS52–56 group); TSTG −55 to +150°C
 - **trr: not specified.** No reverse-recovery row exists in this datasheet — consistent with Schottky majority-carrier behavior, but not a number I can cite.
 
----
-
 ## Design equations (gate networks, soft-start, base drive, clamping, sensing)
 
 ### Topology used throughout
@@ -157,8 +149,6 @@ Pick Vz comfortably under |Vgs max| with margin for the zener's own tolerance ba
 
 ### Current sense
 No current-sense amplifier IC was among the candidate parts for this task, so only the resistor-and-scaling half of this can be specified from the datasheets read here (see Open Questions). General scaling: V_ADC = I_load · R_sense · Gain, with Gain supplied by an external current-sense amplifier (high-side, since the sense point sits on the switched HV rail at up to 20 V and the tiles share a common GND — a low-side per-edge shunt isn't architecturally available without splitting GND per edge, which the project's stated common-GND rail rules out).
-
----
 
 ## Worked values, per switch position (1, 2, and 3–6)
 
@@ -223,8 +213,6 @@ No current-sense amplifier IC was among the candidate parts for this task, so on
 - **Power: P = I²R = 4² × 0.025 = 0.4 W.** This is nowhere close to a 0402-viable dissipation (0402 typ. 1/16W=62.5mW; even 0805 at 1/8W=125mW and 1206 at 1/4W=250mW fall short). **Requires a purpose-built current-sense part in 1206 or 2512 rated ≥0.5W (ideally 1W for margin)** — flagged explicitly per the instruction to call out where 0402 (or even larger standard sizes) is wrong.
 - ADC scaling: with a 3.3V ADC and 3.0V target full-scale (0.3V margin), Gain = 3.0V/100mV = **30×**, required from an external high-side current-sense amplifier not covered by any datasheet read for this task (see Open Questions).
 
----
-
 ## Recommended implementation (per switch position)
 
 **Switch 1**: AO3401A + R_pd(Gate–GND)=100kΩ 0402 + BZX84C10 (Gate–Source, cathode to Source) + Q1=BC857 (E–Source, C–Gate) + R3(PNP base pull-up to Source)=100kΩ + Q2=BC847 (E–GND, C–Q1 base) + Rb=18kΩ + Rbe=10kΩ from GPIO.
@@ -234,8 +222,6 @@ No current-sense amplifier IC was among the candidate parts for this task, so on
 **Switches 3–6** (×4 identical): AO3401A + R_pu(Gate–Source)=39kΩ 0402 + BZX84C10 clamp (mandatory) + Q2=BC847/MMBT2222A (E–GND, C→R_soft→Gate) + R_soft=470kΩ + C_soft=1nF Gate–Source + Rb=18kΩ + Rbe=10kΩ + R_sense=25mΩ (1206/2512, ≥0.5W) on the switched HV output feeding an external high-side current-sense amplifier (not specified here) into the RP2350B ADC.
 
 **Backfeed blocking**: two SS54 (MDD, LCSC C22452 basic part or equivalent) back-to-back on the HV rail between ports — see Thermal Analysis below for why this position needs a specific check against the 4-5A ceiling, and Gotchas for the manufacturer-dependent leakage concern.
-
----
 
 ## Thermal analysis
 
@@ -262,8 +248,6 @@ Using the datasheet's own thermal resistance (RJA = 60°C/W, 2"×2" copper pad r
 
 **This is the second load-bearing thermal finding**: if the backfeed-blocking position sees anywhere near the full 4-5A ceiling continuously (plausible, since the brief notes a Schottky drop is only acceptable on the HV rail, implying this sits in the HV current path, not the low-current 5V bootstrap path), a single SMA SS54 per leg is under-provisioned by the datasheet's own numbers. Mitigations worth checking against the schematic: parallel diodes, a larger package (SMB/SMC — both listed as available LCSC alternatives for "SS54"), generous copper pour beyond the 2"×2" reference, or confirmation that this position's actual duty cycle/current is much lower than the full ceiling.
 
----
-
 ## Layout notes
 
 - **Zener polarity**: BZX84C10 cathode must land on the Source net (the floating 5–20V rail), anode on the Gate net, so the diode's reverse-breakdown direction is the one that limits how far below Source the Gate can be pulled. Reversed polarity would clamp the wrong direction and provide no protection during turn-on.
@@ -271,8 +255,6 @@ Using the datasheet's own thermal resistance (RJA = 60°C/W, 2"×2" copper pad r
 - **SS54 in SMA needs real copper**, not just its footprint pad — the RJA=60°C/W figure is only valid at the datasheet's reference 2"×2" copper pad condition (`ss54-schottky-actual-mdd.pdf` p.1, Note 2); anything smaller makes the thermal finding above worse.
 - Keep the Gate–Source zener and the gate resistor(s) physically close to the FET gate pin — this is standard high-dV/dt gate-node practice, not a number from any specific datasheet read here.
 - The base-emitter bleed resistors (Rbe) and base resistors (Rb) are small-signal, low-power — 0402 is fine.
-
----
 
 ## Gotchas and failure modes
 
@@ -284,8 +266,6 @@ Using the datasheet's own thermal resistance (RJA = 60°C/W, 2"×2" copper pad r
 6. **SS54 in SMA is thermally under-provisioned for continuous 4-5A duty** by the datasheet's own numbers (≈2.4A continuous ceiling on reference copper vs. a stated 4-5A design ceiling) — see Thermal Analysis.
 7. **SS54 reverse leakage is manufacturer-dependent and non-trivial here**: MDD's sheet specifies up to 1.0 mA at 25°C and **50 mA at 100°C** at rated blocking voltage. With two SS54s back-to-back between two live ports, this leakage forms a real (if partial) coupling path between two independently-negotiated USB-C supplies — 50mA at elevated temperature is not "essentially zero," and different manufacturers' SS54 die (which is exactly what LCSC basic-part sourcing may substitute) can spec meaningfully lower or higher leakage than this. Worth an explicit manufacturer pin if this leakage budget matters to the negotiation logic.
 8. **VBE(sat) at the actual operating currents (~100–500 µA) isn't characterized on any of the three candidate NPN sheets** — all base-resistor sizing above uses the standard 0.7V silicon approximation, not a cited datasheet number, because none of MMBT2222A/BC847/BC857 test that low.
-
----
 
 ## Open questions / not determinable from the datasheet
 

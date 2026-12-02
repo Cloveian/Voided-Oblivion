@@ -8,8 +8,6 @@
 - The two app notes `TI-adc-input-driving.pdf` and `TI-mux-analog-selection.pdf` supplied for this task turned out, on inspection, to be misfiled/misnamed: their actual content is TI *Analog Design Journal* issues on shunt-based motor phase-current sensing, RF ADC noise figure, instrumentation amplifiers, and battery-charger power paths. **Neither contains any content about multiplexers, mux settling time, or driving an ADC through a mux.** They contributed nothing to this analysis and are not cited further below.
 - Hall sensor datasheets (`GH39FKSW-hall-sensor.pdf`, `SS49E-hall-honeywell.pdf`) were checked for source-impedance data needed for the RC calculation; neither specifies an output impedance (see Open Questions).
 
----
-
 ## Part identity
 
 - Target part per project title: **CD74HC4067SM** (TI, SSOP-24, "SM" suffix = SSOP package option).
@@ -17,8 +15,6 @@
 - TI datasheet covers two logic families on the same die family: **HC** (2 V–6 V, CMOS input levels) and **HCT** (4.5 V–5.5 V, TTL-compatible input levels). The project's 3.3 V rail only makes sense with the **HC** variant — HCT's recommended VCC floor (4.5 V) excludes 3.3 V operation entirely (TI, Section 7, Recommended Operating Conditions, p.6). All figures below are for **CD74HC4067**, not CD74HCT4067.
 - Function: single-pole 16-throw bidirectional analog switch, digitally addressed by 4 select lines (S0–S3) plus an active-low enable (E). TI truth table: E=1 → no channel selected (all off); E=0 → S3:S0 binary selects channel 0–15 (TI, Table 4-1, Section 4.1, p.5). Nexperia's pin table explicitly calls E "active LOW" (Nexperia, Table 2, p.5/26).
 - Nexperia's equivalent part (74HC4067) is **not** electrically identical to TI's CD74HC4067 despite the shared JEDEC-style part number and pinout — see RON comparison below. Do not substitute one for the other assuming matched RON/timing without re-checking.
-
----
 
 ## Absolute maximum ratings that constrain this design
 
@@ -37,8 +33,6 @@
 **Nexperia (Table 4, Limiting Values, p.7/26)** shows a wider absolute-max VCC (−0.5 V to **+11.0 V**), ISW ±25 mA, ICC ±50 mA, Ptot 500 mW, per-switch power 100 mW — these are the *Nexperia die's* limits, not TI's. **Design to the TI 7 V absolute maximum**, since the target part is CD74HC4067. The project's 3.3 V rail sits nowhere near this ceiling, but it matters for ESD/surge event sizing on the common pin if it's ever exposed to a fault above VCC — clamp diodes exist (TI notes "inputs include clamp diodes… enables use of current limiting resistors to interface inputs to voltages in excess of VCC," Nexperia general description, p.1) but IIK is capped at 20 mA, so any external overvoltage clamp path needs a series resistor sized to that limit.
 
 **Recommended operating conditions (TI, Section 7, p.6):** VCC (HC) 2 V–6 V; analog switch I/O voltage VIS = GND to VCC; TA −55 °C to +125 °C. **3.3 V sits comfortably inside the recommended HC operating range** — this is a real, not marginal, operating point per the recommended-conditions table, even though (see below) it is not one of the *characterized test points*.
-
----
 
 ## Key electrical characteristics (state clearly what is guaranteed at 3.3 V)
 
@@ -133,8 +127,6 @@ Active LOW (TI Table 4-1, p.5; Nexperia Table 2, p.5/26: "enable input (active L
 ### Analog signal range vs. supply
 TI (Section 7, Recommended Operating Conditions, p.6): VIS (analog switch I/O voltage) = GND to VCC. Nexperia (Table 5, p.7/26): VSW = GND to VCC. **Full rail-to-rail switch — no headroom loss at either end**, which matches a ratiometric 3.3 V Hall sensor whose output already swings within 0–VCC.
 
----
-
 ## Design equations
 
 **RC settling (single-pole approximation):** for a step applied through a resistance R into a capacitance C, the output after n time constants is within a fraction ε of final value where ε = e^(−n), i.e. n = −ln(ε) = ln(1/ε).
@@ -151,8 +143,6 @@ t_channel = t_prop (mux address→output propagation) + n·τ (RC settling) + t_
 
 **Dynamic switching current (order-of-magnitude, standard HC power formula, both datasheets cite the same form):**
 I_dynamic ≈ CPD × VCC × f_switch (from PD = CPD·VCC²·f, TI Section 11 note; Nexperia Section 11 note [5], same formula)
-
----
 
 ## Settling time and scan budget (the headline calculation)
 
@@ -192,8 +182,6 @@ f_max = 1 / 69 µs ≈ **14.5 kHz** theoretical max scan rate (ignoring firmware
 
 **Verdict: comfortable, not tight.** Even under a doubly-pessimistic scenario — RON at 3.3 V twice the derived 400 Ω estimate, a nontrivial Hall sensor R_source (e.g. a few hundred ohms to ~1 kΩ), and generous firmware overhead per channel — the total per-channel time would still be dominated by the RP2350's own fixed 2 µs ADC conversion window (about 85–90% of the per-channel budget in every scenario examined), and 30 × ~3–4 µs is still only 90–120 µs, leaving a >8× margin against the 1 ms requirement. **The mux's RON/settling behavior is not the scan-rate bottleneck; the RP2350's own 500 kS/s SAR ADC throughput is**, and even that leaves over an order of magnitude of headroom at 1000 Hz.
 
----
-
 ## Worked values for this application
 
 ### RON at 3.3 V: ideal → derived design value
@@ -219,8 +207,6 @@ Using TI's CPD = 93 pF (Section 11, p.9 — ambiguous whether per-switch or per-
 - With **two muxes switching simultaneously** (shared S0–S3), the combined transient draw on the local 3V3 rail roughly doubles to **~266 µA average**, with instantaneous peaks higher than the average for the few-nanosecond switching edges.
 - This is small compared to typical LDO/regulator drive capability but is a genuine simultaneous, correlated event (see Gotchas) — addressed with local decoupling, not by redesigning the mux interface.
 
----
-
 ## Recommended implementation (pin by pin)
 
 Based on datasheet function only (TI, Section 4, Pin Configuration and Functions, p.4; Table 4-1, p.5):
@@ -232,16 +218,12 @@ Based on datasheet function only (TI, Section 4, Pin Configuration and Functions
 - **S0–S3 (pins 10, 11, 14, 13):** drive from shared RP2350 GPIOs, routed to **both** muxes with matched trace length/topology, since "shared select lines" means both decoders must see the same transitions at effectively the same time (see Gotchas for the supply-transient implication). Standard CMOS push-pull drive from the RP2350 clears the (interpolated) 3.3 V thresholds with large margin.
 - **E (pin 15), active LOW:** never leave floating (CMOS input). Either tie directly to GND for "always enabled" simplicity, or drive from an MCU GPIO if a hardware "all channels off" state is wanted during power-up/hotplug sequencing — the datasheet supports either, this is a system-level choice outside the mux datasheet's scope.
 
----
-
 ## Decoupling and passives
 
 - **Local bypass:** place a 100 nF (0402, X7R) capacitor directly at each mux's VCC pin (24) to GND (12), shortest loop area, one per mux (two total per tile, since select lines are shared but VCC/GND are still per-device pins).
 - Given the switching-time figures (tens of ns) and the −3 dB bandwidth (89 MHz HC / 89 MHz HCT at VCC = 4.5 V, TI Section 13, p.11), a smaller high-frequency companion cap (e.g., 10 nF or 1 nF, 0402) alongside the 100 nF is reasonable practice for a chip with ns-scale internal switching edges, though the datasheets do not specify a required decoupling value — this is general HC-family practice, not a cited spec.
 - The **dynamic current from simultaneous mux switching (~266 µA average combined, worked above) is small** relative to typical local decoupling capability; a 100 nF cap supplies far more instantaneous charge than needed for a single switching edge at these currents. No unusual decoupling burden is created by the shared-select architecture — it is a real, correlated event, but not a large one in absolute terms.
 - **Series resistance/capacitance at the common pin:** see "Worked values" — both are affordable in the timing budget given the 14.5× margin; a small series R helps ESD/glitch robustness at negligible timing cost, and a small filter cap helps EMI at negligible timing cost. Neither is required by the datasheets; both are optional given the margin.
-
----
 
 ## Layout notes
 
@@ -250,8 +232,6 @@ Based on datasheet function only (TI, Section 4, Pin Configuration and Functions
 - Solid ground plane under and around both muxes; no split plane beneath the analog signal path.
 - Place the 100 nF decoupling cap for each mux as close to its VCC/GND pins as the SSOP-24 footprint allows.
 - Two spare channels per mux (30 keys into 32 channels) — if left unpopulated, keep their PCB pads/traces short so they don't become unintentional antennas coupling into the −50/−75 dB-isolated bus.
-
----
 
 ## Gotchas and failure modes
 
@@ -263,8 +243,6 @@ Based on datasheet function only (TI, Section 4, Pin Configuration and Functions
 6. **TI and Nexperia parts are not interchangeable for RON/timing purposes** despite matching part numbers and pinout — TI's RON(rail) typ at 4.5 V is 70 Ω vs. Nexperia's 90 Ω at the same conditions (TI Section 8 vs. Nexperia Table 6). If the BOM or a substitute-parts flow ever swaps in the Nexperia die expecting identical electrical behavior to the TI part this analysis was built around, that assumption is wrong.
 7. **Charge injection is entirely unspecified** by both datasheets — cannot be bounded or ruled out from the documents on hand.
 8. **Leakage-into-high-impedance-source error is real but not fully quantifiable** here because the Hall sensor's output impedance is not published (see Open Questions) — the mux side of the equation (≤1 µA per channel at extended temp, Nexperia) is known, but the resulting voltage error at the ADC depends on an unspecified sensor parameter.
-
----
 
 ## Open questions / not determinable from the datasheet
 

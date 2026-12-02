@@ -1,5 +1,4 @@
 # Truth table
-
 electrical states
 Also see [pin map](pin-map.md).
 
@@ -29,15 +28,15 @@ Also see [pin map](pin-map.md).
 
 ### SPI
 
-| Bus  | SCK | TX  | Device                           | Notes                    |
-| ---- | :-: | :-: | -------------------------------- | ------------------------ |
+| Bus  | SCK | TX  | Device                           | Notes               |
+| ---- | :-: | :-: | -------------------------------- | ------------------- |
 | SPI0 | 34  | 35  | 30x SK9822-EC20, via SN74LVC2T45 | Mode 0, **$\leq$15 MHz** |
 
 ### QSPI
 
 | Signal       | GPIO | Notes                                                                                                |
 | ------------ | :--: | ---------------------------------------------------------------------------------------------------- |
-| `FLASH CS1n` |  19  | ~~default is low~~ needs R`findnumberfuturemeitoolazyrightnow` populated pulling it high to function |
+| `FLASH CS1n` |  19  | ~~default is low~~ needs **R13** pulling it high to function: fitted ([updates](updates.md)) |
 
 
 ## Input
@@ -130,6 +129,5 @@ Row-Col numbers are local for default orientation (portrait, USB port up) (left 
 |  **27**   |  0  |   11    |  5  |  2  |  1  |  1  |  0  |  1  |  **12**   |
 |  **28**   |  1  |    2    |  5  |  3  |  0  |  1  |  0  |  0  |  **23**   |
 |  **29**   |  1  |   14    |  5  |  4  |  0  |  1  |  1  |  1  |  **24**   |
-
 
 Back to [firmware index](index.md) · [pin map](pin-map.md)

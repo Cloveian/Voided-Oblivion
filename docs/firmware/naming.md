@@ -4,28 +4,29 @@ Firmware naming conventions
 
 ## Vocab
 - Central
-    What i have been calling the 'master' tile before now
+	What i have been calling the 'master' tile before now
 - Peripheral
-    The non-Central tiles
+	The non-Central tiles
 - Submodule
-    Extra add on boards that come later (ex. rotary encoder, screen, etc.)
+	Extra add on boards that come later (ex. rotary encoder, screen, etc.)
 - Discovery
-    new central tile (first 'boot')
+	new central tile (first 'boot')
 - Rediscovery
-    same central tile, plugging tiles (active 'boot')
+	same central tile, plugging tiles (active 'boot')
+
 
 ## Names
 
-There are 3 types of 'names'
+There are 3 types of 'names' 
 - Local
-    never changes, defined by hardware designs
+	never changes, defined by hardware designs
 - Regional
-    things that only the local tile uses but has to be told
+	things that only the local tile uses but has to be told 
 - Global
-    mapped on top of local based on location and orientation of the tiles.
+	mapped on top of local based on location and orientation of the tiles.
 
 ### Local
-local mappings in [Key-LED-Mux mapping](truth-table.md#key-led-mux-table)
+local mappings in [Key-LED-Mux mapping](truth-table.md#Key-LED-Mux%20table)
 
 | Name              |       Range       | Fixed by                                                | Used for                 |
 | ----------------- | :---------------: | ------------------------------------------------------- | ------------------------ |
@@ -47,6 +48,7 @@ I was a little un-smart when naming the edge/corner nets and didn't think much a
 | **Side**         | Top / Right / Bottom / Left | Edge + (Orientation + Flipped)                                | PD sectors, links               |
 | **Submodule ID** |             0-3             | Corner + (Orientation + Flipped) (tack onto end of Tile Slot) | submodule position              |
 
+
 ### Global
 
 | Name                |                          Range                           | Set by                                                       | Used for                       | Change on rediscovery                  |
@@ -55,5 +57,10 @@ I was a little un-smart when naming the edge/corner nets and didn't think much a
 | **Tile Position**   |         \[-128,127\],\[-128,127\] (16bit total)          | Central=0,0. Peripheral=Relative to Central                  | where a tile sits in the array | No                                     |
 | (key) **Row / Col** |                 R\[0,1535\],C\[0,1535\]                  | (Minimum)Tile Position + (Orientation + Flipped) + local key | keymaps, RGB effects           | Yes                                    |
 | (Tile) **Slot**     | 0-65535(16bits, massively degraded with that many tiles) | Central created data-flow tree                               | frame schedule, wire format    | Yes                                    |
+
+
+
+
+
 
 Back to [firmware index](index.md) · [truth table](truth-table.md) · [pin map](pin-map.md)

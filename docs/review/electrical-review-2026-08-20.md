@@ -1,10 +1,10 @@
 # Electrical design review — 2026-08-20
 
+> **Not written by me.** An agent ran this pass and wrote it up. It records what the pass found, not what i decided. Anything i acted on is written up in [schematic-design](../schematic-design/index.md) with my own reasoning.
+
 **Project:** Voided-Oblivion (KiCad 10, 3 hierarchical sheets, 4-layer PCB) · **Scope:** fourth review in the series, after [2026-08-08](schematic-review-2026-08-08.md) (F1–F14), [2026-08-16](pcb-review-2026-08-16.md) (B1–B5) and [2026-08-18](electrical-review-2026-08-18.md) (E1–E5 + addendum). Target: commit `75ff5e5` ("i think everything but silk is acctualy done this time for reals"). Read-only — no design file was modified. Fresh analyzer run `analysis/2026-08-20_0147/`, fresh `kicad-cli pcb drc --severity-all` / `sch erc` (10.0.5) in the session scratchpad, deep-review evidence gated in `analysis/deep_review.json` (4 verified / 0 quarantined; helper scripts in `analysis/helpers/`).
 
 **Evidence labels:** *[DS p.X]* datasheet-verified with cite · *[RAW]* raw `.kicad_sch`/`.kicad_pcb`/git-diff/analyzer-extract verified · *[DRC]/[ERC]* fresh native run · *[CALC]* computed (script cited) · *[INFER]* inference. Nothing analyzer-only is called "verified".
-
----
 
 ## Verdict
 
@@ -15,8 +15,6 @@
 3. **N3 — four custom DRC rules were deleted instead of implemented, and B4 is still open.** `PD+ trunk carries the full 5A`, `PD+ off inner layers`, `PD+ zone connections`, and the THT hand-solder thermal-relief rule are gone from `.kicad_dru`; the `PD_TRUNK*`/`CORNER_VOID_*` areas were never drawn (so the surviving USB corner-void rule is *still* inert); the same 11 `/MCU D±` track_width errors persist. Nothing is electrically wrong in the copper *today* — but the review series' standing blockers were closed by removing the checks, not by passing them.
 
 The genuinely good news, verified: **E1 is closed in copper** (R37 pad 1 on VBUS1, routed, mux now correct in every single-cable case, port-1 priority), **E4 is closed and sourced**, **E2's core is closed exactly per power.md's Parts table**, the schematic↔PCB sync gap from the 08-18 addendum is gone (U10 pad map, R36 1 k on the board), DRC is at 0 unconnected / 20 warnings (was 370), all dangling vias are cleaned, and the analog chain is untouched (AM0/AM1 still F.Cu-only, zero vias).
-
----
 
 ## Analyses run
 
@@ -33,8 +31,6 @@ The genuinely good news, verified: **E1 is closed in copper** (R37 pad 1 on VBUS
 | Per-IC datasheet verification | ✅ delta | The 08-18 full per-IC pass stands (schematic unchanged except 5 resistor values). Re-verified for the delta: AO4407A Vgs(th)/RDS(on) [DS p.1], BC847B (fitted HJC PDF — publishes **no** VBE(on) limit), TPS54302 VEN [DS §5.5], TS3USB30E truth table vs the new copper. New LCSC numbers decoded: C189610 = NCE4009S SOP-8 ✓, C3236229 = LM74700QDDFRQ1 ✓ (jlcsearch) |
 | Deep-review evidence gate | ✅ | 4 verified / 0 quarantined; computations in `analysis/helpers/` |
 | Gerber analysis · lifecycle audit | — | Not applicable / not run — no fab outputs; N2's sourcing pass rewrites the same fields first |
-
----
 
 ## Blockers
 
@@ -60,8 +56,6 @@ The fitted HJC BC847B datasheet (`Refrences/datasheets/bc847-npn.pdf`) publishes
 
 What this doesn't break today, verified so the deletions aren't over-read: PD+ tracks exist only on F/B.Cu (the inner-layer rule wasn't masking anything) *[RAW]*; the 0.2 mm PD+ stubs are the R67–R70/C44 gate-pull-up taps carrying µA, not power *[RAW]*; the main GND zone still defaults to thermal reliefs so the J-socket pads keep their spokes *[RAW]*; the trunk copper (3.0/1.2 mm) is unchanged since the 08-18 assessment. But the checks that would catch a regression — a future refill going solid, a rerouted trunk necking down, PD+ straying onto 0.5 oz inner copper — are gone, in a repo whose own rule is that these guards "back a decision recorded in docs/design-choices/". Restore the four rules, draw the two area families, add the B4 carve-out, and deal with what the trunk rule then flags (the 1.2 mm trunk portions are legal-but-40 °C at the flagged-only 5 A case per the deleted rule's own comment). Also: the new **"connector mounting holes" ignore rule is broader than its justification** — `A.memberOfFootprint('J1') || B.memberOfFootprint('J1') || …` silences `hole_clearance` for *any* pair involving those footprints (e.g. an unrelated via drilled near a J-pad), not just the NPTH-peg-vs-own-pad case its comment argues. Narrow it to the peg pads.
 
----
-
 ## Should-fix
 
 1. **Doc contracts are still inverted, and firmware is next** *(carried)*: [comms.md](../schematic-design/comms.md) line 143 still says "S high = port 2… port 2 wins" — the board now senses VBUS1 and **port 1 wins** *[RAW]*; [AGENTS.md §6] still says "CC1/CC2 are crossed" — they are **straight** (re-verified on this revision *[RAW]*). Both are one-line doc fixes that prevent wrong firmware.
@@ -73,13 +67,9 @@ What this doesn't break today, verified so the deletions aren't over-read: PD+ t
 7. **Local decoupling gaps** *(carried from 08-18 should-fix 7, unchanged)*: AM0/AM1 have no dedicated VCC cap; PD2's nearest 100 nF ~6 mm; neither FUSB302 has the datasheet's local 1 µF. One-cap fixes, still open. Likewise U15's floating ST pin.
 8. **Silk** — deliberately deferred by the commit message; ~212 footprint refs are hidden on silk *[RAW]*, which is also most of why the DRC warning count collapsed. Fine as a deferral; don't read the 20-warning DRC as "silk done".
 
----
-
 ## Accepted risks — re-verified, acceptance holds
 
 The schematic is untouched since 08-18 except five resistor values, so the 08-18 re-verification of every acceptance stands unchanged: 5.95 V on the LM66100 (structurally unfixable, [power.md#accepted-risk-595v-on-a-60v-part]), slow HV-switch turn-off (~10 ms), body-diode inbound conduction (orientation re-confirmed 08-18), no UART ESD (F9), no FUSB302 VBUS OVP, gate clamps cut, AP2171 limit vs the published contract, TPS54302 hiccup OCP and no +5VP UVLO (`!firmware-note!` obligations stand). **One acceptance improved:** the Q1 turn-off slew race (08-18 should-fix 2) is closed — R36 = 1 kΩ on schematic *and* board *[RAW]*, bounding the BS+ excursion at spec-max PD slew. Note E3/N1 interact with the acceptances: until N1 is fixed, the "firmware owns overcurrent by refusing to enable a path" story has a hardware dual — a path firmware *wants* enabled may not actually close.
-
----
 
 ## Fixed since 08-18 — verified, so it doesn't get re-checked
 
@@ -89,8 +79,6 @@ The schematic is untouched since 08-18 except five resistor values, so the 08-18
 - **Sync gap closed**: U10 pads carry the corrected REF/K map; R36 value synced; H6 (a PCB-only orphan footprint) removed.
 - **Hygiene**: 22 dangling vias → 0; duplicated-via pairs stayed fixed; DRC warnings 370 → 20; ERC exactly 1 intentional error; zone fills current.
 - **Unchanged-and-still-good spot checks after the 51k-line PCB diff**: AM0/AM1 F.Cu-only with 0 vias (46/29 mm); `/MCU D±` 4.0/3.7 mm; USB pair via counts unchanged; footprint edits (VoidSwitch, PG-6P male) touched no pads *[RAW]*.
-
----
 
 ## False-positive triage (re-confirmed on fresh runs, no action)
 
@@ -104,8 +92,6 @@ The standing list holds: PP-001 (U16.IN fed by the U12∥U15 OR), VM-001 (BS+ SR
 - **Per-IC datasheet verification** was a delta pass over what `75ff5e5` touched, on top of the 08-18 full pass (which covered every active part including the 80-pin RP2350B symbol); the schematic diff proves nothing else changed. Pad-level parity spot-checked on every changed ref.
 - **Bench items unchanged**: GH39F ratiometricity at 3.3 V (mixed-population plan), +5VP vs the SK9822 5.3 V max, LDO TJ at full load, AP2171 OCP thermal cycling under a real short. N1 adds one: verify edge-switch turn-on at the cold corner after the R75–R78 change (trivial once the value is right).
 - No `.lck` files, no running KiCad; nothing was written to design files.
-
----
 
 ## Previous-review delta
 
@@ -125,8 +111,6 @@ The standing list holds: PP-001 (U16.IN fed by the U12∥U15 OR), VM-001 (BS+ SR
 5. Doc pass: comms.md port-1 priority, AGENTS.md §6 CC-straight, save the two datasheets.
 6. Hygiene: PD+ island, 3 GND stubs, stitching pass, local caps, silk.
 7. Export gerbers → gerber analysis → order.
-
----
 
 # Re-review addendum — same day, after `d12a8aa "BOMB update … and some library linking"`
 
@@ -162,8 +146,6 @@ Per the designer: the four rules were deleted deliberately — the triggering lo
 ## Bench list for first power-up (unchanged + one addition)
 
 GH39F ratiometricity at 3.3 V (mixed population); +5VP vs SK9822 5.3 V max — scope at first power-up; LDO TJ at full load; AP2171 OCP cycling under a real short; SK9822 color order vs a physical LED; **edge-switch Vgs at 9 V and 20 V** (one-time confirmation of the reworked drive, trivial with a probe on any Q4–Q7 gate).
-
----
 
 # Blind-review cross-check — same day, verdict RESCINDED
 

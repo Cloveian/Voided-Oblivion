@@ -18,7 +18,7 @@ I have tryed to print good void switches a number of times in the past, and only
 
 ### Starting point
 riskable's low-profile 'defaults' are these:
-- N52 4×1mm magnets, no levitator, ~2mm travel
+- N52 4x1mm magnets, no levitator, ~2mm travel
 - 8mm tall switch
 - 2mm tall keycap stem
 - 0.2mm (1 layer) wall between the magnets is enough, some will fail tho (printing or tearing it when inserting the magnet)
@@ -153,10 +153,10 @@ Slow and careful, the base gets stable before anything else is touched.
 10. Lubricant
 
 ### Plan B: batch plates
-Print a bunch of variants on one plate (a few clearances × a couple of layer heights), then look at all of them at once.
+Print a bunch of variants on one plate (a few clearances x a couple of layer heights), then look at all of them at once.
 1. Do filament type + filament tuning first (same as plan A, these affect everything)
-2. Plate 1: stem tolerance × layer height, full switch without magnets
-3. Pick the best combos, then plate 2: dimensional compensation × print speed
+2. Plate 1: stem tolerance x layer height, full switch without magnets
+3. Pick the best combos, then plate 2: dimensional compensation x print speed
 4. Add the magnets to the best few, check feel and ADC
 5. Magnet size, stem size, and the Phase 3 stuff one at a time like plan A
 

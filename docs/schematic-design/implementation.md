@@ -35,11 +35,7 @@ Derating assumes the part exists and just loses capacitance under DC bias: you o
 
 The actual mistake: I picked values from TI's reference design (44$\mu$F output is straight out of Table 7-2, and it's the *right* number) and never went back to check that the value and the assigned footprint could coexist.
 
-The electrical design was fine. The BOM wasn't buildable.
-
-Generalised lesson, same shape as the cold-start ones: a value being correct doesn't mean the part exists. Reference designs give you values, not orderable parts.
-
-Worth a standing check before any fab order: sweep every passive for value-vs-package sanity.
+same shape as the cold-start ones. so: sweep every passive for value-vs-package sanity before any fab order.
 
 ## Fix
 - PD+ rail (C25, C26, C31, C32): 25V minimum, 50V preferred. at 20V bias a 25V X7R sits at 80% of rated and deep in the steep part of the derating curve; a 50V part at 40% is barely bending.
@@ -89,14 +85,12 @@ i put it in on the "better safe than sorry" instinct without actually opening th
 
     so any time the big buck is off, pre-PD or firmware capping RGB, the MCU can drive SPI0 into a buffer whose VCC is 0V.
 
-    the 74AHCT125 has **no Ioff**, so its input clamp diodes conduct and the MCU starts back-feeding a rail that's meant to be dead, through its own SPI pins.
-
-this is the same shape as all four cold-start latches: something alive feeding something that's supposed to be off.
+    the 74AHCT125 has **no Ioff**, so its input clamp diodes conduct and the MCU starts back-feeding a rail that's meant to be dead, through its own SPI pins. same as all four cold-start latches.
 
 i caught those by walking the bring-up order on the front end and then just... didn't do that pass on the RGB block. the lesson didn't transfer sheets.
 
-- the obvious fix doesn't work: "power U8 off BS+ instead, it's always on." then the shifter drives 5V into 30 *unpowered* SK9822s and i'm back-feeding through 30 sets of LED input clamps instead of one buffer's. strictly worse.
-- the actual fix: keep the shifter on the gated rail so the whole RGB domain dies together, and use a part that tolerates its output rail being dead: i.e. one specified for **partial-power-down (Ioff)**.
+ - the obvious fix doesn't work: "power U8 off BS+ instead, it's always on." then the shifter drives 5V into 30 *unpowered* SK9822s and i'm back-feeding through 30 sets of LED input clamps instead of one buffer's. strictly worse.
+ - the actual fix: keep the shifter on the gated rail so the whole RGB domain dies together, and use a part that tolerates its output rail being dead: i.e. one specified for **partial-power-down (Ioff)**.
 
 ## Re-Select
 full unbiased scoring (with the gates, LCSC stock, and the weighted table) lives in [rgb](rgb.md#picking-the-level-shifter).
@@ -120,7 +114,7 @@ the planned front-end (TLV1805 comparator + AO3415 + Q2) lives over in [power](p
 
 ## Implement (what i drew / grabbed from datasheets)
 - XC6220 3V3 (U7): placed it, CE->VIN through a 0Ω (R12). turns out the output is **factory-fixed** by the `331` code, so the R1/R2 divider is *inside the chip* and there's nothing to tune on the board.
-    - cap pairing for the 3.00-3.50V row is **Cin = 10$\mu$F, Cout(CL) = 4.7$\mu$F**, low-ESR ceramic, jammed as close to the pins as i can get it.
+ - cap pairing for the 3.00-3.50V row is **Cin = 10$\mu$F, Cout(CL) = 4.7$\mu$F**, low-ESR ceramic, jammed as close to the pins as i can get it.
 - Bucks (TPS54302): yoinked the 5V starting values straight off Table 7-2 / the ref design: L = 10$\mu$H, Cout = 2x22$\mu$F (25V), R2(top) = 100k, R3(bot) = 13.3k, C6 = 75pF, fsw 400kHz, Cin $\geq$10$\mu$F at $\geq$25V.
 - Comparator (TLV1805): dropped it in to do the ~6V VBUS->BS+ / VBUS->PD+ handoff like the plan says.
 
@@ -130,12 +124,11 @@ the planned front-end (TLV1805 comparator + AO3415 + Q2) lives over in [power](p
 2. the TPS54302 can't make 5V out of 5V. it's a *buck*, so the input has to sit a good bit above the output, realistically **$\geq$~7-9V** to actually hold 5V under load. that's exactly why TI's own ref design starts VIN at 8V.
 
     and PD only hands out **5 / 9 / 12 / 15 / 20V**, nothing between 5 and 9, so the lowest input i can actually use is 9V. both bucks really live at **9-20V**, not 5-20V like i wrote.
-    - *does this kill pre-PD bootstrap?* **nope.** pre-PD, BS+ comes from raw VBUS 5V through the AO3415 P-FET, **not** the buck. the buck only takes over BS+ once PD ramps $\geq$9V.
-    - so that "clean buck must start ~5.5V" line back in the plan was never actually doing any work, the buck's real job doesn't kick in till 9V. (leaving the wrong note in [power](power.md#clean-buck-tps54302-u5) alone for the record, this here is the fix.)
+ - *does this kill pre-PD bootstrap?* **nope.** pre-PD, BS+ comes from raw VBUS 5V through the AO3415 P-FET, **not** the buck. the buck only takes over BS+ once PD ramps $\geq$9V.
+ - so that "clean buck must start ~5.5V" line back in the plan was never actually doing any work, the buck's real job doesn't kick in till 9V. (leaving the wrong note in [power](power.md#clean-buck-tps54302-u5) alone for the record, this here is the fix.)
 3. the comparator eats its own tail (this is the real one). i was about to power the TLV1805 off the exact node it's switching -> classic bootstrap loop.
     - the second it flips away from a source it browns out its own supply and starts chattering.
-    - the one-liner i'll remember: **power the detector off a node its own output can't cut.**
-
+  
 ## Re-Brainstorm: the ~6V handoff
 the handoff is secretly doing **two** jobs off one ~6V trip point:
 - (a) VBUS->BS+: on below 6V (raw 5V feeds bootstrap), *off* above 6V (keep BS+ from climbing past 5V).
@@ -150,8 +143,8 @@ that reframes the whole thing:
 - B: wide-Vin voltage supervisor (something like the TPS3760, 2.5-60V, adjustable trip, reference + hysteresis baked in, open-drain out). power it off VBUS, one divider sets the 6V trip, its output (+ the inverse) drives Q1/Q2.
     - deletes the whole reference/hysteresis fiddling and keeps two cheap discrete switches that shrug off 20V.
 - C: go integrated / flip the framing. treat BS+ as "just auto-grab the highest 5V around" with a power-mux (TPS2116, 1.6-5.5V) sitting between raw VBUS and the clean-buck 5V. that straight up deletes the VBUS->BS+ comparator + P-FET.
-    - then gate **VBUS->PD+** with an eFuse-with-UVLO. the catch: PD+ hits 20V so the eFuse has to be $\geq$24V.
-    - TPS2595x (18V) is out, which drags me back to the **TPS1663 (60V)**, aka the pricey part i already dodged on the HV switches. so it sneaks that cost right back in.
+ - then gate **VBUS->PD+** with an eFuse-with-UVLO. the catch: PD+ hits 20V so the eFuse has to be $\geq$24V.
+ - TPS2595x (18V) is out, which drags me back to the **TPS1663 (60V)**, aka the pricey part i already dodged on the HV switches. so it sneaks that cost right back in.
 
 ## Re-Select: front-end handoff (draft scores, gotta sanity-check before i commit)
 
@@ -174,7 +167,7 @@ C is genuinely slick on the BS+ side (that power-mux really does delete a whole 
 
 A is salvageable but i'm hand-building a reference + hysteresis + Q2 gate drive for basically no win over just using a supervisor.
 
-still open before this is actually decided:
+before this is actually decided:
 - nail down the LM2903 + TLV431 divider + hysteresis resistor values for the 6V trip (rough cut ~47k / 12.2k, needs tuning): those draft scores are still a first pass.
 - Q2 (VBUS->PD+) still needs a device + gate drive picked (P-FET high-side vs N-FET + charge pump): carries over from [power](power.md#q2q3d4-vbuspd-switch-ao4407a--bc857--bzx84c10).
 - if i end up loving the power-mux for BS+ (the one genuinely nice bit of C), i could steal just that and still gate PD+ with the supervisor + discrete switch: a B/C mashup worth a look.
@@ -200,8 +193,8 @@ ok, drew the whole front-end. what landed:
 - reference: TLV431 (U10) as a plain shunt: R27 (0Ω) straps ref->cathode, R28 is a DNP footprint for a future divider if i ever want a different ref voltage. C37 1nF. out = **+1V24ref**.
 - the divider: R30 47k / R31 12.2k off VBUS -> **VDIV**, trips at 6.02V. bang on.
 - dual comparator (LM2903):
-    - U11A (IN+ = VREF, IN- = VDIV): goes LOW above 6V -> drives both Q2 gate AND Q3 base. one comparator runs both switches since they want the same polarity.
-    - U11B (IN+ = VDIV, IN- = VREF, *inputs swapped*): goes HIGH above 6V, pulled to 3V3 via R34 -> drives the **clean buck EN**.
+ - U11A (IN+ = VREF, IN- = VDIV): goes LOW above 6V -> drives both Q2 gate AND Q3 base. one comparator runs both switches since they want the same polarity.
+ - U11B (IN+ = VDIV, IN- = VREF, *inputs swapped*): goes HIGH above 6V, pulled to 3V3 via R34 -> drives the **clean buck EN**.
 - Q2 (AO4407A): VBUS->PD+. default OFF (R32 100k gate->VBUS), D4 zener clamps Vgs, U11A sinks it on above 6V.
 - Q1 (AO3401): VBUS->BS+. default ON (R35 pulldown), Q3 (BC857 PNP) yanks the gate up to turn it off above 6V.
 
@@ -211,11 +204,8 @@ i wanted the clean buck EN driven by the *same comparison* that connects VBUS->P
 the move: both switches want "active LOW above 6V" so they share **U11A**; the buck EN wants "HIGH above 6V" so it gets **U11B** with swapped inputs + a 3V3 pull-up.
 
 spent both halves of the dual comparator, no extra parts, EN is a clean 0/3.3V level. the buck's own VIN UVLO backstops it, so an early EN during startup does nothing (no PD+ = no output).
-
 ## Snags round 2: cold-start bring-up (a second review pass caught these)
 the topology was fine but nobody had walked the *power-on order*: who's alive before whom. that's where all the nasty ones hid.
-
-logging honestly: the first review (walking the steady-state circuit) passed it; a second pass aimed specifically at cold-start bring-up found these latches. lesson up front: topology being right $\neq$ the board booting.
 
 1. LDO fed from +5VA -> boot deadlock. the 3V3 LDO took its input from the clean-buck output (+5VA), but pre-PD the clean buck is off -> +5VA = 0 -> 3V3 = 0 -> MCU can't boot -> can't negotiate PD -> buck never turns on -> dead.
 
@@ -234,13 +224,13 @@ logging honestly: the first review (walking the steady-state circuit) passed it;
     at cold attach BS+ = 0 -> mux open -> the connector's CC pin floats -> source sees no Rd -> never applies VBUS -> no BS+ -> mux never powers.
 
     chicken-and-egg, and you can't LDO your way out because there's no voltage anywhere until Rd reaches the connector passively.
-    - confirmed it's a receptacle (not a plug), so Rd-on-both-CC-pins is normal, that part's fine, it's not a Debug-Accessory issue.
-    - real root cause: one FUSB302 has 2 CC pins, but two orientation-independent receptacle ports need 4. the CC-mux (chosen back in [comms](../design-choices/comms.md)) was the attempt to share one PHY across both, and muxing CC is exactly what breaks the cold-start Rd.
-    - fix options (undecided, needs a real call):
-        - (A) 5V-only secondary: FUSB302 CC1/CC2 wired *straight* to port 1's two CC pins (full PD + passive Rd on port 1); port 2 gets passive **5.1k Rd** on its CC pins -> 5V-only. no CC mux at all, kills the deadlock.
-            - downside: a tile cabled only on port 2 is stuck at 5V.
-        - (B) 2x FUSB302 (one per port, CC direct): both ports full PD + passive Rd. ~\$0.60 + an I$^2$C address more per tile. probably what the "any port can power the array" goal actually wants.
-    - this reopens the [comms](../design-choices/comms.md) dual-USB-C decision: the CC-mux option won the table but doesn't survive the cold-start sequence. either way the D+/D- mux stays; only the CC handling changes. (full re-Select is on the [comms revisit](../design-choices/comms.md#revisit-pdcc-architecture-the-cc-mux-doesnt-survive-cold-start).)
+ - confirmed it's a receptacle (not a plug), so Rd-on-both-CC-pins is normal, that part's fine, it's not a Debug-Accessory issue.
+ - real root cause: one FUSB302 has 2 CC pins, but two orientation-independent receptacle ports need 4. the CC-mux (chosen back in [comms](../design-choices/comms.md)) was the attempt to share one PHY across both, and muxing CC is exactly what breaks the cold-start Rd.
+ - fix options (undecided, needs a real call):
+ - (A) 5V-only secondary: FUSB302 CC1/CC2 wired *straight* to port 1's two CC pins (full PD + passive Rd on port 1); port 2 gets passive **5.1k Rd** on its CC pins -> 5V-only. no CC mux at all, kills the deadlock.
+    - downside: a tile cabled only on port 2 is stuck at 5V.
+ - (B) 2x FUSB302 (one per port, CC direct): both ports full PD + passive Rd. ~\$0.60 + an I$^2$C address more per tile. probably what the "any port can power the array" goal actually wants.
+ - this reopens the [comms](../design-choices/comms.md) dual-USB-C decision: the CC-mux option won the table but doesn't survive the cold-start sequence. either way the D+/D- mux stays; only the CC handling changes. (full re-Select is on the [comms revisit](../design-choices/comms.md#revisit-pdcc-architecture-the-cc-mux-doesnt-survive-cold-start).)
 
 4. Q1 didn't fully turn off. the Q3 pull-up (R36 10k) fought the Q1 gate pulldown (R35 100k) -> gate only reached 0.9xVBUS -> Vgs ~ -1.8V, past the AO3401 threshold -> Q1 leaky -> VBUS bleeds into BS+.
 
@@ -255,7 +245,7 @@ logging honestly: the first review (walking the steady-state circuit) passed it;
 ### the takeaway
 every one of these latches came from a rail depending on something *downstream of itself* (LDO on the buck it's meant to bootstrap, ref on the 3V3 it's meant to create, Rd behind the mux the Rd is meant to power up).
 
-walk the bring-up order explicitly: steady-state review will not catch this class of bug.
+walk the bring-up order explicitly.
 
 ## Resolved: the front-end as-built
 all of it is fixed on the board now. final state, snag by snag:
@@ -263,19 +253,19 @@ all of it is fixed on the board now. final state, snag by snag:
 - snag 1 (LDO on +5VA -> deadlock): ✅ LDO VIN -> **BS+**.
 - snag 2 (ref on +3V3 -> latch): ✅ TLV431 bias R21 -> **VBUS**, bumped to **20k** (so the 20V draw is ~0.9mA, still >100$\mu$A at 5V).
 - snag 3 (CC through the mux): ✅ full USB/PD rework. CC **direct** to each connector, 2x FUSB302BMPX on separate I$^2$C buses (PD1->I2C0 GPIO20/21, PD2->I2C1 GPIO30/31, INTs GPIO15/18).
-    - data-only mux is now the **TS3USB30ERSWR** (VCC on 3V3, built-in D$\pm$ ESD), SEL still 5.1V-clamped. Rd now sits passively at each connector.
-    - decision in the [comms revisit](../design-choices/comms.md#revisit-pdcc-architecture-the-cc-mux-doesnt-survive-cold-start), pins in [pin-budget](../design-choices/pin-budget.md) (40/48 GPIO).
+ - data-only mux is now the **TS3USB30ERSWR** (VCC on 3V3, built-in D$\pm$ ESD), SEL still 5.1V-clamped. Rd now sits passively at each connector.
+ - decision in the [comms revisit](../design-choices/comms.md#revisit-pdcc-architecture-the-cc-mux-doesnt-survive-cold-start), pins in [pin-budget](../design-choices/pin-budget.md) (40/48 GPIO).
 - snag 4 (Q1 leak): ✅ R35 -> **1M** (gate reaches ~VBUS when off, Vgs ~ -0.2V).
 
 and the cleanup items, all done:
 - hysteresis: R22 (10k series, +1V24ref->U11A+) + R46 (1M feedback, U11A out->U11A+); U11B taps the raw ref. ~200mV.
 - trip retarget: VDIV 47k->**44.2k** / 12.2k -> **~5.73V** (above vSafe5V 5.5V, below the ~6V LDO ceiling). BS+ gets dragged to the trip during the 5->9V handoff.
-    - > **superseded.** 12.2kΩ is not an E-series value and cannot be bought, and the 44.2k/12.2k split also put the margin on the wrong side (181mV on the graceful limit, 52mV on the destructive one). Re-derived to **35.7k/10k with R22 5.1k**: [power](power.md#the-margin-question-read-this-one).
+ - > **superseded.** 12.2kΩ is not an E-series value and cannot be bought, and the 44.2k/12.2k split also put the margin on the wrong side (181mV on the graceful limit, 52mV on the destructive one). Re-derived to **35.7k/10k with R22 5.1k**: [power](power.md#the-margin-question).
 - gate soft-start: C44 (Q2) + C45 (Q1), 1nF each.
 - Q3 base-emitter: R47 **100k** (base->VBUS).
 - mux VCC -> 3V3 (off BS+, immune to the handoff spike).
 
-### the one thing still open
+### the one thing left
 - cap voltage-derating pass: the 10$\mu$F ceramics on VBUS/PD+ (up to 20V) lose most of their value at bias. respec **$\geq$25-35V X5R/X7R** and size for the derated value. not a showstopper, just a values pass.
 
 so: the whole power + USB/PD front-end is done bar the cap-derating pass. parts are in [chips](../chips.md).

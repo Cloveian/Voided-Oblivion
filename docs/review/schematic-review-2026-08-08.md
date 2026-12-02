@@ -1,5 +1,7 @@
 # Voided Oblivion — Schematic Design Review
 
+> **Not written by me.** An agent ran this pass and wrote it up. It records what the pass found, not what i decided. Anything i acted on is written up in [schematic-design](../schematic-design/index.md) with my own reasoning.
+
 **Date:** 2026-08-08 · **Scope:** `Voided-Oblivion/Voided-Oblivion.kicad_sch` (+ `keys.kicad_sch`, `power.kicad_sch`), KiCad 10 · **Analysis run:** `analysis/2026-08-08_2107/`
 
 ## Verdict
@@ -23,8 +25,6 @@
 | Prior review delta | — | First review; no prior review file found |
 
 **Verification basis:** Datasheets in `Refrences/datasheets/` were used as ground truth (RP2350 datasheet + hardware design guide, TPS54302, LM66100, TLV431, LM2903, AO3401A, AO4407A, FUSB302, ABM8-272, W25Q128JV, 74HC4067, GH39F/SS49E, SK9822, SN74LVC2T45, TPD2E2U06, SS54, BZX84, BZV55, APH0630). The **TLV767 datasheet was missing and was fetched during this review** (TI SLVSE84D — recommend saving it to `Refrences/datasheets/`). The **AP2171W datasheet is missing** — U12/U16 are verified only against the KiCad library symbol and convention (see F3).
-
----
 
 ## Findings
 
@@ -74,8 +74,6 @@ MPN fields readable by tooling: 1/77 unique parts (1.3%). The docs contain many 
 - **UC-002 "no ESD on VBUS"** — partially true (see F10), but the D+/D- pairs *are* protected (U13/U14), and VBUS goes through Schottky ORing + soft-started FETs, not directly to loads.
 - **SPICE warn on C37** — the TLV431 cathode cap the docs already recommend keeping DNP (unstable 6nF–400nF band). It *is* DNP. Consistent.
 - **EMC errors (no ground plane, decoupling distance, IO filtering)** — artifacts of the half-built layout; re-run after F4.
-
----
 
 ## What was verified correct (the positive findings)
 
