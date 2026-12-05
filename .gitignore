@@ -13,3 +13,21 @@ Voided-Oblivion/Voided-Oblivion-backups/
 fp-info-cache
 _restore_backup_*
 /Refrences/
+
+# Void_Switch and keycap_playground, linked or cloned by scad/helper-scripts/deps.py
+/deps/
+
+# regenerable, see scad/build.py and the bake-*.py scripts
+__pycache__/
+/scad/*.stl
+!/scad/pcb.stl
+/scad/*.3mf
+
+# builds, only stl/pregenerated is kept
+/stl/*
+!/stl/pregenerated/
+
+# baked by the bake-*.py scripts
+/scad/pockets.scad
+/scad/gasket.scad
+/graphics/bottom-art.svg

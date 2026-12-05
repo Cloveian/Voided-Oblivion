@@ -40,6 +40,10 @@ function screw_hole_centres() = [
     [2.381,57.149], [2.381,95.249], [19.05,2.381], [38.1,19.049], [38.1,95.249], [57.15,19.049], [57.15,95.249], [76.2,2.381], [76.2,111.918], [92.869,57.149], [92.869,95.249], [93.016,19.087]
 ];
 
+// the bottom plate's four, one on each side by a corner in a pinwheel, clear of the usb ports. Indexes into screw_hole_centres
+BOTTOM_SCREWS = [1, 2, 8, 11];
+function bottom_screw_centres() = [for (i = BOTTOM_SCREWS) screw_hole_centres()[i]];
+
 // component courtyards
 module passives_0402() loops([
     [[12.039,106.135], [11.118,106.135], [11.118,104.315], [12.039,104.315]],

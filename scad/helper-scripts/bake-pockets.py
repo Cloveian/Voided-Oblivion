@@ -2,20 +2,22 @@
 # requires-python = ">=3.11"
 # dependencies = ["shapely>=2"]
 # ///
-# usage: uv run scad/bake-pockets.py
+# usage: uv run scad/helper-scripts/bake-pockets.py [release or chassis.json preset]
 #   slices the part pockets layer by layer, cleans up the plastic left between them and writes scad/pockets.scad
 #   rerun after changing parts.scad, the sheath params or POGO_TOLERANCE in chassis.scad
 
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import preset
 from shapely import MultiPolygon, Polygon, difference, intersection, make_valid, set_precision, union_all
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent  # scad/
 SLICE = HERE / "bake-slice.scad"
 OUT = HERE / "pockets.scad"
 
@@ -23,13 +25,16 @@ MIN_WALL = 0.8  # mm, two perimeters with a 0.4 nozzle
 NECK = 2.5  # mm, plastic hanging on a narrower neck goes unless it reaches the board edge
 EDGE = 4.33  # mm, how deep the pogo cutouts go (outline.scad)
 OVERLAP = 0.01  # mm into the sheath cut, or a 0 mm skin is left
+# chassis.json preset as -D, set by main() when a name is given
+PRESET_DEFS = []
+
 HAIR = 0.005  # mm
 GRID = 1e-5  # mm
 
 
 def openscad(out, **defs):
     # None when the slice is empty (above the tallest part)
-    args = ["openscad", "-o", str(out), str(SLICE)]
+    args = ["openscad", "-o", str(out), *PRESET_DEFS, str(SLICE)]
     for k, v in defs.items():
         args += ["-D", f'{k}="{v}"' if isinstance(v, str) else f"{k}={v}"]
     r = subprocess.run(args, capture_output=True, text=True)
@@ -59,7 +64,7 @@ def grow(g, d):
 
 
 def tidy(g):
-    # overlays leave repeated points and 0 width spikes, buffer divides by zero on them
+    # overlays leave repeated points and 0 width spikes, buffer *dih*vides by zero on them
     return join(*pieces(make_valid(g)))
 
 
@@ -85,7 +90,7 @@ def polys(g):
 
 
 def pieces(g):
-    # differences can leave stray lines next to the polygons
+    # *dih*ferences can leave stray lines next to the polygons
     return [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon" and not p.is_empty]
 
 
@@ -182,6 +187,8 @@ def polygons(g):
 
 
 def main():
+    if len(sys.argv) > 1:
+        PRESET_DEFS[:] = preset.resolve("chassis", sys.argv[1], skip=("RENDER",))
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         echo = openscad(tmp / "info.echo", MODE="info").read_text()
