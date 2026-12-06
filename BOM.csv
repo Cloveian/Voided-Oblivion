@@ -1,71 +1,71 @@
-Category,Item,Designators or use,Qty,Each (USD),Total (USD),Part number,Manufacturer,Source,Link,Note
-"Electronics, per tile",0Ω,"22 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",22,0.0028,0.0616,0402WGF0000TCE,UNI-ROYAL,LCSC C17168,https://www.lcsc.com/product-detail/C17168.html,
-"Electronics, per tile",100kΩ,"R19,R25,R32,R39,R47,R67,R68,R69,R70,R83,R96",11,0.0028,0.0308,0402WGF1003TCE,UNI-ROYAL,LCSC C25741,https://www.lcsc.com/product-detail/C25741.html,
-"Electronics, per tile",100nF,"102 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",102,0.0093,0.9486,CL05B104KB54PNC,Samsung Electro-Mechanics,LCSC C307331,https://www.lcsc.com/product-detail/C307331.html,
-"Electronics, per tile",100Ω,"R48,R49,R50,R51",4,0.0044,0.0176,RC0402FR-07100RL,YAGEO,LCSC C106232,https://www.lcsc.com/product-detail/C106232.html,"shipped as C106232 (Yageo RC0402FR-07100RL), same 100 ohm 0402"
-"Electronics, per tile",10kΩ,"R100,R101,R29,R33,R37,R93,R94,R97",8,0.0031,0.0248,0402WGF1002TCE,UNI-ROYAL,LCSC C25744,https://www.lcsc.com/product-detail/C25744.html,
-"Electronics, per tile",10kΩ,R31,1,0.0261,0.0261,ARG02BTC1002,Viking,LCSC C2902636,https://www.lcsc.com/product-detail/C2902636.html,
-"Electronics, per tile",10µF,"C121,C19,C31,C40,C77",5,0.3859,1.9295,CL31B106KBHNNNE,Samsung Electro-Mechanics,LCSC C89632,https://www.lcsc.com/product-detail/C89632.html,
-"Electronics, per tile",10µH,"L2,L3",2,0.0515,0.1030,APH0630T100M,APV,LCSC C5349698,https://www.lcsc.com/product-detail/C5349698.html,
-"Electronics, per tile",13.3kΩ,"R20,R26",2,0.0019,0.0038,FRC0402F1332TS,FOJAN,LCSC C2974007,https://www.lcsc.com/product-detail/C2974007.html,
-"Electronics, per tile",15p,"C3,C4",2,0.0042,0.0084,0402CG150J500NT,FH,LCSC C1548,https://www.lcsc.com/product-detail/C1548.html,
-"Electronics, per tile",1MΩ,"R35,R46",2,0.0026,0.0052,0402WGF1004TCE,UNI-ROYAL,LCSC C26083,https://www.lcsc.com/product-detail/C26083.html,
-"Electronics, per tile",1kΩ,"R2,R23,R36,R4,R5,R6,R98,R99",8,0.0040,0.0320,0402WGF1001TCE,UNI-ROYAL,LCSC C11702,https://www.lcsc.com/product-detail/C11702.html,
-"Electronics, per tile",1nF,C45,1,0.0126,0.0126,0402CG102J500NT,FH,LCSC C53547,https://www.lcsc.com/product-detail/C53547.html,
-"Electronics, per tile",1µF,"C114,C120,C24,C41,C76",5,0.0122,0.0610,CL05A105KA5NQNC,Samsung Electro-Mechanics,LCSC C52923,https://www.lcsc.com/product-detail/C52923.html,
-"Electronics, per tile",2.2kΩ,"R79,R80,R81,R82",4,0.0040,0.0160,0402WGF2201TCE,UNI-ROYAL,LCSC C25879,https://www.lcsc.com/product-detail/C25879.html,
-"Electronics, per tile",20kΩ,R21,1,0.0024,0.0024,0402WGF2002TCE,UNI-ROYAL,LCSC C25765,https://www.lcsc.com/product-detail/C25765.html,
-"Electronics, per tile",22µF,"C28,C29,C34,C35",4,0.1747,0.6988,CL31A226KAHNNNE,Samsung Electro-Mechanics,LCSC C12891,https://www.lcsc.com/product-detail/C12891.html,
-"Electronics, per tile",27Ω,"R7,R8",2,0.0040,0.0080,RC0402FR-0727RL,YAGEO,LCSC C138021,https://www.lcsc.com/product-detail/C138021.html,
-"Electronics, per tile",3.3u,L1,1,0.2856,0.2856,AOTA-B201610S3R3-101-T,ABRACON,LCSC C42411119,https://www.lcsc.com/product-detail/C42411119.html,
-"Electronics, per tile",33Ω,"R3,R63,R64",3,0.0050,0.0150,RC0402FR-0733RL,YAGEO,LCSC C138002,https://www.lcsc.com/product-detail/C138002.html,
-"Electronics, per tile",35.7kΩ,R30,1,0.0201,0.0201,ARG02BTC3572,Viking,LCSC C2681604,https://www.lcsc.com/product-detail/C2681604.html,
-"Electronics, per tile",4.7kΩ,"21 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",21,0.0029,0.0609,0402WGF4701TCE,UNI-ROYAL,LCSC C25900,https://www.lcsc.com/product-detail/C25900.html,
-"Electronics, per tile",4.7µF,"C10,C23,C6,C7,C9",5,0.0228,0.1140,CL05A475MP5NRNC,Samsung Electro-Mechanics,LCSC C23733,https://www.lcsc.com/product-detail/C23733.html,
-"Electronics, per tile",4.7µF,"C131,C26",2,0.1178,0.2356,CL31B475KBHNNNE,Samsung Electro-Mechanics,LCSC C51205,https://www.lcsc.com/product-detail/C51205.html,"footprint mismatch: C26 and C131 are 0402 on the board, this part is 1206. a 10V cap was fitted instead, so only 9V PD works"
-"Electronics, per tile",49.9Ω,"R18,R24",2,0.0017,0.0034,RC-02K49R9FT,FH,LCSC C140147,https://www.lcsc.com/product-detail/C140147.html,
-"Electronics, per tile",5.1kΩ,R22,1,0.0026,0.0026,0402WGF5101TCE,UNI-ROYAL,LCSC C25905,https://www.lcsc.com/product-detail/C25905.html,
-"Electronics, per tile",75pF,"C30,C36",2,0.0033,0.0066,0402CG750J500NT,FH,LCSC C37809,https://www.lcsc.com/product-detail/C37809.html,
-"Electronics, per tile",ABM8-272-T3,Y1,1,0.6037,0.6037,ABM8-272-T3,ABRACON,LCSC C20625731,https://www.lcsc.com/product-detail/C20625731.html,
-"Electronics, per tile",AO3401,Q1,1,0.1000,0.1000,AO3401A,AOS,LCSC C15127,https://www.lcsc.com/product-detail/C15127.html,"invoice was an LCSC free sample, price is the 5+ tier from the listing (about $0.10, approximate)"
-"Electronics, per tile",AO4407A,"Q2,Q4,Q5,Q6,Q7",5,0.1291,0.6455,AO4407A,UMW,LCSC C2841482,https://www.lcsc.com/product-detail/C2841482.html,
-"Electronics, per tile",AP2171WG-7,"U12,U16",2,0.1946,0.3892,AP2171WG-7,DIODES,LCSC C110466,https://www.lcsc.com/product-detail/C110466.html,
-"Electronics, per tile",BC847B,"Q10,Q11,Q8,Q9",4,0.0141,0.0564,BC847B,R+O,LCSC C20069135,https://www.lcsc.com/product-detail/C20069135.html,
-"Electronics, per tile",BC857,Q3,1,0.0141,0.0141,BC857C,R+O,LCSC C20069137,https://www.lcsc.com/product-detail/C20069137.html,
-"Electronics, per tile",BZV55B3V3,D3,1,0.0209,0.0209,BZV55B3V3,LGE,LCSC C545375,https://www.lcsc.com/product-detail/C545375.html,
-"Electronics, per tile",BZX84C10,"D4,D5",2,0.0198,0.0396,BZX84C10,R+O,LCSC C19077470,https://www.lcsc.com/product-detail/C19077470.html,
-"Electronics, per tile",CD74HC4067SM,"AM0,AM1",2,0.4442,0.8884,CD74HC4067SM96,TI,LCSC C98457,https://www.lcsc.com/product-detail/C98457.html,
-"Electronics, per tile",FUSB302BMPX,"PD1,PD2",2,0.8137,1.6274,FUSB302BMPX,onsemi,LCSC C132291,https://www.lcsc.com/product-detail/C132291.html,
-"Electronics, per tile",GH39FKSW,"30 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",30,0.0957,2.8710,GH39FKSW,GoChip Elec Tech (Shanghai),LCSC C266230,https://www.lcsc.com/product-detail/C266230.html,
-"Electronics, per tile",LM2903,U11,1,0.0983,0.0983,LM2903DR,TI,LCSC C7549,https://www.lcsc.com/product-detail/C7549.html,
-"Electronics, per tile",LM66100DCKT,"U15,U9",2,0.3633,0.7266,LM66100DCKT,TI,LCSC C2832141,https://www.lcsc.com/product-detail/C2832141.html,
-"Electronics, per tile",LM74700QDDF,"U17,U18",2,1.5471,3.0942,LM74700QDDFRQ1,TI,LCSC C3236229,https://www.lcsc.com/product-detail/C3236229.html,
-"Electronics, per tile",NCE4009S,"Q13,Q14",2,0.1720,0.3440,NCE4009S,NCE,LCSC C189610,https://www.lcsc.com/product-detail/C189610.html,
-"Electronics, per tile",SM03B-SRSS-TB,J9,1,0.1957,0.1957,SM03B-SRSS-TB(LF)(SN),JST,LCSC C160403,https://www.lcsc.com/product-detail/C160403.html,"invoice was an LCSC free sample, price is the 5+ tier from the listing"
-"Electronics, per tile",SN74LVC2T45DCUR,U8,1,0.2115,0.2115,SN74LVC2T45DCUR,TI,LCSC C15741,https://www.lcsc.com/product-detail/C15741.html,"invoice was an LCSC free sample, price is the 5+ tier from the listing"
-"Electronics, per tile",TLV431BQDBZR,U10,1,0.2736,0.2736,TLV431BQDBZR,TI,LCSC C398374,https://www.lcsc.com/product-detail/C398374.html,
-"Electronics, per tile",TLV76733DRVR,U7,1,0.2714,0.2714,TLV76733DRVR,TI,LCSC C2848334,https://www.lcsc.com/product-detail/C2848334.html,
-"Electronics, per tile",TPD2E2U06DRL,"U13,U14",2,0.3254,0.6508,TPD2E2U06DRLR,TI,LCSC C1972959,https://www.lcsc.com/product-detail/C1972959.html,
-"Electronics, per tile",TPS54302,"U5,U6",2,0.2538,0.5076,TPS54302DDCR,TI,LCSC C311983,https://www.lcsc.com/product-detail/C311983.html,
-"Electronics, per tile",TS3USB30ERSWR,U2,1,0.5769,0.5769,TS3USB30ERSWR,TI,LCSC C73880,https://www.lcsc.com/product-detail/C73880.html,
-"Electronics, per tile",USB_C_Receptacle_USB2.0_16P,"USB1,USB2",2,0.0848,0.1696,HC-TYPE-C-16P-01A,HCTL,LCSC C2894897,https://www.lcsc.com/product-detail/C2894897.html,
-"Electronics, per tile",W25Q128JVS,"U3,U4",2,2.2777,4.5554,W25Q128JVSIQ,Winbond,LCSC C97521,https://www.lcsc.com/product-detail/C97521.html,"U3 is the main flash, U4 (the second one, for settings) is hand fitted"
-"Electronics, per tile",SK9822-EC20 RGB LED,"30 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",30,0.0860,2.5800,SK9822-EC20,OPSCO Optoelectronics,LCSC C2909059,https://www.lcsc.com/product-detail/C2909059.html,
-"Electronics, per tile",Tactile switch (EVQP7C),"SW1,SW2",2,0.1868,0.3736,EVQP7C01P,PANASONIC,LCSC C388883,https://www.lcsc.com/product-detail/C388883.html,
-"Electronics, per tile",RP2350B (MCU),U1,1,1.83,1.8300,SC1510(13) (DigiKey 2648-SC1510(13)CT-ND),Raspberry Pi,DigiKey,https://www.digikey.com/en/products/result?keywords=2648-SC1510%2813%29CT-ND,"bought 7, 13"" reel cut tape"
-"Electronics, per tile",10kΩ pull-up (FLASH2_SS),R13,1,0.0031,0.0031,0402WGF1002TCE,UNI-ROYAL,LCSC C25744,https://www.lcsc.com/product-detail/C25744.html,"DNP in the schematic, hand fitted if needed; not counted in the per-tile total"
-"Electronics, per tile","Pogo-pin connector, 6 position SMD right angle, male (PG-6P-2.5-5.5H-SM-RA)","J1,J3,J5,J7",4,1.5422,6.1690,PG-6P-2.5-5.5H-SM-RA,Shenzhen Yiwei,AliExpress (RTLECS Precision Store),https://www.aliexpress.us/item/3256803470452511.html,"bought 20 male and 20 female for $61.69 (incl. tax), $1.5422 each"
-"Electronics, per tile","Pogo-pin connector, 6 position SMD right angle, female (PG-6P-2.5-5.5H-SM-RA)","J2,J4,J6,J8",4,1.5422,6.1690,PG-6P-2.5-5.5H-SM-RA,Shenzhen Yiwei,AliExpress (RTLECS Precision Store),https://www.aliexpress.us/item/3256803470452511.html,"bought 20 male and 20 female for $61.69 (incl. tax), $1.5422 each"
-Purchased,"PETG filament 1.75mm 1kg, white",,1,17.99,17.99,"Polymaker PETG, white",Polymaker,Amazon,https://www.amazon.com/dp/B0FG3FHG29,
-Purchased,"PETG filament 1.75mm 1kg, transparent",keycaps,1,14.39,14.39,OVERTURE High Speed PETG,OVERTURE,Amazon,https://www.amazon.com/dp/B07SB761QR,
-Purchased,"M2 x 5mm flat head machine screws, 50 pack",bottom plate,1,5.99,5.99,,KEDIAS,Amazon,https://www.amazon.com/dp/B0H5JXD9YQ,
-Purchased,"N52 3x1mm neodymium disc magnets, 1000 pack",switches,1,23.99,23.99,N52-D3x1mm,AplysiaTech,Amazon,https://www.amazon.com/dp/B0F4CD3GC1,
-Purchased,"N52 3x2mm neodymium disc magnets, 600 pack",,1,21.59,21.59,N52 3x2mm,AplysiaTech,Amazon,https://www.amazon.com/dp/B0G52HW8SY,
-Purchased,"N52 3x1mm neodymium disc magnets, lot",,2,5.83,11.66,N52 3*1,,AliExpress,https://www.aliexpress.us/item/3256812318003650.html,
-Purchased,N35 4x2mm neodymium disc magnets,,1,8.90,8.90,N35 4x2mm,,AliExpress,https://www.aliexpress.us/item/3256809888957872.html,"one listing, this is the size variant"
-Purchased,N35 4x1mm neodymium disc magnets,,1,6.58,6.58,N35 4x1mm,,AliExpress,https://www.aliexpress.us/item/3256809888957872.html,"one listing, this is the size variant"
-Purchased,"4-layer bare PCB, 5 boards",,5,6.34,31.70,GERBER-Voided-Oblivion,JLCPCB,JLCPCB,https://jlcpcb.com,"fab only, gerbers in Voided-Oblivion/jlcpcb/"
-Purchased,Solder paste stencil,,1,7.16,7.16,,JLCPCB,JLCPCB,https://jlcpcb.com,
-Purchased,Rubber feet,,0,0.00,0.00,,,owned,,"reused from my last keyboard, not bought for this"
-Total,Electronics per tile at the prices paid,,,,40.79,,,,,"LCSC and DigiKey unit prices from the invoices (the 3 free samples at the regular LCSC price), the pogo order split evenly over its 40 connectors. no shipping or fees, the DNP R13 is left out"
-Total,Purchased rows with a price,,,,149.95,,,,,"item prices as invoiced, no shipping, tax or fees"
+Category,Item,Designators or use,Qty per tile,Qty bought,Each (USD),Total (USD),Part number,Manufacturer,Source,Link,Note
+Electronics,LM74700QDDF,"U17,U18",2,12,1.5471,18.57,LM74700QDDFRQ1,TI,LCSC C3236229,https://www.lcsc.com/product-detail/C3236229.html,
+Electronics,AO3401,Q1,1,10,0.1000,1.00,AO3401A,AOS,LCSC C15127,https://www.lcsc.com/product-detail/C15127.html,"paid $0, it was an LCSC free sample. price is the 5+ tier from the listing (about $0.10, approximate)"
+Electronics,AO4407A,"Q2,Q4,Q5,Q6,Q7",5,30,0.1291,3.87,AO4407A,UMW,LCSC C2841482,https://www.lcsc.com/product-detail/C2841482.html,
+Electronics,AP2171WG-7,"U12,U16",2,15,0.1946,2.92,AP2171WG-7,DIODES,LCSC C110466,https://www.lcsc.com/product-detail/C110466.html,
+Electronics,BC847B,"Q10,Q11,Q8,Q9",4,50,0.0141,0.71,BC847B,R+O,LCSC C20069135,https://www.lcsc.com/product-detail/C20069135.html,
+Electronics,BC857,Q3,1,50,0.0141,0.71,BC857C,R+O,LCSC C20069137,https://www.lcsc.com/product-detail/C20069137.html,
+Electronics,BZV55B3V3,D3,1,50,0.0209,1.05,BZV55B3V3,LGE,LCSC C545375,https://www.lcsc.com/product-detail/C545375.html,
+Electronics,BZX84C10,"D4,D5",2,50,0.0198,0.99,BZX84C10,R+O,LCSC C19077470,https://www.lcsc.com/product-detail/C19077470.html,
+Electronics,CD74HC4067SM,"AM0,AM1",2,12,0.4442,5.33,CD74HC4067SM96,TI,LCSC C98457,https://www.lcsc.com/product-detail/C98457.html,
+Electronics,FUSB302BMPX,"PD1,PD2",2,12,0.8137,9.76,FUSB302BMPX,onsemi,LCSC C132291,https://www.lcsc.com/product-detail/C132291.html,
+Electronics,GH39FKSW,"30 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",30,165,0.0957,15.79,GH39FKSW,GoChip Elec Tech (Shanghai),LCSC C266230,https://www.lcsc.com/product-detail/C266230.html,
+Electronics,LM2903,U11,1,10,0.0983,0.98,LM2903DR,TI,LCSC C7549,https://www.lcsc.com/product-detail/C7549.html,
+Electronics,LM66100DCKT,"U15,U9",2,15,0.3633,5.45,LM66100DCKT,TI,LCSC C2832141,https://www.lcsc.com/product-detail/C2832141.html,
+Electronics,100kΩ,"R19,R25,R32,R39,R47,R67,R68,R69,R70,R83,R96",11,100,0.0028,0.28,0402WGF1003TCE,UNI-ROYAL,LCSC C25741,https://www.lcsc.com/product-detail/C25741.html,
+Electronics,NCE4009S,"Q13,Q14",2,15,0.1720,2.58,NCE4009S,NCE,LCSC C189610,https://www.lcsc.com/product-detail/C189610.html,
+Electronics,SM03B-SRSS-TB,J9,1,10,0.1957,1.96,SM03B-SRSS-TB(LF)(SN),JST,LCSC C160403,https://www.lcsc.com/product-detail/C160403.html,"paid $0, it was an LCSC free sample. price is the 5+ tier from the listing"
+Electronics,SN74LVC2T45DCUR,U8,1,10,0.2115,2.12,SN74LVC2T45DCUR,TI,LCSC C15741,https://www.lcsc.com/product-detail/C15741.html,"paid $0, it was an LCSC free sample. price is the 5+ tier from the listing"
+Electronics,TLV431BQDBZR,U10,1,10,0.2736,2.74,TLV431BQDBZR,TI,LCSC C398374,https://www.lcsc.com/product-detail/C398374.html,
+Electronics,TLV76733DRVR,U7,1,10,0.2714,2.71,TLV76733DRVR,TI,LCSC C2848334,https://www.lcsc.com/product-detail/C2848334.html,
+Electronics,TPD2E2U06DRL,"U13,U14",2,15,0.3254,4.88,TPD2E2U06DRLR,TI,LCSC C1972959,https://www.lcsc.com/product-detail/C1972959.html,
+Electronics,TPS54302,"U5,U6",2,15,0.2538,3.81,TPS54302DDCR,TI,LCSC C311983,https://www.lcsc.com/product-detail/C311983.html,
+Electronics,TS3USB30ERSWR,U2,1,7,0.5769,4.04,TS3USB30ERSWR,TI,LCSC C73880,https://www.lcsc.com/product-detail/C73880.html,
+Electronics,USB_C_Receptacle_USB2.0_16P,"USB1,USB2",2,15,0.0848,1.27,HC-TYPE-C-16P-01A,HCTL,LCSC C2894897,https://www.lcsc.com/product-detail/C2894897.html,
+Electronics,W25Q128JVS,"U3,U4",2,12,2.2777,27.33,W25Q128JVSIQ,Winbond,LCSC C97521,https://www.lcsc.com/product-detail/C97521.html,"U3 is the main flash, U4 (the second one, for settings) is hand fitted"
+Electronics,SK9822-EC20 RGB LED,"30 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",30,165,0.0860,14.19,SK9822-EC20,OPSCO Optoelectronics,LCSC C2909059,https://www.lcsc.com/product-detail/C2909059.html,
+Electronics,Tactile switch (EVQP7C),"SW1,SW2",2,15,0.1868,2.80,EVQP7C01P,PANASONIC,LCSC C388883,https://www.lcsc.com/product-detail/C388883.html,
+Electronics,75pF,"C30,C36",2,100,0.0033,0.33,0402CG750J500NT,FH,LCSC C37809,https://www.lcsc.com/product-detail/C37809.html,
+Electronics,0Ω,"22 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",22,200,0.0028,0.56,0402WGF0000TCE,UNI-ROYAL,LCSC C17168,https://www.lcsc.com/product-detail/C17168.html,
+Electronics,100nF,"102 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",102,700,0.0093,6.51,CL05B104KB54PNC,Samsung Electro-Mechanics,LCSC C307331,https://www.lcsc.com/product-detail/C307331.html,
+Electronics,10kΩ,"R100,R101,R29,R33,R37,R93,R94,R97,R13 (DNP)",8,100,0.0031,0.31,0402WGF1002TCE,UNI-ROYAL,LCSC C25744,https://www.lcsc.com/product-detail/C25744.html,"R13 is do-not-populate, hand fitted if needed"
+Electronics,10kΩ,R31,1,20,0.0261,0.52,ARG02BTC1002,Viking,LCSC C2902636,https://www.lcsc.com/product-detail/C2902636.html,
+Electronics,10µF,"C121,C19,C31,C40,C77",5,35,0.3859,13.51,CL31B106KBHNNNE,Samsung Electro-Mechanics,LCSC C89632,https://www.lcsc.com/product-detail/C89632.html,
+Electronics,10µH,"L2,L3",2,20,0.0515,1.03,APH0630T100M,APV,LCSC C5349698,https://www.lcsc.com/product-detail/C5349698.html,
+Electronics,13.3kΩ,"R20,R26",2,100,0.0019,0.19,FRC0402F1332TS,FOJAN,LCSC C2974007,https://www.lcsc.com/product-detail/C2974007.html,
+Electronics,15p,"C3,C4",2,100,0.0042,0.42,0402CG150J500NT,FH,LCSC C1548,https://www.lcsc.com/product-detail/C1548.html,
+Electronics,1MΩ,"R35,R46",2,100,0.0026,0.26,0402WGF1004TCE,UNI-ROYAL,LCSC C26083,https://www.lcsc.com/product-detail/C26083.html,
+Electronics,1kΩ,"R2,R23,R36,R4,R5,R6,R98,R99",8,100,0.0040,0.40,0402WGF1001TCE,UNI-ROYAL,LCSC C11702,https://www.lcsc.com/product-detail/C11702.html,
+Electronics,1nF,C45,1,50,0.0126,0.63,0402CG102J500NT,FH,LCSC C53547,https://www.lcsc.com/product-detail/C53547.html,
+Electronics,1µF,"C114,C120,C24,C41,C76",5,50,0.0122,0.61,CL05A105KA5NQNC,Samsung Electro-Mechanics,LCSC C52923,https://www.lcsc.com/product-detail/C52923.html,
+Electronics,2.2kΩ,"R79,R80,R81,R82",4,100,0.0040,0.40,0402WGF2201TCE,UNI-ROYAL,LCSC C25879,https://www.lcsc.com/product-detail/C25879.html,
+Electronics,20kΩ,R21,1,100,0.0024,0.24,0402WGF2002TCE,UNI-ROYAL,LCSC C25765,https://www.lcsc.com/product-detail/C25765.html,
+Electronics,22µF,"C28,C29,C34,C35",4,40,0.1747,6.99,CL31A226KAHNNNE,Samsung Electro-Mechanics,LCSC C12891,https://www.lcsc.com/product-detail/C12891.html,
+Electronics,27Ω,"R7,R8",2,100,0.0040,0.40,RC0402FR-0727RL,YAGEO,LCSC C138021,https://www.lcsc.com/product-detail/C138021.html,
+Electronics,3.3u,L1,1,10,0.2856,2.86,AOTA-B201610S3R3-101-T,ABRACON,LCSC C42411119,https://www.lcsc.com/product-detail/C42411119.html,
+Electronics,33Ω,"R3,R63,R64",3,100,0.0050,0.50,RC0402FR-0733RL,YAGEO,LCSC C138002,https://www.lcsc.com/product-detail/C138002.html,
+Electronics,35.7kΩ,R30,1,50,0.0201,1.01,ARG02BTC3572,Viking,LCSC C2681604,https://www.lcsc.com/product-detail/C2681604.html,
+Electronics,4.7kΩ,"21 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",21,200,0.0029,0.58,0402WGF4701TCE,UNI-ROYAL,LCSC C25900,https://www.lcsc.com/product-detail/C25900.html,
+Electronics,4.7µF,"C10,C23,C6,C7,C9",5,50,0.0228,1.14,CL05A475MP5NRNC,Samsung Electro-Mechanics,LCSC C23733,https://www.lcsc.com/product-detail/C23733.html,
+Electronics,4.7µF,"C131,C26",2,20,0.1178,2.36,CL31B475KBHNNNE,Samsung Electro-Mechanics,LCSC C51205,https://www.lcsc.com/product-detail/C51205.html,"footprint mismatch: C26 and C131 are 0402 on the board, this part is 1206. a 10V cap was fitted instead, so only 9V PD works"
+Electronics,49.9Ω,"R18,R24",2,100,0.0017,0.17,RC-02K49R9FT,FH,LCSC C140147,https://www.lcsc.com/product-detail/C140147.html,
+Electronics,5.1kΩ,R22,1,100,0.0026,0.26,0402WGF5101TCE,UNI-ROYAL,LCSC C25905,https://www.lcsc.com/product-detail/C25905.html,
+Electronics,ABM8-272-T3,Y1,1,7,0.6037,4.23,ABM8-272-T3,ABRACON,LCSC C20625731,https://www.lcsc.com/product-detail/C20625731.html,
+Electronics,100Ω,"R48,R49,R50,R51",4,100,0.0044,0.44,RC0402FR-07100RL,YAGEO,LCSC C106232,https://www.lcsc.com/product-detail/C106232.html,"shipped as C106232 (Yageo RC0402FR-07100RL), same 100 ohm 0402"
+Electronics,RP2350B (MCU),U1,1,7,1.83,12.81,SC1510(13) (DigiKey 2648-SC1510(13)CT-ND),Raspberry Pi,DigiKey,https://www.digikey.com/en/products/result?keywords=2648-SC1510%2813%29CT-ND,"13"" reel, cut tape"
+Electronics,"Pogo-pin connector, 6 position SMD right angle, male (PG-6P-2.5-5.5H-SM-RA)","J1,J3,J5,J7",4,20,1.5423,30.85,PG-6P-2.5-5.5H-SM-RA,Shenzhen Yiwei,AliExpress,https://www.aliexpress.us/item/3256803470452511.html,"bought 20 male and 20 female for $61.69 including tax, split evenly (the cent of rounding is on this row)"
+Electronics,"Pogo-pin connector, 6 position SMD right angle, female (PG-6P-2.5-5.5H-SM-RA)","J2,J4,J6,J8",4,20,1.5423,30.84,PG-6P-2.5-5.5H-SM-RA,Shenzhen Yiwei,AliExpress,https://www.aliexpress.us/item/3256803470452511.html,same order as the male connectors
+Purchased,"N52 3x1mm neodymium disc magnets, lot",switches,,2,5.83,11.66,N52 3*1,,AliExpress,https://www.aliexpress.us/item/3256812318003650.html,"charged in CNY, USD is from the card statement"
+Purchased,N35 4x2mm neodymium disc magnets,,,1,8.90,8.90,N35 4x2mm,,AliExpress,https://www.aliexpress.us/item/3256809888957872.html,"one listing, this is the size variant. charged in CNY"
+Purchased,N35 4x1mm neodymium disc magnets,,,1,6.58,6.58,N35 4x1mm,,AliExpress,https://www.aliexpress.us/item/3256809888957872.html,"one listing, this is the size variant. charged in CNY"
+Purchased,"PETG filament 1.75mm 1kg, white",,,1,17.99,17.99,"Polymaker PETG, white",Polymaker,Amazon,https://www.amazon.com/dp/B0FG3FHG29,"item price, shipping and tax not on the order page"
+Purchased,"PETG filament 1.75mm 1kg, transparent",keycaps,,1,14.39,14.39,OVERTURE High Speed PETG,OVERTURE,Amazon,https://www.amazon.com/dp/B07SB761QR,"item price, shipping and tax not on the order page"
+Purchased,"M2 x 5mm flat head machine screws, 50 pack",bottom plate,,1,5.99,5.99,,KEDIAS,Amazon,https://www.amazon.com/dp/B0H5JXD9YQ,"item price, shipping and tax not on the order page"
+Purchased,"N52 3x1mm neodymium disc magnets, 1000 pack",switches,,1,23.99,23.99,N52-D3x1mm,AplysiaTech,Amazon,https://www.amazon.com/dp/B0F4CD3GC1,"item price, shipping and tax not on the order page"
+Purchased,"N52 3x2mm neodymium disc magnets, 600 pack",,,1,21.59,21.59,N52 3x2mm,AplysiaTech,Amazon,https://www.amazon.com/dp/B0G52HW8SY,"item price, shipping and tax not on the order page"
+Purchased,4-layer bare PCB,,,5,6.34,31.70,GERBER-Voided-Oblivion,JLCPCB,JLCPCB,https://jlcpcb.com,"fab only, gerbers in Voided-Oblivion/jlcpcb/"
+Purchased,Solder paste stencil,,,1,7.16,7.16,,JLCPCB,JLCPCB,https://jlcpcb.com,
+Purchased,Rubber feet,,,0,0.00,0.00,,,owned,,"reused from my last keyboard, not bought for this"
+Adjustment,"Free LCSC samples, not charged (AO3401A, SM03B-SRSS-TB, SN74LVC2T45DCUR)",,,,,-5.08,,,,,takes the three free-sample rows above back to what was paid
+Adjustment,"Shipping, tariff and sales tax",,,,,35.20,,,,,"DigiKey tariff 0.96, shipping 4.99, tax 0.83. LCSC freight 2.16. JLCPCB shipping 23.93, tax 2.33. the AliExpress rows already include tax"
+TOTAL,Everything bought for the 5 boards,,,,,439.27,,,,,"sum of every Total above, matches docs/costs.md"
