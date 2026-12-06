@@ -1,12 +1,8 @@
 # Build log
 
-dated, newest on top. a few lines per session: what got wired or decided, what tripped me up, what's open, what's next.
+calc details live in the [schematic-design pages](schematic-design/index.md)
 
-this is the pick-back-up-after-being-busy page. read the top entry and you're back in it.
-
-calc details live in the [schematic-design pages](schematic-design/index.md), what was left to wire in the [schematic checklist](schematic-checklist.md), and what was left to place and route in the [layout checklist](layout-checklist.md).
-
-"done" in here keeps moving.
+"done" in here keeps moving >w<
 
 the commits go `schematic done?` back in 2025, then `power schematic done`, then `i think the schematic is acctualy done this time, (besides little tiny things)`, then `pcb almooost done`, then `i think everything but silk is acctualy done this time for reals`.
 

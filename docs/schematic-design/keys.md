@@ -191,6 +191,9 @@ So trace length on the sensor side is a noise-pickup question, which is why the 
 
 - The GH39F never states an output impedance. All its parameters are "No load", and the only related figure is a note to measure with a >10kΩ instrument, which is a *load* requirement rather than a source impedance.
 - The 65$\mu$A sink figure above comes from the sensor side and is the number the whole slew case rests on. It deserves a bench measurement on the first board.
+- Measured on the board: a held key on mux 0 pulling its channel ~0.9 V below the one before was fully settled with a 2 $\mu$s firmware settle and ~190 counts short at 1 $\mu$s (plus ~1-3 $\mu$s of code before the sample either way).
+- So the sink is a bit slower than the 1.3 V/$\mu$s above. Falling steps are the slow ones like predicted, rising ones were fine at 0.
+- Firmware settles 4 $\mu$s, scan ~164 $\mu$s. Details in the [firmware log](../firmware/log.md).
 - Scan order is free to choose, and choosing it to minimise large falling steps between consecutive channels would cut the slew term, but with 8.6x margin there's no reason to bother.
 - Charge injection on channel switch is not specified by either vendor at any voltage. With 8.6x timing margin there's room to absorb it, but if per-key readings show a dependence on *which key was scanned previously*, this is the mechanism.
 

@@ -5,7 +5,7 @@ every tile has to get new firmware, and rn that means a usb cable into every sin
 
 ### Relevant constraints
 - Only the central is plugged into the host, the rest only get stuff over the links
-- An image is ~150 KB (hwtest) / ~76 KB (vo-fw) today, and it's only going to grow
+- An image is ~~\~150 KB (hwtest) / ~76 KB (vo-fw)~~ ~173 KB (vo-fw with `console` + `bench`) today, and it's only going to grow
 - Core 0 runs its code out of U3 (XIP), so U3 can't be erased or written while core 0 is running from it
 - Core 1 is RAM only and never touches flash, so it keeps routing no matter what U3 is doing
 - An interrupted update doesn't have to be survivable on its own, fixing a tile by hand in BOOTSEL is fine. a desktop app does all this eventually anyway
@@ -63,15 +63,25 @@ a chunk that isn't the next one in order just gets dropped, and the central send
 
 ### update.py
 
-the pc does all the thinking and the central is just a pipe. `RELAY` (0x11) goes over USB in the same envelope as a link frame: edge (0xFF = let core 1 route it, 0-3 = out that edge), link kind, payload.
+the pc does all the thinking and the central is just a pipe.
 
-the central sends it on as is, and every `UPDATE_ACK` for it comes back up the console as a text line (`ack 18046bb4 1 4096 dadc0731`). so the steps are all in python, and the desktop app can do the exact same thing later
+`RELAY` goes over USB: edge (0xFF = let core 1 route it, 0-3 = out that edge), link kind, payload.
 
-`./update.py hwtest.uf2` does every tile, furthest first. hops are a BFS over `gr`'s x,y from the central, which is the same thing the COORD flood does when it builds the tree, so it never needs to go on the wire.
+the central sends it on as is, and every `UPDATE_ACK` for it comes back up as an `ACK` report.
 
-after each tile reboots it asks it for `v`, and if the CRC of its own flash isn't the uf2's it stops before getting to the ones closer in. the central goes last through picotool, same as `flash.fish`.
+all of it goes over raw HID instead of the console now (`host.rs`, one 64 B report each way a ms), so nothing needs a terminal.
 
-`./update.py hwtest.uf2 4` does just tile 4
+the steps are all in python, and the desktop app can do the exact same thing later.
+
+`./update.py vo-fw.uf2` does every tile, furthest first.
+
+hops are a BFS over `GRID`'s x,y from the central, which is the same thing the COORD flood does when it builds the tree, so it never needs to go on the wire.
+
+after each tile reboots it sends it an idle `QUERY` (the central's id as the data), and if the CRC of its own flash isn't the uf2's it stops before getting to the ones closer in.
+
+the central goes last, `BOOTSEL` over HID then picotool.
+
+`./update.py vo-fw.uf2 4` does just tile 4
 
 `v` hashes whole 256 B pages, so it matches the uf2 byte for byte (picotool writes whole pages too)
 
@@ -106,6 +116,16 @@ the central's key scan blocks ~320 $\mu$s a pass and the console only gets one 6
 so `update.py` sends 2 windows and turns the central's keys off for the transfer, **162 KB in 0.41 s**.
 
 ~460 KB/s is about the most the tile can take (a page program every ~5 chunks plus the bitwise CRC), so that's nearly all of it *Yippee.*
+
+then it moved to raw HID and got slow again on purpose lol.
+
+one 48 B chunk per report and a report a ms is the ceiling: 175 KB in 3.75 s, 47 KB/s, 0 go backs.
+
+keys on the whole time and no `k off` needed, still 2 windows in flight.
+
+hwtest -> vo-fw on both, then back with vo-fw as the central, worked with `--check-last`, every CRC right.
+
+a few seconds a tile is fine for something that happens this rarely
 
 ### what's left
 - ~~chunk size and how many in flight before an ack, gets measured~~ 48 B, a window of 16, acks every 16. fast enough, not tuned

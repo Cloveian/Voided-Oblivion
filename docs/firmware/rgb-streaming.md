@@ -194,7 +194,7 @@ USB on core 0, mailbox to core 1.
 2. The CDC input and a host sender
 3. The LampArray descriptor and report handling
 
-1 and 2 are in hwtest, the hacky way (the canvas off the console port, not its own CDC yet). gray8 and rgb888 both work end to end, a rainbow sweep across all 4 tiles came out right first try
+1 and 2 are in ~~hwtest~~ vo-fw behind the `console` feature, the hacky way (the canvas off the console port, not its own CDC yet). gray8 and rgb888 both work end to end, a rainbow sweep across all 4 tiles came out right first try
 
 
 Back to [firmware index](index.md) · [intertile comms](intertile-comms.md) · [main topology](main-topology.md) · [log](log.md)

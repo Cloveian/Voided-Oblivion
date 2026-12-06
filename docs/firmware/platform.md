@@ -72,6 +72,6 @@ Wrote the same test firmware in [C](https://github.com/Cloveian/Voided-Oblivion-
 
 ~~Risk: the SM->SM DMA byte relay and a USB SOF event probably need raw registers (`embassy_rp::pac`), check if `embassy-usb` exposes SOF.~~
 
-There is no SM->SM path, and the relay is a PIO bit relay rather than DMA: see [inter-tile comms](intertile-comms.md#relaying). `embassy-usb` does not expose SOF; `SOF_RD` and `SOF_TIMESTAMP_LAST` are in the PAC.
+There is no SM->SM path, and the relay is a PIO bit relay rather than DMA: see [inter-tile comms](intertile-comms.md#relaying). `embassy-usb` does not expose SOF; `SOF_RD` and `SOF_TIMESTAMP_LAST` are in the PAC. core 1 just reads `pac::USB.sof_rd()` every pass and that's plenty.
 
 Back to [firmware index](index.md) · [pin map](pin-map.md) · [truth table](truth-table.md) · [log](log.md)

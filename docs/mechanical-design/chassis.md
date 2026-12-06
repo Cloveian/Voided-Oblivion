@@ -127,3 +127,10 @@ Epoxy depth sets the gap: 0.05 mm per side = 0.1 mm.
 The epoxy also holds the magnets in, each one pulls ~400 g at 0.1 mm.
 
 Scuff the PETG pockets, CA bonds poorly to PETG.
+
+### less theory more looky
+Ok, after physically testing (by eye) the best placement seems to be 2 $\cdot$ 4 + 2 $\cdot$ 4 of 3 $\cdot$ 2 mm. 
+![](../media/chasiss-magnet-test.png)
+when stealing the space on top of the submodule pins (cuz there is no chance i am making submodules before a rev 2 PCB) when there are magnets close to the hall sensor it lines up perfectly between 2 magnets so the read from the sensor is close to neutral... i just hope it doesn't mess with the mechanical side of the switch movement (making it stick)
+
+so...... i probably need to design this now...

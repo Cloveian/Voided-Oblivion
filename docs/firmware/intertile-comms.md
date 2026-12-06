@@ -256,6 +256,8 @@ Scheduled won, but not *how*, and it's the thing the relay SM is waiting on to b
 
 lean: SOF, and a central with no host (just on a charger) falls back to its own timer.
 
+**Decision:** SOF. consistent latency matters more than lower latency, so the frame gets locked to the host and every tile samples on SYNC, even tho send on change would average about the same (~0.6-0.7 ms) with a wider spread.
+
 #### how the tiles find the frame
 
 | | how | |

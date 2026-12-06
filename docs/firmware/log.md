@@ -1,8 +1,276 @@
 # Firmware log
 
-dated, newest on top. same job as the [schematic build log](../build-log.md).
+## 2026-12-05: keys lit by type, and the buck sings
 
-read the top entry and you're back in it.
+every key shows what it is.
+
+trans flag colours: letters and ; ' , . / white, numbers blue, the other symbols and esc / tab / bksp / del / enter / space pink, mods orange, brighter the deeper it goes.
+
+the central sends each tile its 30 usages after a walk (`VIEW`, kind 18, routed by tile id like `PIXELS`), with where the tile sits and which way it's turned as the keymap sees it.
+
+a tile that hasn't been told yet keeps the old red / blue depth view.
+
+a walk wipes the central's routes till each tile's `KEYS` comes back up, so a tile only gets its `VIEW` after that.
+
+caps is gone (blegh), that key is Mod till there's macros.
+
+the LED buck whined with all 30 keys lit at rest.
+
+dimming with the colour bytes is the SK9822's ~4.7 kHz PWM, and the TPS54302 at that light load is in Eco-mode pulse skipping, so the load pulsing landed right in hearing range.
+
+dimming with the 5-bit current field instead (3 at rest -> 10 at the bottom, colour bytes at full) and it's quiet.
+
+a TPS54308 (forced CCM, same footprint) would fix it for real on the next spin.
+
+shape beats the cable now.
+
+the grid gets turned so it lies wider than tall like the maps (2 tiles 12x5, one 6x5), and of those 2 turns the cable nearest the top wins, then left.
+
+so a pair plugged in by an N port is the 60% with the cable out the left, not a 5x12 column where the bottom tile types nothing.
+
+the lights stay in step over the whole grid now.
+
+whatever pattern the central shows goes to every tile when it changes or a tile joins, and every 5 s each tile gets told how far in it should be, cuz each one runs off its own crystal.
+
+the gradient lays itself out off the tile's `VIEW`, so it runs on over the joints the way the keymap sees it, `l grad trans a 30` lines up across both.
+
+the joint still shows a bit cuz light bleeds through the edges differently, more on the long edge.
+
+an old central and a new tile disagree on kind 18's length, so going to this build needs `update.py --check-last` once.
+
+next is sorting out 2 powered tiles getting joined, then whatever a beta needs (a remote, a license, its own USB PID, a udev rule file).
+
+---
+
+## 2026-12-03: 2 full tiles, it's a 60% now
+
+up comes off the cable.
+
+the side the central's USB cable is plugged into faces up, off the PD chips seeing an attach, so a plain host cable with no contract counts.
+
+both ports plugged is N, same port the USB mux picks.
+
+`gr up` still wins over it but it's RAM only, a replug goes back to the cable.
+
+moving the cable walks the grid again.
+
+the keymap is the actual [60%](../media/layouts/60-percent.png), 12x5, 2 tiles on their side.
+
+the 10x6 before was 2 portrait tiles side by side, which was never a layout, so stacking them just put half the keys off the map.
+
+one tile on its side gets the left half with Esc and ` over z and x bottom left for osu.
+
+both tiles have all 30 keys and i'm typing on it rn. *Yippee.*
+
+next is keymaps per shape on U4 instead of 2 tables, then windows and the relay SM.
+
+---
+
+## 2026-11-24: one keyboard out of 2 tiles
+
+a first cut of the [1 ms frame](intertile-comms.md#the-1-ms-frame-the-details-draft-nothing-picked).
+
+the root sends `FRAME_SYNC` (kind 16) down the tree every 250 core 1 passes (1 ms off its own tick, no SOF yet).
+
+every tile answers with `KEYS` (kind 17, tile id + 30 down bits) up to its parent, store and forward.
+
+no windows and no relay SM in it yet.
+
+kinds went 16 -> 32 so the core 1 tables doubled.
+
+the central merges everyone's keys into its one report on a 10x6 keymap off the 60% layout, a lone tile gets the left half.
+
+a tile that goes quiet for 20 ms has its keys let go.
+
+tile 3's keys came out of tile 5's USB first try (RGui and Enter, that's where its 2 switches sit).
+
+the tile on USB walks by itself now so there's no `gr` before typing.
+
+`embassy-usb` takes 4 handlers, and a 5th one panics before USB even starts, so both tiles needed BOOTSEL to come back.
+
+the bus reset and the configured flag share one handler now.
+
+core 1's worst pass went 558 -> 586 of 600 cycles with KEYS going, which is getting *tight*.
+
+frames start on the host's SOF now.
+
+core 1 reads `SOF_RD` every pass and starts a frame when it changes, 11226 frames in 11227 ms, and a central with no host makes its own every 1.1 ms.
+
+that read put core 1's worst pass at 601 of 600 cycles, so there's no room left in there.
+
+every tile samples on SYNC.
+
+core 1 rings a SIO doorbell at core 0 when a frame starts, and the scan + step run in an interrupt executor (`SWI_IRQ_0`) so nothing in the normal executor can make them late.
+
+KEYS goes up a fixed 400 $\mu$s after SYNC.
+
+stepped 150-570 $\mu$s after SYNC (worst 995) with it all sharing the one executor -> 235-319 $\mu$s.
+
+the scan only runs once a frame now, not ~4 times a ms, and the LEDs got their own task.
+
+the central waits for everyone's KEYS from the same frame before it builds the report, so its own keys don't beat the rest by a frame anymore.
+
+built 464-683 $\mu$s after SYNC, 800 $\mu$s is the cutoff and anything later rides the next frame.
+
+### Decision
+
+SOF, consistent latency over lower latency.
+
+next is windows and the relay SM, and finding where the host actually polls in the ms so the cutoff isn't a guess.
+
+---
+
+## 2026-11-23: it's a keyboard now, and U4 holds the settings
+
+the central walks the grid (late on the 20th).
+
+no more flooding COORDs, it asks each tile who's next to it a ring at a time.
+
+`LOOK` frames (kind 6) carry SEE / PLACE / SAW with a 2 bit per hop source route, and `HERE` is just the tile id now, core 1 learns its routes off it.
+
+no epoch means the 1 in 256 reboot repeat is just gone.
+
+the tree is its own step after, for now a fewest hops stand in.
+
+2 tiles found first try.
+
+still open: a fast reboot doesn't get placed again, the same check ignores flip, a lost SAW drops a tile, and a second central doesn't mark the old one stale.
+
+IT TYPES.
+
+nkro HID keyboard (16 B report) with a boot fallback that resets on a bus reset, z and x bottom right for osu.
+
+the keyboard is interface 0 so the CDC port is `-if01` now, `flash.fish` and `update.py` cope (update.py picks the raw HID by its report descriptor).
+
+rapid trigger and 10 ms debounce.
+
+the debounce cuz x's magnet snapped back up and bounced into a second tap 2-10 ms after the release.
+
+a press from the top has to cross the actuation line, from under it rapid trigger takes over, no hysteresis band at the line anymore (that chattered).
+
+real mm.
+
+the GH39F reads ~1.48 counts/G at 3.3 V, the magnet is an N52 4 x 1.7 mm (Br 1.43 T), and the on axis field fit the measured counts with a 3.84 mm gap at the bottom.
+
+a power law `(z0 - d)^-n` with n 3.7, z0 8.6 mm turns counts back into depth, the exponential (k 0.623 /mm) is in there commented out as the one knob version.
+
+near the top 0.1 mm is only ~10 counts, under the ~12 count noise, so rapid trigger never moves less than 17 counts.
+
+near the bottom it's ~29.
+
+keys tune themselves.
+
+the bottom is the 3rd deepest press so one or two freak ones get thrown out, the top follows the key at rest (~1 s), and each key votes on which way its magnet moves.
+
+till 3 deep presses agree a key fires at 1 mm either way, then 0.5 mm.
+
+z was getting stuck held cuz its magnet settled ~25 counts *past* where it sat at boot, that's what the voting fixed.
+
+the new switches (way lower tolerance): full press ~465 / 515 counts on z / x, noise 14, 63 presses with 0 ghosts and nothing stuck.
+
+U4 talks.
+
+the QMI's direct mode on CS1 (GPIO19) at 25 MHz, 64 B a transfer from RAM with interrupts off (~25 $\mu$s) cuz nothing can come out of U3 while direct mode is on, not even a const.
+
+4 KB: erase ~45 ms, program ~29 ms, read ~15 ms, 0 bytes wrong on tiles 3 and 5.
+
+a 4 KB read in one go held the key scan up 2.3 ms, it yields every 64 B now.
+
+ekv on U4's first MB (4 KB pages, 256 of them, pinned to `=1.0.0` so the on disk format can't move under it).
+
+power fail safe, wear levelling, CRC, so 'industrial quality'™ without keeping 2 copies.
+
+a key survived a reflash and kept counting.
+
+profiles, 4 of them, actuation / rapid trigger / debounce each.
+
+`pr` lists them and `pr 2 a 0.4` changes one live, no replug.
+
+every field is its own ekv key and a missing one is the default, so a blank U4 types exactly like before and new fields just get added.
+
+no names, change counter or schema version yet, nothing reads them till sync and the config app.
+
+### Decision
+
+settings live on every tile, synced, cuz any tile can be the central.
+
+keymaps are per shape and shared across profiles, a shape is just the arrangement, and a new shape starts from the closest known one.
+
+profiles hold feel and lighting, switched by a key action or the config app.
+
+no stored animations, everything i want can be derived (presses rippling outward, layer / key type colours).
+
+calibration gets relearned every plug in, it moves with temperature and whatever's nearby.
+
+what a key learned (full press, direction) only gets saved as a baseline.
+
+the saved direction is worth 2 of the 3 votes so one deep press confirms it, and the 3 deepest start at 7/8 of the saved full so a few light taps after plugging in can only pull it down 1/8 a session (the first try saved 175 over 416).
+
+written at most once a minute, `fl k` shows it.
+
+next is profiles over raw HID, keymaps per shape and the sync once the board is back together, then the walk's 4 gaps and a 3rd tile.
+
+---
+
+## 2026-11-20: update.py on raw HID, and hwtest is gone
+
+[`update.py`](updates.md#updatepy) talks raw HID now, no console, no `k off`, no pyserial.
+
+ids come off `GRID`, the after-reboot check is an idle `QUERY`, the central goes into BOOTSEL with the `BOOTSEL` report.
+
+175 KB in 3.75 s a tile (47 KB/s), 0 go backs.
+
+hwtest -> vo-fw on both and back again with vo-fw as the central, every CRC right, so vo-fw doesn't need hwtest for updates anymore.
+
+the tree gets planned by the central, like Slot in [naming](naming.md) always said.
+
+find the whole grid first, then pick the tree.
+
+walk vs flood and what "best" means aren't picked yet.
+
+hwtest is retired, everything it had lives in vo-fw now.
+
+its tasks got merged into vo-fw's instead of next to them: keys_task still scans and paints, and the test patterns / stream / walk are just what it paints instead of the key colours.
+
+both tiles on it, every command answers, bad apple still streams (60 PIXELS a second into tile 4, 0 bad).
+
+`flash.fish` only builds vo-fw now (`./flash.fish 4 --no-default-features`).
+
+the LEDs are in the key path, which hwtest hid by painting from its own task.
+
+with the rail on a scan pass goes 222 -> ~1720 $\mu$s cuz the 128 B SPI write takes 1527 $\mu$s at 800 kHz, so keys get read slower than the 1 ms USB poll.
+
+`l hz 2000000` gets it to 839 $\mu$s.
+
+~~the 1 ms frame has to say where the paint goes (its own task, a faster SPI, or once per frame)~~ both.
+
+it paints once a ms at 8 MHz now, ~170-210 $\mu$s a frame and a scan pass with the LEDs on is ~250 $\mu$s again, noise the same (worst 14 either way).
+
+15 MHz (the EC20's max) was clean on both tiles through the shifter too, 8 is half of that for margin.
+
+the 1 ms frame still gets to say *where* in the ms it goes.
+
+USB says Voided Oblivion now (manufacturer "Voided Oblivion", product "Voided Oblivion Tile", like Wooting does it), not Cloveian.
+
+the tile number stays in the serial.
+
+`r 5vp` has `auto` now (vo-fw's VBUS rule, the default) next to `on` (waits for `bs_src`) and `off`.
+
+`stream.py` still sends `r 5vp off` at the end, which is forced off now, `auto` is what it means.
+
+### Decision
+
+startup on first plug-in aims for 1000 ms.
+
+cargo features for what a store bought keyboard wouldn't have: `console` (the shell, `t`, grid, status, leds, pd, and canvas streaming riding on the console port till it gets its own) and `bench` (hop, stress, hello / ping, `up`, gates, walk, forced rails).
+
+both on by default, `--no-default-features` for neither and the old status monitor comes back.
+
+next is picking how discovery works and what the tree optimizes, then the [1 ms frame details](intertile-comms.md#the-1-ms-frame-the-details-draft-nothing-picked).
+
+multi hop updates once a 3rd tile is on the chain.
+
+---
 
 ## 2026-11-19: updates over the links, and the relay SM
 
