@@ -24,6 +24,8 @@ fixed a whole lot of stale stuff
 
 ## 2026-08-20
 
+hours logged that day: 6:40
+
 okie so i ran a blind agent review and it found the fifth cold-start latch.
 
 the experiment was giving ai only the KiCad files, the datasheets and a one-page requirements brief (no docs, no prior reviews, no accepted-risk list) to break the anchoring chain, cuz all the inherited reviews inherited the last ones' triage and this page's numbers.
@@ -109,6 +111,8 @@ would run again before any future respin.
 
 ## 2026-08-17
 
+hours logged that day: 1:40
+
 finished the LED chain and stoped. yippee
 
 just the per-LED tracks, the trunk was already in. ripped a bit back off SM+ while i was in there.
@@ -121,6 +125,8 @@ im too eepy for this rn.
 
 ## 2026-08-16
 
+hours logged that day: 8:10
+
 okie so this is the big one™. routed most of the board in two goes, +3V3 was the bulk of it. pcb almooost done (╯°□°)╯︵
 
 started the LED chain proper, and deleted H1 and H10 while i was at it.
@@ -128,6 +134,8 @@ started the LED chain proper, and deleted H1 and H10 while i was at it.
 moved the GND and +3V3 zones around too.
 
 ## 2026-08-15
+
+hours logged that day: 4:55
 
 okie so put the board back, then did the rails.
 
@@ -139,9 +147,13 @@ that's what rip-up and reroute looks like.
 
 ## 2026-08-14
 
+hours logged that day: 2:25
+
 edges and corners. the little signal lines for each, nothing big.
 
 ## 2026-08-13
+
+hours logged that day: 4:00
 
 did lots. bunch of power and the mux(s)
 
@@ -149,6 +161,8 @@ did most of the PD+ zones while i was at it.
 
 
 ## 2026-08-12
+
+hours logged that day: 10:10
 
 power input routing. blaaa why does placeing and routing things take so looonnggggggggg >:c
 
@@ -158,6 +172,8 @@ VBUS zones front and back.
 
 
 ## 2026-08-09
+
+hours logged that day: 7:55
 
 okie so i said the schematic was done, besides little tiny things.
 
@@ -170,6 +186,8 @@ started `analysis/` and wrote the first review page, [schematic review 2026-08-0
 then more edits on the root sheet, power and keys. drc rules and stuff lol
 
 ## 2026-08-08: the sequal
+
+hours logged that day: 6:00 (shared with the other entry for this day)
 
 okie so this started as "is the MAX40203 even available" and turned into three connected decitions.
 
@@ -193,6 +211,8 @@ summary so far:
 
 ## 2026-08-08
 
+hours logged that day: 6:00 (shared with the other entry for this day)
+
 okie so i picked the edge connector and it unblocked the per-side FET (two decitions that turned out to be the same decision).
 
 full working in [module-connectors](design-choices/module-connectors.md#revisit-i-picked-a-real-connector-and-it-killed-the-custom-cutout-idea) and [power](schematic-design/power.md#hv-per-side-switches-picking-the-fet).
@@ -215,6 +235,8 @@ summary so far:
 - submodule connector closed: 4-pin machined (Swiss) pin headers, socket on the tile. riskable warned they wear out, a real objection on the wrong axis cuz submodules mount and stay. [working](design-choices/submodules.md#picking-the-connector-body-machined-pin-headers)
 
 ## 2026-08-05: the sequal
+
+hours logged that day: 7:25 (shared with the other entry for this day)
 
 okie so i ran 11 independent agents, one per chip block, each one got the project's power architecture and the role its part has to play but deliberately not the schematic so their conclusions could be diffed against what i acctualy drew.
 
@@ -286,6 +308,8 @@ that's separate from the PD power budget tho.
 
 ## 2026-08-05
 
+hours logged that day: 7:25 (shared with the other entry for this day)
+
 okie so i went to write up the level shifter as a "better safe than sorry" precaution and it turned out not to be one.
 
 full working in [rgb](schematic-design/rgb.md#picking-the-level-shifter), snag writeup in [implementation](schematic-design/implementation.md#rgb-level-shifter).
@@ -329,6 +353,8 @@ U8 74AHCT125 is still placed on +5VP and the swap is the next edit.
 
 ## 2026-07-29
 
+hours logged that day: 0:05
+
 okie, PCB day.
 
 refreshed the footprint library. (just reorganized it)
@@ -346,11 +372,15 @@ just the parts dumped on the board for now, no outline or routing yet.
 
 ## 2026-07-27
 
+hours logged that day: 0:10
+
 keys sheet today (`keys.kicad_sch`), no PCB yet.
 
 put the LEDs on, and their caps, and the level shifter (U8, a `74AHCT125` for now).
 
 ## 2026-07-17
+
+hours logged that day: 1:45
 
 okie so i worked through everything the reviews left.
 
@@ -370,6 +400,8 @@ the only one left is the cap voltage-derating pass on the VBUS and PD+ ceramics 
 
 
 ## 2026-07-16
+
+hours logged that day: 0:45
 
 okie so i drew the full switching circuit (LM2903 dual comparator + TLV431 + Q1/Q2/Q3), including the enable-from-trigger trick: U11A runs both switches and U11B (swapped inputs + 3V3 pull-up) drives the clean-buck EN off the *same* comparison so the buck enable doesn't depend on PD+ (the rail it's starting).
 
@@ -400,6 +432,8 @@ walk the bring-up order explicitly.
 
 ## 2026-07-12
 
+hours logged that day: 0:15
+
 okie so i went to acctualy implement the VBUS front-end and reality pushed back.
 
 documented it as implement -> snags -> re-brainstorm -> re-select in [implementation](schematic-design/implementation.md#vbus-front-end-the-6v-handoff) (didn't touch the original plan in [power](schematic-design/power.md): kept it as the record).
@@ -429,6 +463,8 @@ naming to reconcile: the KiCad session called the shared 5V `+5V_BUS` and the va
 pick one so the nets match the docs.
 
 ## 2026-07-05
+
+hours logged that day: 0:25
 
 okie so i worked out the VBUS front-end wiring: 2x SS54 combine the ports into VIN and a TLV1805 comparator watches VIN and drives Q1 (VBUS->BS+, default on) and Q2 (VBUS->PD+, default off) at ~6V.
 
