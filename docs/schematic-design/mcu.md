@@ -197,7 +197,7 @@ The RP2350 datasheet carries an inline warning in its GPIO/pads chapter: *"Under
 
 The later-stepping changelog describes the fix as *"increased leakage current on Bank 0 GPIO when pad input is enabled: the pad circuit is modified to eliminate the erroneous leakage path through the input buffer."*
 
-The [inter-tile neighbour detection](comms.md#inter-tile-uart-lines-not-drawn-yet) scheme depends on an Rx line reading **low** when no neighbour is present.
+The [inter-tile neighbour detection](comms.md#inter-tile-uart-lines) scheme depends on an Rx line reading **low** when no neighbour is present.
 
 If that relies on an *internal* pull-down, the failure mode is a phantom neighbour on an empty edge, which corrupts topology discovery.
 

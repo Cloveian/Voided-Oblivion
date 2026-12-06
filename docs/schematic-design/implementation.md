@@ -266,8 +266,8 @@ and the cleanup items, all done:
 - mux VCC -> 3V3 (off BS+, immune to the handoff spike).
 
 ### the one thing left
-- cap voltage-derating pass: the 10$\mu$F ceramics on VBUS/PD+ (up to 20V) lose most of their value at bias. respec **$\geq$25-35V X5R/X7R** and size for the derated value. not a showstopper, just a values pass.
+- ~~cap voltage-derating pass: the 10$\mu$F ceramics on VBUS/PD+ (up to 20V) lose most of their value at bias. respec **$\geq$25-35V X5R/X7R** and size for the derated value. not a showstopper, just a values pass.~~ **done**, and it turned out to be a footprint problem, see [capacitor footprints](#capacitor-footprints): C28/C29/C34/C35 are 22$\mu$F 1206, C31 is 10$\mu$F 1206 (50V) and C26 is 4.7$\mu$F.
 
-so: the whole power + USB/PD front-end is done bar the cap-derating pass. parts are in [chips](../chips.md).
+so: the whole power + USB/PD front-end is done. parts are in [chips](../chips.md).
 
 Back to [schematic-design index](index.md) · [build log](../build-log.md) · [checklist](../schematic-checklist.md)

@@ -112,7 +112,7 @@ The pogo-adjacent ones matter most: once two tiles are mated, those contacts are
 ## Phase 4: close out
 
 - [ ] Decide the 0.15mm / 0.25mm question. 195 `track_width` + 55 `drill_out_of_range` violations are the Pi reference fanout, which needs 0.15mm track and 0.25mm drill at 0.4mm QFN pitch. Either relax `min_track_width`/`min_through_hole_diameter`, or accept the fanout can't be coarser. Do not "fix" it by widening, that breaks the escape.
-- [ ] `AM0:15` and `AM1:15` are floating: **tie both to GND**. Two resistors, and it's the only outright defect on the keys sheet.
+- [x] `AM0:15` and `AM1:15` were floating: **tied to GND** through R66 / R65 (0$\Omega$), checked in the netlist.
 - [ ] `R38` routing is not a copy of `R34`: R34 is a +3V3 pull-*up*, R38 is a GND pull-*down*. The 5 copied `+5VP EN` segments assume the wrong topology.
 - [ ] GND stitching: perimeter, around the RP2350B, under both bucks, and either side of every L4 trace crossing an L3 pour boundary.
 - [ ] Refill zones (`B`), run DRC, and confirm the `PD_TRUNK*` / `CORNER_VOID_*` rule areas exist: **the rules that depend on them are inert until they do, with no error shown.**

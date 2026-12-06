@@ -6,12 +6,28 @@ Designed by **Clover**
 
 ![Voided Oblivion, top](docs/media/rev-1-top.png)
 ![Voided Oblivion, bottom](docs/media/rev-1-bottom.png)
+![Two tiles joined as a 60%, with RGB on](docs/media/60-percent-built.webp)
 
-**Status: design complete, 2 boards assembled, case/chassis in design, firmware in progress.**
+![Demo video](docs/media/demo.mp4)
+
+> **I DO NOT RECOMMEND BUILDING THIS.** i am planning on making a *way* cheaper and better revision 2 soon.
 
 <sub>* not actually infinite but like way more than reasonable.</sub>
 
 <sub>** in a grid, and not 6x5 to 5x6, individual tiles need to be the same orientation (portrait or landscape; they can be rotated 180° tho)</sub>
+
+---
+
+## How to use it
+
+*(again, i don't recommend building this, this is just for the boards i already made)*
+
+1. flash every tile. grab a `.uf2` from the [firmware release](https://github.com/Cloveian/Voided-Oblivion-fw/releases/latest) (`vo-fw-0.1.0-keyboard.uf2` is the plain keyboard, the other one has the debug console and bench stuff in it too), hold BOOTSEL (SW1) while plugging the tile in, and drag the file onto the `RP2350` drive that shows up. after that [`update.py`](https://github.com/Cloveian/Voided-Oblivion-fw#update) updates the whole grid through whichever tile is plugged in, no more button holding.
+2. stick the tiles together. the magnets in the chassis hold them edge to edge and the pogo pins carry power and data across the joint. two tiles is a 60%.
+3. plug any one tile into your pc (any usb-c port on any tile) and it shows up as `Voided Oblivion`. the other tiles get power and talk through the joints. the keymap is the 12x5 one from [`docs/media/layouts/`](docs/media/layouts/), and which way is "up" depends on which side the cable comes out of.
+4. any usb-c pd charger works, the firmware just never asks for more than 9V (i fitted a 10V cap where a 50V one should go, see the [build log](docs/build-log.md#2026-12-05-the-one-footprint-mismatch)). one gotcha, if a charger is in port 1 the pc has to be in port 1 too, the data mux follows VBUS there.
+
+the [BOM](BOM.csv) has a link for everything i bought and [costs](docs/costs.md) is what it all cost.
 
 ---
 
@@ -25,7 +41,7 @@ Designed by **Clover**
 | **Power**       | FUSB302 PD port(s), TPS54302 bucks, comparator-based VBUS→PD/BS handoff                           |
 | **Sensing**     | Analog hall effect, 74HC4067 muxes into the ADC, 30 keys/tile                                     |
 | **Performance** | 1000 Hz polling, sub-1 ms latency, rapid trigger (in theory, if firmware is good at firmware-ing) |
-| **Time**        | ~100 hours spent on this project                                                                  |
+| **Time**        | ~239 hours spent on this project                                                                  |
 
 ---
 
@@ -47,8 +63,9 @@ Designed by **Clover**
 | -------------------------------------- | --------------------------------------------------------------------------------------------- |
 | [`Voided-Oblivion/`](Voided-Oblivion/) | KiCad files                                                                                   |
 | [`docs/`](docs/)                       | the design documentation                                                                      |
-| [`layouts/`](layouts/)                 | (proposed) keymaps made with [keyboard-layout-editor](http://www.keyboard-layout-editor.com/) |
+| [`docs/media/layouts/`](docs/media/layouts/) | keymap images for the 60%, 80% and 100% layouts                                         |
 | [`graphics/`](graphics/)               | silkscreen art                                                                                |
+| [Voided-Oblivion-fw](https://github.com/Cloveian/Voided-Oblivion-fw) | the firmware, in Rust on embassy-rp (separate repo, GPL-3.0), [prebuilt `.uf2` in the latest release](https://github.com/Cloveian/Voided-Oblivion-fw/releases/latest)                          |
 
 I removed the Datasheets from repo cuz they're manufacturer IP, and i would like to avoid making enemies.
 [`docs/datasheets.md`](docs/datasheets.md) indexes the parts list

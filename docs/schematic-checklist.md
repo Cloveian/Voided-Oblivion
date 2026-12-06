@@ -23,10 +23,10 @@ See [power](design-choices/power.md) for the full flow. Three rails: **HV** (per
 
 - [x] **FUSB302BMPX** USB-PD PHY: I$^2$C0 **SDA GPIO20 / SCL GPIO21**, **INT GPIO15**, CC1/CC2 from the active port (via CC mux, section 6)
 - [x] **TPS54302** x2 (same part, 2 BOM instances):
- - [x] **Clean buck** (HV->5V, always-on): input must work from ~5.5V (pre-PD) through 20V; feeds the LDO + OR's onto bootstrap
+ - [x] **Clean buck** (U5, always-on): **VIN on VBUS**, not PD+ (VBUS never disappears during a negotiation, so +5VA is up before Q1 opens). EN floats, R34 deleted, U11B output NC. Feeds the LDO + OR's onto bootstrap. [why](schematic-design/power.md#revisit-2026-08-20-the-first-handoff)
  - [x] **Big buck** (HV->5V, gated): enable on **GPIO14**; feeds RGB + submodules
  - [x] Each: inductor, input/output caps, feedback divider for 5V per datasheet
-- [x] **XC6220B331MR** 3.3V LDO off clean 5V: feeds MCU + hall sensors + mux (low-noise, this is the analog rail). **5-pin SOT-25 with a CE pin: tie CE to VIN** (always-on clean rail, must never gate off)
+- [x] **TLV76733DRVR** (C2848334) 3.3V LDO, **VIN = BS+** (alive pre-PD), EN tied to BS+ through R12 0$\Omega$: feeds MCU + hall sensors + mux. Replaced the XC6220B331MR, [why](schematic-design/power.md#revisit-the-as-built-part-is-a-tlv76733)
 - [x] ~~**MAX40203**~~ -> **LM66100DCKT** (C2832141) ideal diode: clean buck 5V -> shared **bootstrap** net
  - [ ] **CE (3) -> VOUT/BS+ via R15 0Ω**: always-on RCB. CE to GND silently disables reverse blocking
  - [ ] **C114 100nF -> 1$\mu$F** on VIN, local to the part
@@ -36,9 +36,9 @@ See [power](design-choices/power.md) for the full flow. Three rails: **HV** (per
 
 ## 3. Power: VBUS handoff & HV switching (hardware, no firmware)
 
-- [ ] **TLV1805** comparator watching VBUS vs ~6V resistor divider, drives two things at once:
- - [ ] **AO3415** P-FET: VBUS->bootstrap path, normally on, comparator turns OFF above ~6V
- - [ ] N-FET/switch: VBUS->local HV rail, normally off, comparator turns ON above ~6V
+- [x] **LM2903** (U11) + **TLV431** (U10), both powered from VBUS, watching VBUS against the trip (R30 35.7k / R31 10k, R22 5.1k + R46 1M hysteresis: LTP 5.640V, UTP 5.772V). Replaced the TLV1805 plan. Drives:
+ - [x] **AO3401** Q1 (turned off through **BC857** Q3): VBUS->bootstrap, normally on, off above the trip
+ - [x] **AO4407A** Q2: VBUS->local HV rail, normally off, on above the trip, C44 100nF soft-start
 - [ ] **AO4407A** x4 (Q4-Q7): HV per-side switches (one per edge), SOP-8 P-FET, 30V/9.5mΩ, **$\geq$2A continuous** design target against the connector's 4A ceiling. RC soft-start on gate (values below). ~~AO3401A x4~~: SOT-23 couldn't survive the connector's full current, [working](schematic-design/power.md#hv-per-side-switches-picking-the-fet)
  - [ ] **BC847B** (C20069135) x4: NPN level-shift, **Basic**. MCU GPIO0-3 -> base -> pulls the gate toward GND through R_soft
  - [x] ~~**BZX84C10** x4 gate clamps~~: **cut.** AO4407A is $\pm$25V, and at the 9V default Vgs is only -8.6V (35% of rating). They'd protect the flagged 20V mode only, for ~32mm$^2$ of scarce board
@@ -52,7 +52,7 @@ See [power](design-choices/power.md) for the full flow. Three rails: **HV** (per
  - **!firmware-note!** **FIRMWARE now owns overcurrent**: limit topology *before* enabling a path, using the tile map it already builds. Prevention, not tripping
 - [ ] **Wire the switch source to PD+ and the drain to the connector**, not the reverse, that orientation points every tile's body diode inward, so two neighbours with both switches open sit diode-to-diode and the edge net floats. Flipped, every tile permanently powers its neighbours. [why](schematic-design/power.md#the-body-diode-an-open-switch-only-blocks-outbound)
 - [ ] **!firmware-note!** **FIRMWARE: turn an edge switch OFF on neighbour loss.** An edge left enabled after a tile is yanked makes the next hotplug a hard hot-insert: the new tile's bulk charges through its own body diode with no soft-start in the path. This is what makes the Rx pull-down detection in section 7 load-bearing
-- [ ] **SS54** Schottky x(per VBUS->HV path): backfeed protection (40V/5A)
+- [x] **LM74700QDDF** x2 (U17/U18) + **NCE4009S** x2 (Q13/Q14): backfeed protection per VBUS->HV path, replaced the SS54 ([working](schematic-design/power.md#re-select-ss54--lm74700-q1))
 - [ ] Hold-up caps on bootstrap to cover the $\mu$s comparator->buck handoff
 
 ## 4. Key sensing
@@ -63,7 +63,7 @@ See [power](design-choices/power.md) for the full flow. Three rails: **HV** (per
  - [ ] Shared 4 select lines -> **GPIO8-11**
  - [ ] 30 keys into 32 channels = 2 spare channels (leave unconnected/test pads)
 - [x] ~~Consider sensor **bank-power gating**~~: **decided against** ([working](schematic-design/keys.md#sensor-bank-power-gating)). Fixed the LDO instead. Do route sensor VDD as its own net with a 0Ω link to +3V3 so it can be retrofitted.
-- [ ] Tie the 2 spare mux channels (AM0:15, AM1:15) to GND, currently floating
+- [x] Tie the 2 spare mux channels (AM0:15, AM1:15) to GND: done via R66 / R65 0$\Omega$
 - [ ] Sensors on the **clean 3.3V** rail, kept off the noisy buck
 
 ## 5. RGB
@@ -77,31 +77,29 @@ See [power](design-choices/power.md) for the full flow. Three rails: **HV** (per
 ## 6. USB-C (dual port + mux)
 
 - [ ] 2x USB-C receptacles (one horizontal edge, one vertical edge: for 90$^\circ$ reach)
-- [ ] **TMUX1574PWR**: muxes CC1/CC2/DP/DM between both ports, single SEL driven by VBUS-A detect
- - [ ] 100Ω series on CC lines (ESD)
- - [ ] Rd pull-downs on the RP2350B side
- - [ ] VBUS-A -> SEL detect circuit (resistor/transistor)
-- [ ] Selected port's CC -> single FUSB302 (section 2); non-selected port can't negotiate (stays 5V)
+- [x] **TS3USB30ERSWR** (U2): **D+/D- only** 2:1 mux, VCC on +3V3. SEL from **VBUS1** through 10k with a 3.3V zener clamp (port 1 wins when both are plugged)
+- [x] CC goes **direct** to each port's own FUSB302 (PD1, PD2), no CC mux and **no external Rd**: the FUSB302's own dead-battery Rd covers cold start ([working](schematic-design/comms.md#cold-start-where-rd-actually-comes-from)). Adding Rd would break the advertisement thresholds
+- [x] **TPD2E2U06DRL** ESD array per receptacle (U13, U14)
 - [ ] VBUS from both ports -> backfeed protection (section 3)
 
 ## 7. Inter-tile edge connectors
 
-Per side carries: **HV, Bootstrap, GND, Tx, Rx**. **Part picked: PG-6P-2.5-5.5H-SM-RA** (Shenzhen Yiwei), **2 per side** (one 6P male + one 6P female). Pinout is the palindrome with power x4, gender split falling out of the two bodies, see [module-connectors](design-choices/module-connectors.md#revisit-i-picked-a-real-connector-and-it-killed-the-custom-cutout-idea):
+Per side carries: **HV, Bootstrap, GND, Tx, Rx**. **Part picked: PG-6P-2.5-5.5H-SM-RA** (Shenzhen Yiwei), **2 per side** (one 6P male + one 6P female). Pinout is a palindrome with power x4, gender split falling out of the two bodies, see [module-connectors](design-choices/module-connectors.md#revisit-i-picked-a-real-connector-and-it-killed-the-custom-cutout-idea):
 
 ```
-GND GND HV HV BS Tx | Rx BS HV HV GND GND
+GND HV HV BS Tx GND | GND Rx BS HV HV GND
 <--------- 6P male ---------> | <-------- 6P female ------->
 pin: 1 2 3 4 5 6 | 1 2 3 4 5 6
 ```
 
-**GND outboard** (deliberate: the most exposed contacts should be ground, not the 20V rail). Per body: male = `GND GND HV HV BS Tx`, female = `Rx BS HV HV GND GND`.
+**GND outermost and flanking the signals** (reordered from the original GND-outboard `GND GND HV HV BS Tx`, which put Tx 10mm from a ground return, [why](design-choices/module-connectors.md#revisit-gnd-flanking-not-outboard)). Per body: male = `GND HV HV BS Tx GND`, female = `GND Rx BS HV HV GND`. Checked against the netlist.
 
 - [ ] Two footprints: **short (5un edge)** and **long (6un edge)**: like only mates like
 - [x] Gender rule: clockwise around the perimeter, every edge is male-then-female. Top L->R, Right T->B, Bottom R->L, Left B->T. Two neighbouring tiles traverse the shared edge in *opposite* rotational senses, so male always lands on female. Drawn as J1/J3/J7/J5 male, J2/J4/J8/J6 female
 - [ ] Both bodies symmetric about the edge midline: this is the one that silently maps HV onto Tx if you get it wrong
 - [ ] HV/GND get **4 contacts each** (1A per contact -> **4A per-side ceiling**, which is what sizes Q4-Q7 in section 3)
 - [ ] Rx line **pulldown, 4.7kΩ** per side to GND: **required by RP2350-E9**, which sources ~120$\mu$A and parks a floating input at 2.2V (phantom neighbour). 8.2k is the datasheet's boundary with only 171mV to VIL; 10k **fails**. [working](schematic-design/mcu.md#rp2350-e9-and-the-neighbour-detect-pull-downs)
-- [ ] Tx series-termination footprint per side, **populate 0Ω** (pads for 22-33Ω if it rings at 4 Mbaud)
+- [ ] Tx series-termination (R84-R87) per side: the ordered boards have **0Ω** placeholders, **22-33Ω** is the intent once it matters ([why](design-choices/module-connectors.md#this-alone-doesnt-get-me-to-1875-mbaud))
 - [ ] **Inter-tile UART pins, all four sides on PIO** ([why](design-choices/comms.md#revisit-the-piosm-allocation-was-built-on-a-wrong-assumption)): the hardware UARTs moved to submodule corners, because the PL011 caps at **7.8 Mbaud** while a PIO UART does ~18.75, so the slow path was on the high-traffic links
  - [ ] **Top** GPIO4/5 · **Left** GPIO16/17 · **Bottom** GPIO12/13 · **Right** GPIO6/7. All PIO (F6/F7/F8), uniform, **no F11 anywhere**
  - [ ] Pins no longer need to be UART-capable; left as-is to avoid churn
@@ -143,18 +141,19 @@ Not provided: 5V-only (non-PD) operation, and submodules-alive-with-RGB-off. The
 | Pins | Use |
 | --- | --- |
 | GPIO0-3 | HV per-side enable |
-| GPIO4/5 + 6/7 | Inter-tile Top + Right (UART1) |
+| GPIO4/5 + 6/7 | Inter-tile Top + Right (PIO) |
 | GPIO8-11 | Key mux select lines |
-| GPIO12/13 + 16/17 | Inter-tile Bottom + Left (UART0) |
+| GPIO12/13 + 16/17 | Inter-tile Bottom + Left (PIO) |
 | GPIO14 | Big buck enable |
-| GPIO15 | FUSB302 INT |
+| GPIO15, 18 | FUSB302 INT (PD1, PD2) |
 | GPIO19 | Steno flash CS1n (if 2nd chip) |
-| GPIO20/21 | FUSB302 I$^2$C0 SDA/SCL |
-| GPIO22-29 | Submodule corners (4x Tx/Rx) |
+| GPIO20/21 + 30/31 | FUSB302 I$^2$C0 + I$^2$C1 SDA/SCL (PD1, PD2) |
+| GPIO22-29 | Submodule corners (4x Tx/Rx), 24/25 UART1, 28/29 UART0, rest PIO |
+| GPIO32, 33, 36, 37 | `SM BS EN`, `SM EN`, `BS+ SRC`, `SM+ FLT` |
 | GPIO34/35 | RGB SPI0 SCK/TX |
 | GPIO40, 41 | Key mux A/B ADC outputs |
-| GPIO42-45 | **Submodule corner ID / analog** (4x ADC) |
-| **Spare** | GPIO18, 30-33, 36-39, 46, 47 (11 free) |
+| GPIO42-45 | **Submodule corner ID** (4x ADC) |
+| **Spare** | GPIO38, 39, 46, 47 (4 free) |
 
 ADC: 6/8 used · GPIO: 44/48 used · PIO SMs: 12/12 (RGB on HW SPI; **4 inter-tile sides on PIO = 8**; 2 submodule corners on HW UART, 2 on PIO = 4)
 

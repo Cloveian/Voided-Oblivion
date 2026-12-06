@@ -34,6 +34,7 @@ Every section uses the same skeleton: **Goal -> Datasheet refs -> Math -> Result
 - ~~**U16's EN is tied to GND through a 0Ω (R23)**: AP2171W is active-high, so the submodule rail can never turn on as drawn. Needs 4.7kΩ + a `SM EN` GPIO~~ **closed**: R23 is 1kΩ and `SM EN` is on GPIO33.
     - 1k is a harder pull than the 4.7k this item asked for, so it is better against RP2350-E9, not worse: 120$\mu$A of leakage sits at 120mV against a 1.155V VIL, where 4.7k sits at 564mV
     - It costs 3.3mA instead of 0.7mA while EN is driven high
+- ~~**First handoff kills BS+ and latches the clean buck off** (U5's VIN on PD+, EN pull-up on the +3V3 that just died)~~ **done**: U5's VIN is on VBUS and the buck is always on, R34 deleted, C26 is 4.7$\mu$F ([power](power.md#revisit-2026-08-20-the-first-handoff))
 - **Unverified: does AP2171W's OCP latch or auto-retry?** Diodes bot-blocks the datasheet. If it latches, U16's EN is the only way to clear a submodule fault: [submodules](../design-choices/submodules.md#why-u16-does-need-firmware-control)
 - **Capacitor footprints are wrong on 4 parts** (~~5~~: the 100$\mu$F **C41 is now 1$\mu$F**, which fixes one)
     - ~~Remaining: **4x 22$\mu$F in 0402** (C28/C29/C34/C35), which doesn't exist. Plus C26/C31 10$\mu$F 0402 on the 20V PD+ rail, unbuyable at that voltage~~ **done**: C28/C29/C34/C35 are 22$\mu$F 1206, C26 is 4.7$\mu$F 0402, C31 is 10$\mu$F 1206 ([implementation](implementation.md#capacitor-footprints))

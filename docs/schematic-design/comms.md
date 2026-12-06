@@ -14,8 +14,8 @@ per-section skeleton: Goal -> Datasheet refs -> Math -> Result -> Notes/gotchas.
 - [USB data mux: TS3USB30ERSWR (U2)](#usb-data-mux-ts3usb30erswr-u2)
 - [SEL detect: which port wins](#sel-detect-which-port-wins)
 - [ESD](#esd)
-- [Inter-tile UART lines (not drawn yet)](#inter-tile-uart-lines-not-drawn-yet)
-- [Submodule corner UART lines (not drawn yet)](#submodule-corner-uart-lines-not-drawn-yet)
+- [Inter-tile UART lines](#inter-tile-uart-lines)
+- [Submodule corner UART lines](#submodule-corner-uart-lines)
 
 ## USB-C receptacles (USB1/USB2)
 
@@ -246,9 +246,9 @@ TPD2E2U06 gives 25kV/30kV at 1.5pF per channel, which is negligible against full
 
 one per receptacle, placed between the connector and the mux (as close to the connector as routing allows).
 
-## Inter-tile UART lines (not drawn yet)
+## Inter-tile UART lines
 
-4 sides x Tx/Rx at $\geq$4 Mbaud. Top+Left on UART0-capable pins, Bottom+Right on UART1-capable, for the [rotation pairing](../design-choices/comms.md#which-sides-get-the-hardware-uarts).
+4 sides x Tx/Rx, all on PIO (the 9.375 Mbaud link rate is in [firmware](../firmware/intertile-comms.md#baud-rate)). The Top+Left / Bottom+Right [rotation pairing](../design-choices/comms.md#which-sides-get-the-hardware-uarts) this section was written around is superseded, see below.
 
 - **Rx pull-down per side** for neighbour detection: a side with no neighbour reads low, a side with one is driven high by the neighbour's Tx.
 - ~~**Check this against the RP2350 errata before committing.**~~ **checked: it bites, and hard.**
@@ -322,9 +322,9 @@ the count is the same (2 hardware, 2 PIO) but it lands on the wrong sides.
 
 so it has to be 2+2 across the opposing axes.
 
-## Submodule corner UART lines (not drawn yet)
+## Submodule corner UART lines
 
-4 corners x Tx/Rx on GPIO22-29, independent PIO state machines, 5V + GND per corner from the gated buck, ~300mA/port budget.
+4 corners x Tx/Rx on GPIO22-29 (2 on hardware UART, 2 on PIO), 5V + GND per corner from the gated buck, ~300mA/port budget.
 
 - corner power comes off **+5VP** via a **group load switch** (AP2171WG-7, 1A), so firmware can shed submodules without touching RGB.
  - the switch is *downstream* of +5VP. so all it can do is remove power. submodules still die when the big buck is gated tho.

@@ -1,0 +1,71 @@
+Category,Item,Designators or use,Qty,Part number,Manufacturer,Source,Link,Note
+"Electronics, per tile",0Ω,"22 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",22,0402WGF0000TCE,UNI-ROYAL,LCSC C17168,https://www.lcsc.com/product-detail/C17168.html,
+"Electronics, per tile",100kΩ,"R19,R25,R32,R39,R47,R67,R68,R69,R70,R83,R96",11,0402WGF1003TCE,UNI-ROYAL,LCSC C25741,https://www.lcsc.com/product-detail/C25741.html,
+"Electronics, per tile",100nF,"102 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",102,CL05B104KB54PNC,Samsung Electro-Mechanics,LCSC C307331,https://www.lcsc.com/product-detail/C307331.html,
+"Electronics, per tile",100Ω,"R48,R49,R50,R51",4,RC0402FR-07100RL,YAGEO,LCSC C106232,https://www.lcsc.com/product-detail/C106232.html,"shipped as C106232 (Yageo RC0402FR-07100RL), same 100 ohm 0402"
+"Electronics, per tile",10kΩ,"R100,R101,R29,R33,R37,R93,R94,R97",8,0402WGF1002TCE,UNI-ROYAL,LCSC C25744,https://www.lcsc.com/product-detail/C25744.html,
+"Electronics, per tile",10kΩ,R31,1,ARG02BTC1002,Viking,LCSC C2902636,https://www.lcsc.com/product-detail/C2902636.html,
+"Electronics, per tile",10µF,"C121,C19,C31,C40,C77",5,CL31B106KBHNNNE,Samsung Electro-Mechanics,LCSC C89632,https://www.lcsc.com/product-detail/C89632.html,
+"Electronics, per tile",10µH,"L2,L3",2,APH0630T100M,APV,LCSC C5349698,https://www.lcsc.com/product-detail/C5349698.html,
+"Electronics, per tile",13.3kΩ,"R20,R26",2,FRC0402F1332TS,FOJAN,LCSC C2974007,https://www.lcsc.com/product-detail/C2974007.html,
+"Electronics, per tile",15p,"C3,C4",2,0402CG150J500NT,FH,LCSC C1548,https://www.lcsc.com/product-detail/C1548.html,
+"Electronics, per tile",1MΩ,"R35,R46",2,0402WGF1004TCE,UNI-ROYAL,LCSC C26083,https://www.lcsc.com/product-detail/C26083.html,
+"Electronics, per tile",1kΩ,"R2,R23,R36,R4,R5,R6,R98,R99",8,0402WGF1001TCE,UNI-ROYAL,LCSC C11702,https://www.lcsc.com/product-detail/C11702.html,
+"Electronics, per tile",1nF,C45,1,0402CG102J500NT,FH,LCSC C53547,https://www.lcsc.com/product-detail/C53547.html,
+"Electronics, per tile",1µF,"C114,C120,C24,C41,C76",5,CL05A105KA5NQNC,Samsung Electro-Mechanics,LCSC C52923,https://www.lcsc.com/product-detail/C52923.html,
+"Electronics, per tile",2.2kΩ,"R79,R80,R81,R82",4,0402WGF2201TCE,UNI-ROYAL,LCSC C25879,https://www.lcsc.com/product-detail/C25879.html,
+"Electronics, per tile",20kΩ,R21,1,0402WGF2002TCE,UNI-ROYAL,LCSC C25765,https://www.lcsc.com/product-detail/C25765.html,
+"Electronics, per tile",22µF,"C28,C29,C34,C35",4,CL31A226KAHNNNE,Samsung Electro-Mechanics,LCSC C12891,https://www.lcsc.com/product-detail/C12891.html,
+"Electronics, per tile",27Ω,"R7,R8",2,RC0402FR-0727RL,YAGEO,LCSC C138021,https://www.lcsc.com/product-detail/C138021.html,
+"Electronics, per tile",3.3u,L1,1,AOTA-B201610S3R3-101-T,ABRACON,LCSC C42411119,https://www.lcsc.com/product-detail/C42411119.html,
+"Electronics, per tile",33Ω,"R3,R63,R64",3,RC0402FR-0733RL,YAGEO,LCSC C138002,https://www.lcsc.com/product-detail/C138002.html,
+"Electronics, per tile",35.7kΩ,R30,1,ARG02BTC3572,Viking,LCSC C2681604,https://www.lcsc.com/product-detail/C2681604.html,
+"Electronics, per tile",4.7kΩ,"21 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",21,0402WGF4701TCE,UNI-ROYAL,LCSC C25900,https://www.lcsc.com/product-detail/C25900.html,
+"Electronics, per tile",4.7µF,"C10,C23,C6,C7,C9",5,CL05A475MP5NRNC,Samsung Electro-Mechanics,LCSC C23733,https://www.lcsc.com/product-detail/C23733.html,
+"Electronics, per tile",4.7µF,"C131,C26",2,CL31B475KBHNNNE,Samsung Electro-Mechanics,LCSC C51205,https://www.lcsc.com/product-detail/C51205.html,"footprint mismatch: C26 and C131 are 0402 on the board, this part is 1206. a 10V cap was fitted instead, so only 9V PD works"
+"Electronics, per tile",49.9Ω,"R18,R24",2,RC-02K49R9FT,FH,LCSC C140147,https://www.lcsc.com/product-detail/C140147.html,
+"Electronics, per tile",5.1kΩ,R22,1,0402WGF5101TCE,UNI-ROYAL,LCSC C25905,https://www.lcsc.com/product-detail/C25905.html,
+"Electronics, per tile",75pF,"C30,C36",2,0402CG750J500NT,FH,LCSC C37809,https://www.lcsc.com/product-detail/C37809.html,
+"Electronics, per tile",ABM8-272-T3,Y1,1,ABM8-272-T3,ABRACON,LCSC C20625731,https://www.lcsc.com/product-detail/C20625731.html,
+"Electronics, per tile",AO3401,Q1,1,AO3401A,AOS,LCSC C15127,https://www.lcsc.com/product-detail/C15127.html,LCSC free sample
+"Electronics, per tile",AO4407A,"Q2,Q4,Q5,Q6,Q7",5,AO4407A,UMW,LCSC C2841482,https://www.lcsc.com/product-detail/C2841482.html,
+"Electronics, per tile",AP2171WG-7,"U12,U16",2,AP2171WG-7,DIODES,LCSC C110466,https://www.lcsc.com/product-detail/C110466.html,
+"Electronics, per tile",BC847B,"Q10,Q11,Q8,Q9",4,BC847B,R+O,LCSC C20069135,https://www.lcsc.com/product-detail/C20069135.html,
+"Electronics, per tile",BC857,Q3,1,BC857C,R+O,LCSC C20069137,https://www.lcsc.com/product-detail/C20069137.html,
+"Electronics, per tile",BZV55B3V3,D3,1,BZV55B3V3,LGE,LCSC C545375,https://www.lcsc.com/product-detail/C545375.html,
+"Electronics, per tile",BZX84C10,"D4,D5",2,BZX84C10,R+O,LCSC C19077470,https://www.lcsc.com/product-detail/C19077470.html,
+"Electronics, per tile",CD74HC4067SM,"AM0,AM1",2,CD74HC4067SM96,TI,LCSC C98457,https://www.lcsc.com/product-detail/C98457.html,
+"Electronics, per tile",FUSB302BMPX,"PD1,PD2",2,FUSB302BMPX,onsemi,LCSC C132291,https://www.lcsc.com/product-detail/C132291.html,
+"Electronics, per tile",GH39FKSW,"30 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",30,GH39FKSW,GoChip Elec Tech (Shanghai),LCSC C266230,https://www.lcsc.com/product-detail/C266230.html,
+"Electronics, per tile",LM2903,U11,1,LM2903DR,TI,LCSC C7549,https://www.lcsc.com/product-detail/C7549.html,
+"Electronics, per tile",LM66100DCKT,"U15,U9",2,LM66100DCKT,TI,LCSC C2832141,https://www.lcsc.com/product-detail/C2832141.html,
+"Electronics, per tile",LM74700QDDF,"U17,U18",2,LM74700QDDFRQ1,TI,LCSC C3236229,https://www.lcsc.com/product-detail/C3236229.html,
+"Electronics, per tile",NCE4009S,"Q13,Q14",2,NCE4009S,NCE,LCSC C189610,https://www.lcsc.com/product-detail/C189610.html,
+"Electronics, per tile",SM03B-SRSS-TB,J9,1,SM03B-SRSS-TB(LF)(SN),JST,LCSC C160403,https://www.lcsc.com/product-detail/C160403.html,
+"Electronics, per tile",SN74LVC2T45DCUR,U8,1,SN74LVC2T45DCUR,TI,LCSC C15741,https://www.lcsc.com/product-detail/C15741.html,
+"Electronics, per tile",TLV431BQDBZR,U10,1,TLV431BQDBZR,TI,LCSC C398374,https://www.lcsc.com/product-detail/C398374.html,
+"Electronics, per tile",TLV76733DRVR,U7,1,TLV76733DRVR,TI,LCSC C2848334,https://www.lcsc.com/product-detail/C2848334.html,
+"Electronics, per tile",TPD2E2U06DRL,"U13,U14",2,TPD2E2U06DRLR,TI,LCSC C1972959,https://www.lcsc.com/product-detail/C1972959.html,
+"Electronics, per tile",TPS54302,"U5,U6",2,TPS54302DDCR,TI,LCSC C311983,https://www.lcsc.com/product-detail/C311983.html,
+"Electronics, per tile",TS3USB30ERSWR,U2,1,TS3USB30ERSWR,TI,LCSC C73880,https://www.lcsc.com/product-detail/C73880.html,
+"Electronics, per tile",USB_C_Receptacle_USB2.0_16P,"USB1,USB2",2,HC-TYPE-C-16P-01A,HCTL,LCSC C2894897,https://www.lcsc.com/product-detail/C2894897.html,
+"Electronics, per tile",W25Q128JVS,U3,1,W25Q128JVSIQ,Winbond,LCSC C97521,https://www.lcsc.com/product-detail/C97521.html,"U4 (second flash) is hand fitted, U3 is the main flash"
+"Electronics, per tile",~,"30 parts, full list in Voided-Oblivion/jlcpcb/production_files/BOM-Voided-Oblivion.csv",30,SK9822-EC20,OPSCO Optoelectronics,LCSC C2909059,https://www.lcsc.com/product-detail/C2909059.html,
+"Electronics, per tile",~,"SW1,SW2",2,EVQP7C01P,PANASONIC,LCSC C388883,https://www.lcsc.com/product-detail/C388883.html,
+"Electronics, per tile",RP2350B (MCU),U1,1,SC1510(13) (DigiKey 2648-SC1510(13)CT-ND),Raspberry Pi,DigiKey,https://www.digikey.com/en/products/result?keywords=2648-SC1510%2813%29CT-ND,"bought 7, 13"" reel cut tape"
+"Electronics, per tile",10kΩ pull-up (FLASH2_SS),R13,1,0402WGF1002TCE,UNI-ROYAL,LCSC C25744,https://www.lcsc.com/product-detail/C25744.html,"DNP in the schematic, hand fitted if needed"
+"Electronics, per tile","Pogo-pin connector, 6 position SMD right angle, male (PG-6P-2.5-5.5H-SM-RA)","J1,J3,J5,J7",4,PG-6P-2.5-5.5H-SM-RA,Shenzhen Yiwei,AliExpress (RTLECS Precision Store),https://www.aliexpress.us/item/3256803470452511.html,same listing as the other gender
+"Electronics, per tile","Pogo-pin connector, 6 position SMD right angle, female (PG-6P-2.5-5.5H-SM-RA)","J2,J4,J6,J8",4,PG-6P-2.5-5.5H-SM-RA,Shenzhen Yiwei,AliExpress (RTLECS Precision Store),https://www.aliexpress.us/item/3256803470452511.html,same listing as the other gender
+"Electronics, per tile","5-pin machined female pin header, corner connector (not populated)","J10,J11,J12,J16,J17,J18,J19,J20",0,,,,,"footprints are on the board but nothing is fitted: i put the intertile magnets where there was no room for them, so the submodules were never built"
+"Electronics, per tile",Test point pad D1.0mm,TP1-TP37 (36 pads),36,,,PCB pad,,"no part, just a copper pad"
+Purchased,"PETG filament 1.75mm 1kg, white",,1,"Polymaker PETG, white",Polymaker,Amazon,https://www.amazon.com/dp/B0FG3FHG29,
+Purchased,"PETG filament 1.75mm 1kg, transparent",keycaps,1,OVERTURE High Speed PETG,OVERTURE,Amazon,https://www.amazon.com/dp/B07SB761QR,
+Purchased,"M2 x 5mm flat head machine screws, 50 pack",bottom plate,1,,KEDIAS,Amazon,https://www.amazon.com/dp/B0H5JXD9YQ,
+Purchased,"N52 3x1mm neodymium disc magnets, 1000 pack",switches,1,N52-D3x1mm,AplysiaTech,Amazon,https://www.amazon.com/dp/B0F4CD3GC1,
+Purchased,"N52 3x2mm neodymium disc magnets, 600 pack",,1,N52 3x2mm,AplysiaTech,Amazon,https://www.amazon.com/dp/B0G52HW8SY,
+Purchased,"N52 3x1mm neodymium disc magnets, lot",,2,N52 3*1,,AliExpress,https://www.aliexpress.us/item/3256812318003650.html,
+Purchased,N35 4x2mm neodymium disc magnets,,1,N35 4x2mm,,AliExpress,https://www.aliexpress.us/item/3256809888957872.html,"one listing, this is the size variant"
+Purchased,N35 4x1mm neodymium disc magnets,,1,N35 4x1mm,,AliExpress,https://www.aliexpress.us/item/3256809888957872.html,"one listing, this is the size variant"
+Purchased,"4-layer bare PCB, 5 boards",,5,GERBER-Voided-Oblivion,JLCPCB,JLCPCB,https://jlcpcb.com,"fab only, gerbers in Voided-Oblivion/jlcpcb/"
+Purchased,Solder paste stencil,,1,,JLCPCB,JLCPCB,https://jlcpcb.com,
+Purchased,Rubber feet,,0,,,owned,,"reused from my last keyboard, not bought for this"

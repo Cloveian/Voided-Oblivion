@@ -61,4 +61,19 @@
 | 17/11/26 | 3:35   | SVG parser, chassis fit                             |
 | 18/11/26 | 4:56   | Firmware updates over the links                     |
 | 19/11/26 | 5:15   | Key read 2x faster, relay SM                        |
-| Total    | 183:28 |                                                     |
+| 20/11/26 | 8:04   | TPU magnet inserts, relay SM, one firmware          |
+| 21/11/26 | 1:30   | Magnet insert test prints                           |
+| 22/11/26 | 3:30   | Lower tolerance switches, chassis reprint           |
+| 23/11/26 | 12:12  | Switches fit, typed with a tile, rapid trigger      |
+| 24/11/26 | 5:10   | Keypress per frame, USB sync, auto orientation      |
+| 25/11/26 | 3:00   | Screws, bottom plate, 45g switch                    |
+| 26/11/26 | 1:12   | Chassis and keycap fixes                            |
+| 27/11/26 | 0:10   |                                                     |
+| 28/11/26 | 4:43   | Switch staircase bug, 0.03mm tolerance              |
+| 29/11/26 | 1:30   | Levitator magnet keycap                             |
+| 30/11/26 | 2:00   | Switch cut script, STL generator                    |
+| 01/12/26 | 4:22   | v0.0.2 notes, populated chassis, backplate          |
+| 02/12/26 | 3:45   | Tile 1 fully assembled                              |
+| 03/12/26 | 4:35   | Tile 2 assembled, LED PWM whine                     |
+| 04/12/26 | 0:05   | 30 prints started                                   |
+| Total    | 239:16 |                                                     |

@@ -1,4 +1,4 @@
-// Plotted from ../outlinesimples.svg, in mm
+// Plotted from ../graphics/outlinesimples.svg, in mm
 
 // Even-odd fill: a loop inside another loop is a hole.
 module loops(l) polygon([for (loop = l) each loop], _paths(l));

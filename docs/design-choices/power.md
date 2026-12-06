@@ -163,7 +163,7 @@ So combining bootstrap isn't a problem, it's a feature: redundancy + local sourc
 ### The anti-freetime list (parts + details)
 - exact PD chip: needs MCU control, so a FUSB302-class PD PHY, not a fixed-request HUSB238
 - buck + ideal-diode controller + e-fuse part numbers
-- backfeed/OR'ing protection on each PD input for the multi-port case
+- ~~backfeed/OR'ing protection on each PD input for the multi-port case~~ **done**: LM74700QDDF + NCE4009S per port
 - whether to bother rippling the pre-PD bring-up or just lean on per-tile soft-start
 
 ### How the power flows (revised)
@@ -178,6 +178,7 @@ So combining bootstrap isn't a problem, it's a feature: redundancy + local sourc
 - USB-C + PD chip (only actually used on a tile with a cable plugged in)
 - hardware comparator watching VBUS: below ~6V -> VBUS feeds bootstrap; above ~6V -> VBUS disconnects from bootstrap and connects to local HV rail instead, clean buck immediately takes over bootstrap
 - small "clean" buck (HV -> 5V) for the clean rail, ideal-diode OR'd onto bootstrap
+    - > **Corrected 2026-08-20:** as built, the clean buck's VIN is **VBUS**, not PD+, and it's always on (no comparator enable). Taking it off PD+ stops the first 5V->PD handoff from leaving BS+ with no source for ~6ms. The plan above stays as the record, the reasoning is in [schematic-design/power](../schematic-design/power.md#revisit-2026-08-20-the-first-handoff). The hardware handoff in startup steps 5-7 still works the same way, except the buck is already running when Q1 opens.
 - big buck (HV -> 5V) for RGB + submodules
 - 3.3V LDO off the clean 5V for the MCU + sensors
 - 4 per-side HV switches (e-fuse / soft-start)
@@ -294,6 +295,8 @@ The remaining risk is two USB-C ports plugging in on adjacent tiles simultaneous
 
 Fix: a series blocking element on each VBUS->HV path so neither port backfeeds into the other. A Schottky diode is fine here (this is the HV rail, not 5V, so 0.3V drop is irrelevant).
 
+> Superseded: at the 5A hardware bound an SS54 is ~3.2W and runs past 190$^\circ$ C. D1/D2 are an LM74700QDDF controller + NCE4009S N-FET per port now, see [schematic-design/power](../schematic-design/power.md#re-select-ss54--lm74700-q1).
+
 
 #### Pre-PD bring-up: don't bother rippling
 Per-tile soft-start on the bootstrap input covers inrush during the pre-PD 5V window. The pre-PD window is short, and staged bring-up would need extra sequencing logic for marginal gain. Lean on per-tile soft-start, which is already in the design.
@@ -356,6 +359,8 @@ Hard requirement: low noise. This rail feeds the ADC chain reading the hall sens
 
 XC6220 and XC6206 score identically (310/400, 77.5%). AMS1117 is eliminated by noise and package size (246/400, 61.5%).
 
+> Superseded: the as-built LDO is the TLV76733DRVR (WSON-6, published noise and PSRR), see [schematic-design/power](../schematic-design/power.md#revisit-the-as-built-part-is-a-tlv76733).
+
 **Winner: XC6220B332MR**, selected over XC6206 on engineering judgment: the 100mA difference (300mA vs 200mA) is safety margin against uncertainty in the RP2350B + hall sensor current draw before real hardware measurements. The cost delta (~\$0.05/tile) is negligible.
 
 Revisit: XC6206 becomes the preferred choice if firmware bank-powering of hall sensors is confirmed and hardware measurements show clean buck current stays under 175mA (20% margin on the 200mA ceiling).
@@ -375,6 +380,8 @@ Plain Schottky is disqualified on hard requirements before scoring: a 0.3-0.5V f
 | **Weighted total** | | **345** | **285** |
 
 **Winner: MAX40203 (345/430, 80.2%)**
+
+> Superseded: U9 is the LM66100DCKT now (stock, package and drop were all better), see [schematic-design/power](../schematic-design/power.md#re-select-max40203--lm66100).
 
 The 1A ceiling is comfortable for the bootstrap OR'ing load at any realistic tile count.
 

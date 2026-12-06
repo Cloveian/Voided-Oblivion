@@ -8,6 +8,20 @@ the commits go `schematic done?` back in 2025, then `power schematic done`, then
 
 so read any "done" below as done enough to move on.
 
+## 2026-12-05: the one footprint mismatch
+
+the one actual mistake in the design. C26 and C131 (the two 4.7$\mu$F input caps on VBUS) are on 0402 footprints, but the part i ordered for them is `C51205`, a 4.7$\mu$F 50V cap in **1206**. it doesn't fit.
+
+so i put a 10V cap on there instead. 20V pd would put VBUS way past that, so the firmware never asks for more than **9V**. it's usb pd tho, so any pd charger still works, it just ends up at 9V.
+
+the schematic and the ordered BOM both say 50V 1206 for these two, only the footprint is wrong.
+
+next spin: C26 and C131 get a 1206 footprint, same as C28/C29/C34/C35. i went through the BOM lines that list a size and none of the others are off (didn't check the ICs or connectors).
+
+## 2026-12-05: stale fixes
+
+fixed a whole lot of stale stuff
+
 ## 2026-08-20
 
 okie so i ran a blind agent review and it found the fifth cold-start latch.
@@ -60,7 +74,7 @@ EN just floats now (R34 deleted, U11B's output disconnected). the enable-from-tr
 
 C26 goes 10$\mu$F -> 2x 4.7$\mu$F (C51205) so the input caps landing on VBUS stay under the 10$\mu$F attach ceiling. 9.8$\mu$F total against 10.4 with a single 10$\mu$F.
 
-decided, not applied in KiCad rn tho.
+decided here, and it got applied in KiCad afterwards (R34 gone, C26 is 4.7$\mu$F).
 
 the wrong belief that probably caused the wiring was my 07-12 note *"TPS54302 can't make 5V below ~9V in"*.
 
@@ -91,7 +105,7 @@ would run again before any future respin.
 
 ### Next
 
-ima apply the VIN move in KiCad (U5 VIN + C25/C26 to VBUS, delete R34, NC U11B's output, C26 -> 2x 4.7$\mu$F, place the second cap), reroute the two SW nodes, settle the stackup number, then gerbers -> gerber analysis -> order.
+~~ima apply the VIN move in KiCad (U5 VIN + C25/C26 to VBUS, delete R34, NC U11B's output, C26 -> 2x 4.7$\mu$F, place the second cap), reroute the two SW nodes, settle the stackup number, then gerbers -> gerber analysis -> order.~~ the VIN move is done and the board went to fab, see the [time log](time-log.md).
 
 ## 2026-08-17
 

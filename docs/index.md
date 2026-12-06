@@ -26,7 +26,7 @@ Designed by **Clover**
 | **Power**       | FUSB302 PD port(s), TPS54302 bucks, comparator-based VBUS->PD/BS handoff                           |
 | **Sensing**     | Analog hall effect, 74HC4067 muxes into the ADC, 30 keys/tile                                     |
 | **Performance** | 1000 Hz polling, sub-1 ms latency, rapid trigger (in theory, if firmware is good at firmware-ing) |
-| **Time**        | ~183 hours spent on this project                                                                  |
+| **Time**        | ~239 hours spent on this project                                                                  |
 
 ## The parts i find most interesting/difficult
 

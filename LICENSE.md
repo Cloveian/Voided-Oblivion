@@ -82,7 +82,7 @@ license to you:
 
 This is a hobby design by a hobbyist. It has not been tested for
 electromagnetic compliance, electrical safety, or fitness for anything at all.
-The boards have not been fabricated as of this writing. It carries USB Power
-Delivery voltages up to 20V. Build it at your own risk.
+Five boards have been built and four work, but none of it has been tested for
+compliance. It carries USB Power Delivery voltages up to 20V. Build it at your own risk.
 
 Provided as-is, without warranty of any kind, express or implied.

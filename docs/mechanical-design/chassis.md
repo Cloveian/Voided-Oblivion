@@ -134,3 +134,5 @@ Ok, after physically testing (by eye) the best placement seems to be 2 $\cdot$ 4
 when stealing the space on top of the submodule pins (cuz there is no chance i am making submodules before a rev 2 PCB) when there are magnets close to the hall sensor it lines up perfectly between 2 magnets so the read from the sensor is close to neutral... i just hope it doesn't mess with the mechanical side of the switch movement (making it stick)
 
 so...... i probably need to design this now...
+
+update: designed. the chassis is generated from `scad/` ([how to use](../../scad/how-to-use.md)), first print was 2026-11-16 and the fit pass was the 17th. what v0.0.2 changes is in [v0.0.2 notes](v0.0.2-notes.md).

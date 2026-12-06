@@ -51,7 +51,7 @@ With these design choices these are the **MCU requirements**:
 Continuing:
 - [Controller (MCU)](design-choices/controller.md): RP2350B with the option to populate a second 16MB flash chip
 - [Key sensors & MUX](design-choices/hall-effect-sensors.md): GH39F for sensor, 74HC4067 for mux
-- [RGB](design-choices/rgb.md): need to make more decisions before this
+- [RGB](design-choices/rgb.md): SK9822-EC20
 - [Submodules](design-choices/submodules.md): basic idea sketched out
 - [Power](design-choices/power.md): really complicated power flow mostly figured out
 - [Communications](design-choices/comms.md): PIO uart for inter-module communication, independent uart per sub module corner

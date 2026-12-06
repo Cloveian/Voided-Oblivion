@@ -29,7 +29,7 @@ Values here are what's in the schematic, with the math behind them.
 
 ## Clean buck: TPS54302 (U5)
 
-5.0V from PD+, ~150-300mA. Feeds the 3V3 LDO (through BS+) and gets OR'd onto BS+ by the ideal diode.
+5.0V from VBUS (was PD+, moved in the [first-handoff revisit](#revisit-2026-08-20-the-first-handoff)), always on, ~150-300mA. Feeds the 3V3 LDO (through BS+) and gets OR'd onto BS+ by the ideal diode.
 
 ### Datasheet refs
 - TI SLVSDG6C. Vref 0.596V (+/-2.5%, 0.581-0.611), section 5.5.
@@ -85,9 +85,7 @@ Load is 150-300mA, so this buck is in DCM / pulse-skip the whole time. Peak indu
 | R34 | 100kΩ | pull-up to +3V3 for the U11B open-collector EN (goes away in the revisit below) |
 
 ### Notes
-- EN comes from U11B as built. `+5VA EN` is U11B's open-collector output, pulled to +3V3 by R34, so EN sees 3.3V.
-- That is inside the 5.5V recommended max and well under the 7V abs max.
-- The whole scheme gets replaced in the revisit below.
+- ~~EN comes from U11B as built. `+5VA EN` is U11B's open-collector output, pulled to +3V3 by R34, so EN sees 3.3V.~~ Gone. EN floats now (internal pull-up, always on), R34 is deleted and U11B's output is NC. See the revisit below.
 
 ### Revisit (2026-08-20): the first handoff
 
@@ -133,7 +131,9 @@ Rejected:
 - Re-referencing R34 to a VBUS divider kills the latch but keeps the reboot. The FUSB302s are on 3V3 too, so they lose their AUTO_CRC config mid-brownout and finishing the contract becomes a race against the source's PS_RDY timing. A PHY keep-alive island (schottky + ~47uF) could patch it, but the brownout would still happen.
 - A separate bridging regulator for BS+ would work, but the moved buck already does that job.
 
-Status: decided, not yet applied in KiCad. Schematic: U5 VIN + C25/C26 re-netted to VBUS, R34 deleted, U11B output NC'd, C26 revalued, one new 4.7uF placed. PCB: re-route the input corner from the PD+ pour to VBUS copper.
+> **Footprint mismatch on the ordered board:** C26 and C131 are on 0402 footprints but the 50V 1206 part above (`C51205`) doesn't fit them. i populated a 10V cap, so the firmware never requests more than 9V. see the [build log](../build-log.md#2026-12-05-the-one-footprint-mismatch).
+
+Status: **applied in KiCad.** U5 VIN + C25/C26 re-netted to VBUS, R34 deleted, U11B output NC'd, C26 revalued to 4.7uF, one new 4.7uF placed (checked against the schematic, no R34 left).
 
 The TPS54302 can make 5V from well below 9V in. It does 100% duty in dropout (section 6.3.10) and holds 5.08V from ~5.13V in at 0.3A (dropout = I * (85mΩ HS FET + 68mΩ DCR)), ~5.3V at 1.3A, ~5.5V at 2.6A. The 9V figure only holds as a PD-menu fact (nothing is offered between 5V and 9V).
 
@@ -535,8 +535,8 @@ TPS2120's footprint is actually smaller than SC-70-6, but it puts me back in chi
 ### Notes / gotchas
 - The handoff dip is bounded. `VON = -80mV` worst case means U9 only conducts once VOUT falls 80mV below VIN.
 - At the trip BS+ is ~5.93V and +5VA is 5.08V, so U9 stays off until Q1 opens and BS+ droops to ~5.00V. With C24's 1uF and ~300mA of LDO load that takes ~3.1us.
- - That 3.1us only holds when +5VA is *already up*. Today (U5's VIN on PD+) it isn't at the first handoff, and the gap is $\geq$6ms against ~65us of holdup.
- - Once U5's VIN moves to VBUS it's true as written, see the [clean-buck revisit](#revisit-2026-08-20-the-first-handoff).
+ - That 3.1us only holds when +5VA is *already up*. With U5's VIN on PD+ it wasn't at the first handoff (the gap was $\geq$6ms against ~65us of holdup).
+ - U5's VIN is on VBUS now, so it's true as written, see the [clean-buck revisit](#revisit-2026-08-20-the-first-handoff).
 - [Checklist section 3](../schematic-checklist.md)'s "hold-up caps on bootstrap to cover the us comparator->buck handoff" comes from this number.
 - No chatter. Steady-state drop once conducting is `I * RON` = 33mV at 300mA, and VOFF's window is 0-80mV *positive*.
 
@@ -1099,15 +1099,15 @@ Both are Extended, so it's one setup fee either way, and neither needs a new foo
 Thermals at the 5A bound: 16mΩ max * 25A$^2$ = 0.4W * 62.5$^\circ$ C/W = 25$^\circ$ C rise. The 40V rating is double the 20V rail; the rest of the board uses 30V parts.
 
 ### To do
-- [ ] Commit to DBV (SOT-23-6) or DDF (SOT-23-THIN-8). Not interchangeable. Leaning DBV on 0.95mm pitch, and check *its* stock, the 1,530 was DDF
-- [ ] D1/D2 = LM74700-Q1 (replaces SS54): symbol + footprint + Value + LCSC all move together (the BOM pulls Value, same trap as the MAX40203 rename in the LM66100 section)
-- [ ] N-FET symbol: need a single N-channel with the SOP-8 `1,2,3=S / 4=G / 5-8=D` pinout. Nothing on the board is N-channel yet
-- [ ] Set MPN / LCSC / Manufacturer on both new parts, since the [parts-without-sourcing count](#to-do) moves again
+- [x] Commit to DBV or DDF: **DDF** (`LM74700QDDF`, C3236229, SOT-23-8), that's what's on the board and in the ordered BOM
+- [x] D1/D2 = LM74700-Q1 (replaces SS54), now U17/U18 in the schematic with Value and LCSC set
+- [x] N-FET: NCE4009S (C189610), Q13/Q14, SOP-8
+- [x] LCSC set on both new parts (C3236229, C189610)
 - [ ] `VBUS*` needs a netclass. It's on `Default`, so it's invisible to *every* custom rule in `Voided-Oblivion.kicad_dru`, including `sensor lines away from the power rails`
 - [ ] [layout-checklist](../layout-checklist.md) needs a Kelvin-sense entry for ANODE/CATHODE (see gotchas)
 - [ ] Bench-test both ports at the same voltage (both 5V, then both 20V), see gotchas
-- [ ] [chips](../chips.md): SS54 line out, two lines in. The stale `SMA` note goes with it
-- [ ] [power design-choice](../design-choices/power.md#the-anti-freetime-list-parts--details): "backfeed/OR'ing protection on each PD input" can be closed
+- [x] [chips](../chips.md): SS54 line replaced
+- [x] [power design-choice](../design-choices/power.md#the-anti-freetime-list-parts--details): "backfeed/OR'ing protection on each PD input" closed
 
 ### Notes / gotchas
 - The datasheet doesn't flag the FET's body-diode orientation. Correct is ANODE->source, CATHODE->drain (Table 5-1). With source and drain swapped the body diode conducts reverse current freely, so annotate it on the schematic and check the netlist.

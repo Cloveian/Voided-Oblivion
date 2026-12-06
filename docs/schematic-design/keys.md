@@ -369,7 +369,7 @@ If only one hedge gets carried, carry the sensor test above instead: it costs \$
 
 ## Loose ends on this sheet
 
-- [ ] Tie AM0:15 / AM1:15 to GND, currently floating (the one clear defect here)
+- [x] Tie AM0:15 / AM1:15 to GND: done, through R66 / R65 (0$\Omega$), checked in the netlist
 - [ ] Split sensor VDD onto its own net with a 0Ω link to +3V3: keeps the gating retrofit cheap, see [above](#leave-the-door-open-but-only-just)
 - [ ] Bench-verify ratiometric behaviour at 3.3V: the whole ADC noise argument rests on it, and it's the one measurement here that's still blocking
 - [ ] Bench-measure GH39F power-on settling on the first board: **no longer blocking**, just makes option B a known quantity if the power budget ever wants it
