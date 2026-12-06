@@ -27,7 +27,7 @@ Category,Item,Designators or use,Qty,Each (USD),Total (USD),Part number,Manufact
 "Electronics, per tile",5.1kΩ,R22,1,0.0026,0.0026,0402WGF5101TCE,UNI-ROYAL,LCSC C25905,https://www.lcsc.com/product-detail/C25905.html,
 "Electronics, per tile",75pF,"C30,C36",2,0.0033,0.0066,0402CG750J500NT,FH,LCSC C37809,https://www.lcsc.com/product-detail/C37809.html,
 "Electronics, per tile",ABM8-272-T3,Y1,1,0.6037,0.6037,ABM8-272-T3,ABRACON,LCSC C20625731,https://www.lcsc.com/product-detail/C20625731.html,
-"Electronics, per tile",AO3401,Q1,1,0.0000,0.0000,AO3401A,AOS,LCSC C15127,https://www.lcsc.com/product-detail/C15127.html,LCSC free sample
+"Electronics, per tile",AO3401,Q1,1,0.1000,0.1000,AO3401A,AOS,LCSC C15127,https://www.lcsc.com/product-detail/C15127.html,"invoice was an LCSC free sample, price is the 5+ tier from the listing (about $0.10, approximate)"
 "Electronics, per tile",AO4407A,"Q2,Q4,Q5,Q6,Q7",5,0.1291,0.6455,AO4407A,UMW,LCSC C2841482,https://www.lcsc.com/product-detail/C2841482.html,
 "Electronics, per tile",AP2171WG-7,"U12,U16",2,0.1946,0.3892,AP2171WG-7,DIODES,LCSC C110466,https://www.lcsc.com/product-detail/C110466.html,
 "Electronics, per tile",BC847B,"Q10,Q11,Q8,Q9",4,0.0141,0.0564,BC847B,R+O,LCSC C20069135,https://www.lcsc.com/product-detail/C20069135.html,
@@ -41,8 +41,8 @@ Category,Item,Designators or use,Qty,Each (USD),Total (USD),Part number,Manufact
 "Electronics, per tile",LM66100DCKT,"U15,U9",2,0.3633,0.7266,LM66100DCKT,TI,LCSC C2832141,https://www.lcsc.com/product-detail/C2832141.html,
 "Electronics, per tile",LM74700QDDF,"U17,U18",2,1.5471,3.0942,LM74700QDDFRQ1,TI,LCSC C3236229,https://www.lcsc.com/product-detail/C3236229.html,
 "Electronics, per tile",NCE4009S,"Q13,Q14",2,0.1720,0.3440,NCE4009S,NCE,LCSC C189610,https://www.lcsc.com/product-detail/C189610.html,
-"Electronics, per tile",SM03B-SRSS-TB,J9,1,0.0000,0.0000,SM03B-SRSS-TB(LF)(SN),JST,LCSC C160403,https://www.lcsc.com/product-detail/C160403.html,
-"Electronics, per tile",SN74LVC2T45DCUR,U8,1,0.0000,0.0000,SN74LVC2T45DCUR,TI,LCSC C15741,https://www.lcsc.com/product-detail/C15741.html,
+"Electronics, per tile",SM03B-SRSS-TB,J9,1,0.1957,0.1957,SM03B-SRSS-TB(LF)(SN),JST,LCSC C160403,https://www.lcsc.com/product-detail/C160403.html,"invoice was an LCSC free sample, price is the 5+ tier from the listing"
+"Electronics, per tile",SN74LVC2T45DCUR,U8,1,0.2115,0.2115,SN74LVC2T45DCUR,TI,LCSC C15741,https://www.lcsc.com/product-detail/C15741.html,"invoice was an LCSC free sample, price is the 5+ tier from the listing"
 "Electronics, per tile",TLV431BQDBZR,U10,1,0.2736,0.2736,TLV431BQDBZR,TI,LCSC C398374,https://www.lcsc.com/product-detail/C398374.html,
 "Electronics, per tile",TLV76733DRVR,U7,1,0.2714,0.2714,TLV76733DRVR,TI,LCSC C2848334,https://www.lcsc.com/product-detail/C2848334.html,
 "Electronics, per tile",TPD2E2U06DRL,"U13,U14",2,0.3254,0.6508,TPD2E2U06DRLR,TI,LCSC C1972959,https://www.lcsc.com/product-detail/C1972959.html,
@@ -54,10 +54,8 @@ Category,Item,Designators or use,Qty,Each (USD),Total (USD),Part number,Manufact
 "Electronics, per tile",Tactile switch (EVQP7C),"SW1,SW2",2,0.1868,0.3736,EVQP7C01P,PANASONIC,LCSC C388883,https://www.lcsc.com/product-detail/C388883.html,
 "Electronics, per tile",RP2350B (MCU),U1,1,1.83,1.8300,SC1510(13) (DigiKey 2648-SC1510(13)CT-ND),Raspberry Pi,DigiKey,https://www.digikey.com/en/products/result?keywords=2648-SC1510%2813%29CT-ND,"bought 7, 13"" reel cut tape"
 "Electronics, per tile",10kΩ pull-up (FLASH2_SS),R13,1,0.0031,0.0031,0402WGF1002TCE,UNI-ROYAL,LCSC C25744,https://www.lcsc.com/product-detail/C25744.html,"DNP in the schematic, hand fitted if needed; not counted in the per-tile total"
-"Electronics, per tile","Pogo-pin connector, 6 position SMD right angle, male (PG-6P-2.5-5.5H-SM-RA)","J1,J3,J5,J7",4,,,PG-6P-2.5-5.5H-SM-RA,Shenzhen Yiwei,AliExpress (RTLECS Precision Store),https://www.aliexpress.us/item/3256803470452511.html,same listing as the other gender
-"Electronics, per tile","Pogo-pin connector, 6 position SMD right angle, female (PG-6P-2.5-5.5H-SM-RA)","J2,J4,J6,J8",4,,,PG-6P-2.5-5.5H-SM-RA,Shenzhen Yiwei,AliExpress (RTLECS Precision Store),https://www.aliexpress.us/item/3256803470452511.html,same listing as the other gender
-"Electronics, per tile","5-pin machined female pin header, corner connector (not populated)","J10,J11,J12,J16,J17,J18,J19,J20",0,0.00,0.00,,,,,"footprints are on the board but nothing is fitted: i put the intertile magnets where there was no room for them, so the submodules were never built"
-"Electronics, per tile",Test point pad D1.0mm,TP1-TP37 (36 pads),36,0.00,0.00,,,PCB pad,,"no part, just a copper pad; no part cost"
+"Electronics, per tile","Pogo-pin connector, 6 position SMD right angle, male (PG-6P-2.5-5.5H-SM-RA)","J1,J3,J5,J7",4,1.5422,6.1690,PG-6P-2.5-5.5H-SM-RA,Shenzhen Yiwei,AliExpress (RTLECS Precision Store),https://www.aliexpress.us/item/3256803470452511.html,"bought 20 male and 20 female for $61.69 (incl. tax), $1.5422 each"
+"Electronics, per tile","Pogo-pin connector, 6 position SMD right angle, female (PG-6P-2.5-5.5H-SM-RA)","J2,J4,J6,J8",4,1.5422,6.1690,PG-6P-2.5-5.5H-SM-RA,Shenzhen Yiwei,AliExpress (RTLECS Precision Store),https://www.aliexpress.us/item/3256803470452511.html,"bought 20 male and 20 female for $61.69 (incl. tax), $1.5422 each"
 Purchased,"PETG filament 1.75mm 1kg, white",,1,17.99,17.99,"Polymaker PETG, white",Polymaker,Amazon,https://www.amazon.com/dp/B0FG3FHG29,
 Purchased,"PETG filament 1.75mm 1kg, transparent",keycaps,1,14.39,14.39,OVERTURE High Speed PETG,OVERTURE,Amazon,https://www.amazon.com/dp/B07SB761QR,
 Purchased,"M2 x 5mm flat head machine screws, 50 pack",bottom plate,1,5.99,5.99,,KEDIAS,Amazon,https://www.amazon.com/dp/B0H5JXD9YQ,
@@ -69,5 +67,5 @@ Purchased,N35 4x1mm neodymium disc magnets,,1,6.58,6.58,N35 4x1mm,,AliExpress,ht
 Purchased,"4-layer bare PCB, 5 boards",,5,6.34,31.70,GERBER-Voided-Oblivion,JLCPCB,JLCPCB,https://jlcpcb.com,"fab only, gerbers in Voided-Oblivion/jlcpcb/"
 Purchased,Solder paste stencil,,1,7.16,7.16,,JLCPCB,JLCPCB,https://jlcpcb.com,
 Purchased,Rubber feet,,0,0.00,0.00,,,owned,,"reused from my last keyboard, not bought for this"
-Total,"Electronics per tile at the prices paid, without the pogo connectors",,,,27.94,,,,,"LCSC and DigiKey unit prices from the invoices, no shipping, tax or fees. the DNP R13 is left out"
+Total,Electronics per tile at the prices paid,,,,40.79,,,,,"LCSC and DigiKey unit prices from the invoices (the 3 free samples at the regular LCSC price), the pogo order split evenly over its 40 connectors. no shipping or fees, the DNP R13 is left out"
 Total,Purchased rows with a price,,,,149.95,,,,,"item prices as invoiced, no shipping, tax or fees"
