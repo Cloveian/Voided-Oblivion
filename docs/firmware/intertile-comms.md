@@ -313,7 +313,7 @@ one program can do relay or send (the [relaying](#relaying) plan already says th
 #### open
 
 - SOF -> poll offset on a real host
-- slot order, furthest first or nearest first (same total, changes who's freshest)
+- ~~slot order, furthest first or nearest first (same total, changes who's freshest)~~ furthest first, the far ones have the most hops to go
 - guard size, which comes down to who flips the modes
 - whether the free part needs its own scheduling once there's like 16 tiles all wanting to talk
 - SYNC down bit relayed or store and forward
