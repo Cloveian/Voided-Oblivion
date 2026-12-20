@@ -1,0 +1,29 @@
+{
+    "fileFormatVersion": "1",
+    "parameterSets": {
+        "New set 1": {
+            "BASE_HOLE": "2.8999999999999999",
+            "BOARD_CLEARANCE": "0.59999999999999998",
+            "BOARD_W": "95.25",
+            "BOTTOM_HEIGHT": "1.2",
+            "FLOOR": "1.6000000000000001",
+            "HINGE_END": "3",
+            "HINGE_R": "4.5",
+            "KEY_ABOVE_FACE": "7.2999999999999998",
+            "KEY_PRESS": "2",
+            "KNUCKLE_GAP": "0.40000000000000002",
+            "LID_CLEARANCE": "0.29999999999999999",
+            "LID_HOLE": "3.3999999999999999",
+            "LIP_FIT": "0.14999999999999999",
+            "LIP_TIP": "0.29999999999999999",
+            "LIP_WIDTH": "1.3999999999999999",
+            "PCB_THICKNESS": "1.6000000000000001",
+            "POGO_RELIEF": "1.5",
+            "RENDER": "preview open",
+            "ROOF": "1.6000000000000001",
+            "SCREW_LENGTH": "25",
+            "TOP_HEIGHT": "8.9000000000000004",
+            "WALL": "2.3999999999999999"
+        }
+    }
+}
