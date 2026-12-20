@@ -1,5 +1,63 @@
 # Firmware log
 
+## 2026-12-18: static lights, and they dim
+
+the gradient's gone as the default, the leds boot into `l keys` now: every key its type's pastel colour (the same hues as `l grad hues`, worked out once in the lib so a keyboard only build gets them too), half bright at rest and full at the bottom of a press.
+
+the whole board fades to 20% over ~1 s after 30 s with no key down anywhere, and comes straight back on a press.
+
+the central decides it off every tile's `KEYS` and it rides the top bit of the frame number in every SYNC (nothing read the frame number), so a press on any tile wakes all of them the next frame. a tile with no frames coming goes off its own keys.
+
+---
+
+## 2026-12-09: the drops were core 0
+
+with 4 tiles in a row `ln` said core 1 was over its 600 cycles and dropping frames, so the plan was the windows and the relay SM.
+
+splitting `DROPPED` by cause said otherwise: on the central it was `make`, core 1 couldn't get a slot to make SYNC in, 62 missing frames in 2 min.
+
+every `KEYS` that comes in sits in a slot till core 0 copies it out, and `link_task` was going up to 13 ms without looking.
+
+`tr` (embassy's trace hooks, longest poll per task) pointed straight at `paint_task`, 5.8 ms polls.
+
+the gradient was 2.8 ms of every 1 ms paint, libm's `powf` and `sinf` go through f64 and the FPU only does f32, a few thousand cycles a call and 5 a key.
+
+a gamma table and a smoothstep wave instead, draw 2.8 ms -> ~0.6 ms, other tasks hogging core 0 13 ms -> 2.4 ms, 0 drops in 90 s.
+
+the key curve did the same thing, 2 `powf` a frame for every held key, it's a 201 entry table now (every 0.01 mm).
+
+core 1 also keeps 2 slots back for SYNC and `KEYS` now, so they go out however far behind core 0 is. late passes on core 1 mostly don't matter, rx goes into the DMA rings (~270 us of runway) and a gap mid frame is fine for a uart.
+
+on the central the `KEYS` still sat in their slots till `link_task` got to them, ~850 us into the frame, so the report went out at ~990 us and missed the poll.
+
+core 1 writes every `KEYS` straight into a table now (`KEYS_IN`) and rings the doorbell, so `link_task` isn't in the key path at all: in at 477-509 us every frame, report at ~600 us.
+
+the windows are in. the central hands out a slot per tile in `PLACE`, furthest first, and the slot count. SYNC and `KEYS` jump every queue (each link has a key queue and a bulk queue now) and bulk waits for the free part, upstream till the last window, downstream till it can't push a SYNC late.
+
+and the relay SM. in the windows under mine the child's Rx goes straight out my parent's Tx through PIO2, bit for bit, and core 1 doesn't send those `KEYS` again. tile 3 at 3 hops lands at 465 us instead of 514, 0 bad on every link for a minute.
+
+it's off by default for now (`t all relay on`), and the windows are 44 us cuz SYNC still comes down store and forward, each tile's frame starts ~20 us after its parent's. SYNC through a relay SM too would get them to ~22 us.
+
+core 1's passes are late more often than they used to be (~4k a 10 s at the start of the night -> ~40k with everything in, worst ~800 of 600 cycles). rx goes into the DMA rings so it doesn't lose anything, it's a few us of jitter, but it wants trimming.
+
+---
+
+## 2026-12-08: 4 tiles, and the layouts come off the json
+
+tiles 4 and 2 joined, 3 upright in a row is exactly the [80%](../media/layouts/80-percent.png) and 4 is the 100%, 2x2 on their side is the 180%'s corner.
+
+`tools/gen-keymaps.py` turns the layout json into `src/layouts.rs` and the central picks one by shape, the smallest it fits with the tiles the same way round, a shape that's only part of one gets its top left.
+
+backspace right of the space now, in all of them.
+
+the leds boot into the hues gradient (one gradient, a pastel colour per key type).
+
+dimming goes on the SK9822's 5-bit current first now and the colour bytes only make up the bit between steps, with a step of hysteresis so nothing flickers on a boundary. `l steps` lights a grid to check the steps are linear, and they are near enough.
+
+a tile on its own keeps its profile's actuation, tiles together go to 0.75 mm.
+
+---
+
 ## 2026-12-05: keys lit by type, and the buck sings
 
 every key shows what it is.

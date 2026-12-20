@@ -248,3 +248,95 @@ This depends a lot on the nozzle size, and riskable said something about 'match 
 
 ## Test
 
+| setting | v0.0.2 (current) | v0.0.1 |
+| --- | --- | --- |
+| stem tolerance | 0.04 mm | 0.03 mm |
+| stem diameter | 4.75 mm | same |
+| total travel | 2.7 mm | same |
+| magnet in the switch | N52 3x1 mm | same |
+| sheath wall | 1.2 mm | same |
+| levitator magnet (in the keycap) | 4 mm across | same |
+
+
+- the magnet is 3x1 and not 4x2 cuz a 4x2 stuck out far enough to hit the pogo-pin housing.
+- all the magnets face the same way. mixed ones make the jump between neighbouring keys about twice as big (up to ~1.8 V), so just point them all the same way.
+- this isn't *quite* the low-profile recipe from [design choices](../design-choices/switches.md) (no levitator, ~2 mm of travel). i did add a levitator, but it's baked into the keycap so it adds 0 height, and the travel ended up at 2.7 mm.
+
+### Printing
+
+- PETG, dried, 235 °C.
+- extrusion multiplier 90.7%, pressure advance 0.040.
+- clean the bed and re-hairspray it before *every* print. petg is picky about it and i forget a lot.
+- a 0.25 mm nozzle made the switches way more accurate, idk why.
+- turn on overhang auto cooling in the slicer. i printed more than 30 at a time and the fan never turned on (small prints get cooled by minimum layer time, and a plate that big never hits it), so the overhangs sagged. that batch i shaved by hand cuz i was impatient, the auto cooling setting is the actual fix.
+- the magnets go in by hand (aka the finger/fingernail obliterater 9000™) and it's the slowest part of a tile.
+
+### Stem tolerance
+
+| stem tolerance | result                            |
+| -------------- | --------------------------------- |
+| 0.08 mm        | too loose                         |
+| 0.07 mm        | too loose                         |
+| 0.06 mm        | too loose                         |
+| 0.05 mm        | too loose                         |
+| 0.03 mm        | works\*, v0.0.1                   |
+| 0.04 mm        | v0.0.2 (slightly more consistent) |
+
+### Magnet tolerance
+
+| setting | value |
+| --- | --- |
+| `MAGNET_TOLERANCE` | 0.01 mm |
+| `STEM_MAGNET_DIAMETER_TOLERANCE` | 0.15 mm |
+| `SHEATH_MAGNET_DIAMETER_TOLERANCE` | 0.1 mm |
+
+there was a bug that made these values basically do nothing that i had to fix
+
+### Known problems
+
+| symptom | cause | fix |
+| --- | --- | --- |
+| a staircase in the sheath cutout | when the stem got smaller, the cutout shrank faster than the floor | fixed in the generator |
+| ~80 g to press | a stray bit in the notch, plus about 5 bugs in riskable's scad (it wasn't made to go this small) | fixed, ~45 g now |
+| magnet falls out | pocket too loose | edited the scad (43rd time's the charm) |
+| sheath hits parts on the PCB | USB-C and SOIC chips under some switches | cuts in 3 sheaths, see below |
+| stem rubs the pogo-pin housing | the stem stuck out too far | it sticks out less now |
+| overhangs sag | the fan never came on (a big plate, 30+ switches) | overhang auto cooling, see printing |
+
+the staircase in the slicer (the blue line is the bottom of the cutout):
+
+![slicer preview of the sheath cutout with a stepped bottom edge](../media/journal/961987a5dbf7.webp)
+
+and a normal one for reference:
+
+![slicer preview of the sheath cutout with a smooth bottom edge](../media/journal/c2e2ccb76770.webp)
+
+the sagged overhang (red circle):
+
+![a printed sheath with the sagged overhang circled in red](../media/journal/1001f959926c.webp)
+
+### Fitting them on the PCB
+
+some sheaths hit stuff on the board, `scad/sheath-cuts.scad` bites those out:
+
+| switch (column, row) | cut for |
+| --- | --- |
+| 0, 1 | USB-C, and a SOIC |
+| 2, 0 | a SOIC |
+| 1, 4 | a SOIC |
+
+the other 27 are fine. here are all 30 rendered in the chassis, which is what i measured the cuts against:
+
+![30 switches rendered in the chassis in OpenSCAD](../media/journal/40044705dbbf.webp)
+
+### Measured
+
+- ~45 g to actuate, i was aiming for ~35 g. that's from an untagged version, before v0.0.1. the first one was ~80 g (really really heavy), here's the scale:
+
+![a scale reading 79.90 g](../media/journal/53a959b8e425.webp)
+
+- full press reads about 465 (z) and 515 (x) counts with a noise of 14, and 63 presses gave 0 ghosts and nothing stuck. also an untagged version.
+
+### What changed from the plan
+
+the plan up there was A, one variable at a time. it slid into C (guess, print, fix what breaks) cuz i ran low on time, and honestly i didnt need anything that drastic for a switch that works.
