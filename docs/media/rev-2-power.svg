@@ -42,13 +42,13 @@
     <text x="370" y="43">USB-C port 2</text>
     <text x="190" y="103">LM74700</text>
     <text x="370" y="103">LM74700</text>
-    <text x="280" y="173">Q2 (RC soft-start)</text>
+    <text x="280" y="173">soft-start (RC)</text>
     <text x="280" y="233" font-weight="bold">PD rail, 5-20V, shared over the edges</text>
-    <text x="280" y="293">buck (TPS54302/08)</text>
+    <text x="280" y="293">soft-start → buck (TPS54308)</text>
     <text x="280" y="353" font-weight="bold">local 5V (≤5.08V)</text>
     <text x="100" y="423">LDO → 3V3</text>
-    <text x="280" y="423">LED load switch</text>
-    <text x="460" y="423">U16 (1A limit)</text>
+    <text x="280" y="423">LED switch (1A limit)</text>
+    <text x="460" y="423">submodule switch (1A)</text>
     <text x="100" y="493">MCU, sensors, PD</text>
     <text x="280" y="493">LEDs + shifter</text>
     <text x="460" y="493">submodules</text>
